@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Family Feud — Display</title>
+  <meta name="description" content="The display board for the two-screen Family Feud game: shows the current question and the answers as they are got correct." />
+  <meta name="theme-color" content="#040a28" />
+  <link rel="icon" type="image/svg+xml" href="assets/emblem.svg" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="shell shell-display">
+  <div class="stage">
+    <svg class="stage-arch" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="arch-gold" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ffe27a" />
+          <stop offset="0.55" stop-color="#f2b93c" />
+          <stop offset="1" stop-color="#8a5b0b" />
+        </linearGradient>
+      </defs>
+      <path class="arch-glow" d="M -4 44 Q 50 -26 104 44" fill="none" stroke="url(#arch-gold)" stroke-width="13" opacity="0.28" stroke-linecap="round" vector-effect="non-scaling-stroke" />
+      <path class="arch-ring" d="M -4 44 Q 50 -26 104 44" fill="none" stroke="url(#arch-gold)" stroke-width="4.5" stroke-linecap="round" vector-effect="non-scaling-stroke" />
+    </svg>
+    <div class="bulb-ring" aria-hidden="true"></div>
+    <header class="logo-wrap">
+      <p class="logo-kicker">The 10-question show</p>
+      <h1 class="logo" aria-label="Family Feud"><span class="logo-family">Family</span><span class="logo-feud">Feud</span></h1>
+    </header>
+    <main id="app" aria-live="polite"></main>
+    <footer class="stage-footer">Display board · the room sees the question and the answers as they are got correct</footer>
+  </div>
+  <script type="module" src="js/display.js"></script>
+<noscript>Family Feud needs JavaScript to run.</noscript>
+</body>
+</html>
