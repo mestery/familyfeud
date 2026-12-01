@@ -18,3 +18,8 @@ ts	id	event	commit	hash	note	result
 2026-12-01T18:01:42Z	game-state-machine	run	c184b76	7f52dfe4eec86450	exit 0, 0.1 s	holds
 2026-12-01T18:01:42Z	display-privacy	run	c184b76	7d080feba4eae999	exit 0, 2.4 s	holds
 2026-12-01T18:01:44Z	questions-import	run	c184b76	cb72b785fd8adfd7	exit 0, 0.1 s	holds
+2026-12-01T18:32:16Z	game-state-machine	run	8d770da	035fcdb3b7628eac	exit 0, 0.1 s	holds
+2026-12-01T18:32:16Z	display-privacy	run	8d770da	6834052ef31a0406	exit 0, 2.4 s	holds
+2026-12-01T18:32:19Z	questions-import	run	8d770da	cb72b785fd8adfd7	exit 0, 0.1 s	holds
+2026-12-01T18:32:28Z	game-state-machine	sync	8d770da	035fcdb3b7628eac	Re-read the lib/game.mjs change: themeOn flag added to idleGame/startGame (fresh, false per game), toggleTheme added (flips the flag, bumps version, works in any phase, used by the master's manual theme button), nextQuestion keeps the flag so the host can keep the theme playing across questions. revealAnswer/buzz/toggleTheme return fresh states; the theme flag carries through spreads. tests/state.test.mjs now covers the toggle, the phase-independence, the reset on new game, and the carries-through-next behavior.	holds
+2026-12-01T18:32:28Z	display-privacy	sync	8d770da	6834052ef31a0406	Re-read the displayPayload change: themeOn (a boolean, no answer data) added to both payloads; nothing about unrevealed answers changed — the reveal filter, cells status-only, totalAnswers, and revealed-entry indexing are unchanged, and the theme flag serves only the display's manual theme toggle (the master sends the button, the room sees the music). tests/server.test.mjs asserts both payloads carry themeOn, toggles back off, and the display port refuses toggleTheme with 403.	holds

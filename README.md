@@ -8,7 +8,8 @@ ports:
   right, and flashes an X on the display when an answer is wrong.
 - the **display board** (port 8766) — the room's screen. Shows the current
   question and the answers as they get got right. Never shows an unrevealed
-  answer.
+  answer. The Family Feud theme plays here when the host toggles it — the
+  host owns the button, the room sees the music.
 
 One server, one game. No multiplayer, no accounts, no cloud saves.
 
@@ -43,6 +44,10 @@ or projector. Then press **Start the game**.
    goes up on the display (about 1.75 seconds) and the answer stays hidden.
 4. Press **Next question** when the round is done (or let it auto-advance if
    every answer is revealed). After ten questions the game is over.
+5. At any point, press **♪ Play the theme** on the master — or **■ Stop the
+   theme** — to start or stop the Family Feud theme on the display screen.
+   The master keeps the buzzer and control ticks; the room hears the theme
+   and the answer-reveal chime.
 
 ## What it does not do
 
@@ -70,6 +75,7 @@ polling picks the game back up mid-question.
 - `data/questions.json` — the 200 imported questions (200 questions, 999 answers)
 - `scripts/import-questions.mjs` — the markdown → JSON importer
 - `assets/emblem.svg` — the small TV-and-tree mark
+- `assets/Family_Feud_Theme.mp3` — the Family Feud theme, played on the display
 - `tests/` — question-data, state-machine, and two-port server tests
 
 ## Tests

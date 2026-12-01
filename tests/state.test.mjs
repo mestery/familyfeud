@@ -10,6 +10,7 @@ import {
   revealAnswer,
   buzz,
   nextQuestion,
+  toggleTheme,
 } from "../lib/game.mjs";
 
 let failures = 0;
@@ -44,7 +45,8 @@ check("hand case: idle game starts clean",
   (() => {
     const g = idleGame();
     return g.phase === "idle" && g.questions.length === 0 && g.current === 0 &&
-      g.revealed.length === 0 && g.totalPoints === 0 && g.buzzUntil === 0;
+      g.revealed.length === 0 && g.totalPoints === 0 && g.buzzUntil === 0 &&
+      g.themeOn === false;
   })());
 
 check("hand case: startGame picks exactly 10 unique questions, all from the pool, and never mutates the pool",
@@ -53,6 +55,7 @@ check("hand case: startGame picks exactly 10 unique questions, all from the pool
     const g = startGame(pool, lcg(7));
     const ids = g.questions.map((q) => q.id);
     return g.phase === "playing" && g.questions.length === GAME_SIZE &&
+      g.themeOn === false &&
       new Set(ids).size === ids.length &&
       ids.every((id) => pool.some((q) => q.id === id)) &&
       JSON.stringify(pool) === before;
@@ -114,8 +117,33 @@ check("hand case: newGame restarts with fresh questions and zeroed score",
     g = buzz(g, 999);
     const fresh = newGame(pool, lcg(29));
     return fresh.phase === "playing" && fresh.current === 0 && fresh.revealed.length === 0 &&
-      fresh.totalPoints === 0 && fresh.buzzUntil === 0 &&
+      fresh.totalPoints === 0 && fresh.buzzUntil === 0 && fresh.themeOn === false &&
       new Set(fresh.questions.map((q) => q.id)).size === 10;
+  })());
+
+check("hand case: toggleTheme flips themeOn and bumps the version, in any phase",
+  (() => {
+    let g = startGame(pool, lcg(37));
+    g = toggleTheme(g);
+    if (g.themeOn !== true) return false;
+    const v = g.version;
+    g = toggleTheme(g);
+    if (g.themeOn !== false || g.version !== v + 1) return false;
+    const idle = toggleTheme(idleGame());
+    return idle.themeOn === true && idle.phase === "idle";
+  })());
+
+check("hand case: toggleTheme carries through the game (next, reveals) but resets on new game",
+  (() => {
+    let g = startGame(pool, lcg(43));
+    g = toggleTheme(g);
+    const v = g.version;
+    g = revealAnswer(g, 0);
+    if (g.themeOn !== true || g.version <= v) return false;
+    g = nextQuestion(g);
+    if (g.themeOn !== true) return false;
+    const fresh = newGame(pool, lcg(47));
+    return fresh.themeOn === false;
   })());
 
 check("hand case: reveal in the over phase is a no-op",

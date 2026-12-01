@@ -23,6 +23,13 @@ function render(state) {
   else renderPlaying(state);
 }
 
+// The theme is manual: the host clicks the button and the theme plays/stops
+// on the room's display screen.
+function themeBtnMarkup(state) {
+  const on = state.themeOn === true;
+  return `<button class="btn btn-ghost btn-theme" data-action="toggleTheme" aria-pressed="${on}">${on ? "■ Stop the theme" : "♪ Play the theme"}</button>`;
+}
+
 // ---- screens ----
 
 function renderIdle(state) {
@@ -33,6 +40,7 @@ function renderIdle(state) {
         <h2 class="start-title">Ready?</h2>
         <p class="start-sub">You get 10 questions, picked at random when you start.<br />The host ranks every answer. The room sees only what gets got right.</p>
         <button class="btn btn-gold btn-start" data-action="start">Start the game</button>
+        <div class="theme-control">${themeBtnMarkup(state)}</div>
       </div>
       <p class="idle-hint">The display board shows the question and the answers as you click them.</p>
     </section>`;
@@ -69,6 +77,7 @@ function renderPlaying(state) {
         </button>
         <div class="controls-right">
           <button class="btn btn-gold" data-action="next">Next question</button>
+          ${themeBtnMarkup(state)}
           <button class="btn btn-ghost ${confirmNew ? "is-armed" : ""}" data-action="new">${confirmNew ? "Click again to start a new game" : "New game"}</button>
         </div>
       </div>
@@ -86,6 +95,7 @@ function renderOver(state) {
       <div class="controls">
         <div class="controls-right">
           <button class="btn btn-gold" data-action="new">Play again</button>
+          ${themeBtnMarkup(state)}
         </div>
       </div>
     </section>`;
@@ -151,6 +161,15 @@ app.addEventListener("click", async (e) => {
     uiBlip(); // fires immediately, inside the click gesture
     busy = true;
     const next = await postAction("new");
+    busy = false;
+    if (next) render(next);
+    return;
+  }
+
+  if (action === "toggleTheme") {
+    uiBlip(); // fires immediately, inside the click gesture
+    busy = true;
+    const next = await postAction("toggleTheme");
     busy = false;
     if (next) render(next);
     return;

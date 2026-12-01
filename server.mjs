@@ -26,6 +26,7 @@ import {
   revealAnswer,
   buzz,
   nextQuestion,
+  toggleTheme,
 } from "./lib/game.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -62,6 +63,7 @@ const masterPayload = (now) => {
     totalPoints: game.totalPoints,
     maxPoints,
     buzzActive: game.buzzUntil > now,
+    themeOn: game.themeOn,
     serverNow: now,
     version: game.version,
     cells: game.questions.map((q, i) => ({
@@ -102,6 +104,7 @@ const displayPayload = (now) => {
     maxPoints,
     buzzActive: game.buzzUntil > now,
     buzzUntil: game.buzzUntil,
+    themeOn: game.themeOn,
     serverNow: now,
     version: game.version,
   };
@@ -116,6 +119,7 @@ const STATIC_MIME = new Map([
   [".json", "application/json; charset=utf-8"],
   [".png", "image/png"],
   [".ico", "image/x-icon"],
+  [".mp3", "audio/mpeg"],
 ]);
 
 const ALLOWED_STATIC = new Set([
@@ -125,6 +129,7 @@ const ALLOWED_STATIC = new Set([
   "/js/display.js",
   "/js/sounds.js",
   "/assets/emblem.svg",
+  "/assets/Family_Feud_Theme.mp3",
 ]);
 
 function safeStaticPath(urlPath) {
@@ -155,7 +160,7 @@ function sendHtml(res, status, html, headers = {}) {
 }
 
 // ---- Action handling (master port only) ----
-const ACTIONS = new Set(["start", "new", "reveal", "buzz", "next", "reset"]);
+const ACTIONS = new Set(["start", "new", "reveal", "buzz", "next", "reset", "toggleTheme"]);
 
 function handleAction(body, now) {
   const action = body?.action;
@@ -184,6 +189,10 @@ function handleAction(body, now) {
     }
     case "next": {
       game = nextQuestion(game);
+      return { status: 200 };
+    }
+    case "toggleTheme": {
+      game = toggleTheme(game);
       return { status: 200 };
     }
     case "reset": {

@@ -4,12 +4,12 @@
 // It is read-only: the host drives it from the master screen.
 //
 // Sound: audio on any browser needs a click on that page itself, so the host
-// clicks "Enable sound" on the idle screen once — the display then plays the
-// reveal chime as each card flips, and at the end of the game (the room sees
-// the phase turn over) plays the reveal chime plus the rising fanfare.
+// clicks "Enable sound" on the idle screen once — then the display plays the
+// reveal chime as each card flips, and the Family Feud theme on demand: the
+// host toggles it with a button on the master screen and the display follows.
 // The buzzer and the master's control ticks stay on the host's screen.
 import { esc, poll, renderArch, boardMarkup } from "./common.js";
-import { revealSound, playTheme, uiBlip } from "./sounds.js";
+import { revealSound, playTheme, stopTheme, uiBlip } from "./sounds.js";
 
 const app = document.getElementById("app");
 const xFlash = document.getElementById("x-flash");
@@ -21,6 +21,7 @@ let seenReveals = new Set();
 let flipKeys = new Set();
 let lastPhase = null;
 let audioReady = false;
+let themePlaying = false;
 
 renderArch();
 window.addEventListener("resize", () => renderArch());
@@ -66,6 +67,19 @@ poll((state) => {
 
   syncSoundPill(state.phase);
 
+  // The theme plays on the room's board, toggled from the master screen.
+  // This must run on every poll — not only on render signature changes —
+  // because a theme toggle does not change the revealed answers or the phase.
+  if (audioReady) {
+    if (state.themeOn && !themePlaying) {
+      playTheme();
+      themePlaying = true;
+    } else if (!state.themeOn && themePlaying) {
+      stopTheme();
+      themePlaying = false;
+    }
+  }
+
   const revealed = state.revealed ?? [];
   const currentKeys = revealed.map((a) => `${state.questionId}:${a.index}`);
   flipKeys = new Set(currentKeys.filter((k) => !seenReveals.has(k)));
@@ -79,11 +93,8 @@ poll((state) => {
   if (audioReady) {
     // a reveal just arrived: chime + flip, landing together
     if (state.phase === "playing" && flipKeys.size > 0) revealSound();
-    // the game is over: the chime, then the rising fanfare
-    if (justEnded) {
-      revealSound();
-      setTimeout(() => playTheme(), 260);
-    }
+    // the game is over: the reveal chime as the finale (the theme is manual)
+    if (justEnded) revealSound();
   }
   seenReveals = new Set(currentKeys);
   render(state);

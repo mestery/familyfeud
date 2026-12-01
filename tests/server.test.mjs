@@ -91,6 +91,17 @@ try {
   check("reveal: master flagged that one answer and the total matches",
     m1.answers.filter((a) => a.revealed).length === 1 && m1.totalPoints === firstAnswer.points);
 
+  // Theme toggle: the master can flip the theme on and off; the display
+  // carries the flag so the room plays (or stops) the theme.
+  await action({ action: "toggleTheme" });
+  m = await getMaster(); d = await getDisplay();
+  check("toggleTheme: both payloads report the theme on",
+    m.themeOn === true && d.themeOn === true);
+  await action({ action: "toggleTheme" });
+  m = await getMaster(); d = await getDisplay();
+  check("toggleTheme: second toggle reports the theme off",
+    m.themeOn === false && d.themeOn === false);
+
   // Display payload: cells are status-only (no question text, no id), the
   // total answer count is present, and the revealed entry carries its slot index.
   d1 = await getDisplay();
@@ -140,6 +151,12 @@ try {
     body: JSON.stringify({ action: "start" }),
   });
   check("display: actions refused with 403", displayRefused.status === 403);
+  const displayThemeRefused = await fetch(url(PORT_B, "/api/action"), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ action: "toggleTheme" }),
+  });
+  check("display: theme toggle refused with 403", displayThemeRefused.status === 403);
 
   // The display page carries the question but no unrevealed answers in its HTML.
   const displayHtml = await fetch(url(PORT_B, "/")).then((r) => r.text());

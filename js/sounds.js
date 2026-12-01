@@ -124,50 +124,33 @@ export function uiBlip() {
   }
 }
 
-// A short pluck — a quick, warm note that rises and dies.
-function pluck(c, f, t, dur, level = 0.24) {
-  const osc = c.createOscillator();
-  const gain = c.createGain();
-  osc.type = "triangle";
-  osc.frequency.value = f;
-  gain.gain.setValueAtTime(0.0001, t);
-  gain.gain.exponentialRampToValueAtTime(level, t + 0.02);
-  gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  osc.connect(gain).connect(c.destination);
-  osc.start(t);
-  osc.stop(t + dur + 0.1);
-}
+// The Family Feud theme, played on the display by the room. The file is a
+// real audio asset served same-origin from this port — the host toggles it
+// on and off from the master screen, so this module just starts and stops it.
+// Safari allows the media to play once the display page itself has gotten a
+// user gesture (the Enable sound button); without it play() is a silent no-op.
+let themeAudio = null;
 
-// A warm pad — a slowly-swelling note that holds and fades.
-function padNote(c, f, t, dur, level = 0.11) {
-  const osc = c.createOscillator();
-  const gain = c.createGain();
-  osc.type = "triangle";
-  osc.frequency.value = f;
-  gain.gain.setValueAtTime(0.0001, t);
-  gain.gain.exponentialRampToValueAtTime(level, t + 0.09);
-  gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  osc.connect(gain).connect(c.destination);
-  osc.start(t);
-  osc.stop(t + dur + 0.1);
-}
-
-// A rising fanfare — the Family Feud moment at the end. Original notes, not
-// the copyrighted recording: short plucks climbing the scale into a bold
-// major chord with a warm pad underneath, then a final sparkle. Roughly 2.4s.
 export function playTheme() {
   try {
-    const c = audioCtx();
-    if (!c) return;
-    const t0 = c.currentTime + 0.03;
+    if (!themeAudio) {
+      themeAudio = new Audio("assets/Family_Feud_Theme.mp3");
+      themeAudio.preload = "auto";
+    }
+    if (!themeAudio.paused) return; // already playing — keep the groove going
+    themeAudio.currentTime = 0;
+    themeAudio.play().catch(() => {}); // Safari autoplay-block: silent
+  } catch {
+    // Audio unavailable — silent.
+  }
+}
 
-    const plucks = [523.25, 659.25, 783.99, 1046.5, 1318.51]; // C5 E5 G5 C6 E6
-    plucks.forEach((f, i) => pluck(c, f, t0 + i * 0.13, 0.26, 0.24));
-
-    // final bold chord: C major (C4 E4 G4 C5) with a warm pad and sparkle
-    const finalT = t0 + 0.68;
-    [130.81, 261.63, 329.63, 523.25].forEach((f) => padNote(c, f, finalT, 1.7, 0.11));
-    [1046.5, 1568].forEach((f, i) => pluck(c, f, finalT + 0.12 + i * 0.14, 0.55, 0.14));
+export function stopTheme() {
+  try {
+    if (themeAudio) {
+      themeAudio.pause();
+      themeAudio.currentTime = 0;
+    }
   } catch {
     // Audio unavailable — silent.
   }
