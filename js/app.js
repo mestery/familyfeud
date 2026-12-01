@@ -48,7 +48,7 @@ function loadStored() {
         scoredRounds: progress.scoredRounds
           .filter((r) => r && typeof r === "object" && Number.isFinite(r.totalA) && Number.isFinite(r.totalB))
           .map((r) => ({
-            totalA: clampPct(Number(r.totalA)), totalB: clampPct(Number(r.totalB)),
+            totalA: Math.max(0, Number(r.totalA)) || 0, totalB: Math.max(0, Number(r.totalB)) || 0,
             winner: r.winner === TEAM_A || r.winner === TEAM_B ? r.winner : "tie",
             category: String(r.category ?? "").slice(0, 60),
             answers: Array.isArray(r.answers) ? r.answers.filter((a) => a && typeof a === "object").map((a) => normalizeAnswer(a)) : [],
@@ -213,7 +213,7 @@ function roundScreen() {
     <section class="screen" aria-label="Round">
       <div class="round-badge"><span class="round-num">Round ${idx + 1} / ${roundCount()}</span><span aria-hidden="true">·</span><span>${esc(round.category)}</span></div>
       <div class="clue-spotlight ${justRevealed ? "bloom" : ""}">
-        <div class="clue-card ${state.revealed ? "revealed" : ""}" id="clue-card">
+        <div class="clue-card ${state.revealed ? "revealed" : ""}${justRevealed ? " flip" : ""}" id="clue-card">
           <div class="clue-card-inner">
             <div class="clue-face clue-front">
               <img class="show-emblem" src="assets/emblem.svg" alt="" width="44" height="44" />
@@ -525,6 +525,8 @@ function action(name, el) {
       state.answers = [];
       state.revealed = false;
       state.screen = "setup";
+      document.getElementById("settings-panel").hidden = true;
+      document.getElementById("settings-toggle")?.setAttribute("aria-expanded", "false");
       render();
       persist();
       document.getElementById("settings-toggle")?.focus();
