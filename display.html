@@ -23,6 +23,46 @@
       <path class="arch-ring" d="M -4 44 Q 50 -26 104 44" fill="none" stroke="url(#arch-gold)" stroke-width="4.5" stroke-linecap="round" vector-effect="non-scaling-stroke" />
     </svg>
     <div class="bulb-ring" aria-hidden="true"></div>
+    <div class="sleigh-track" id="sleigh-track" hidden aria-hidden="true">
+      <svg class="sleigh-svg" viewBox="0 0 330 130" aria-hidden="true">
+        <defs>
+          <g id="reindeer-def">
+            <path d="M -6 10 L -11 29" stroke="#4a2f1c" stroke-width="4" stroke-linecap="round"/>
+            <path d="M 9 11 L 7 29" stroke="#4a2f1c" stroke-width="3.6" stroke-linecap="round"/>
+            <ellipse cx="0" cy="0" rx="23" ry="12.5" fill="#6e4527"/>
+            <path d="M -3 11 L -5 31" stroke="#5d3a20" stroke-width="4.4" stroke-linecap="round"/>
+            <path d="M 12 10 L 14 30" stroke="#5d3a20" stroke-width="4.4" stroke-linecap="round"/>
+            <circle cx="19" cy="-15" r="9" fill="#7a4b2a"/>
+            <path d="M 24 -12 L 33 -7" stroke="#7a4b2a" stroke-width="8.5" stroke-linecap="round"/>
+            <circle cx="34.5" cy="-6" r="2.6" fill="#1e1008"/>
+            <path d="M 15 -22 L 10 -35 M 15 -22 L 21 -34 M 10 -35 L 6 -40 M 21 -34 L 26 -37" stroke="#e7dcc0" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+            <ellipse cx="10" cy="-22" rx="3" ry="4.6" fill="#6e4527" transform="rotate(-28 10 -22)"/>
+            <circle cx="-23" cy="-4" r="4.6" fill="#e7dcc0"/>
+            <circle cx="21" cy="-17" r="1.9" fill="#1e1008"/>
+          </g>
+        </defs>
+        <path d="M 156 84 L 216 52" stroke="#e8c86a" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+        <path d="M 156 84 L 246 28" stroke="#e8c86a" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+        <path d="M 156 84 L 246 78" stroke="#e8c86a" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+        <use href="#reindeer-def" transform="translate(212 48) scale(0.92)"/>
+        <use href="#reindeer-def" transform="translate(246 26) scale(1.06)"/>
+        <use href="#reindeer-def" transform="translate(246 84) scale(0.85)"/>
+        <g id="sleigh-group">
+          <path d="M 20 102 L 154 102" stroke="#e8b64c" stroke-width="4.5" stroke-linecap="round"/>
+          <path d="M 20 102 C 11 99 8 89 14 83" stroke="#e8b64c" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+          <path d="M 20 98 C 14 74 16 46 34 38 C 27 56 27 76 33 96 Z" fill="#a81f1f"/>
+          <path d="M 30 94 L 150 92 C 156 91 158 86 156 81 C 148 78 40 84 30 86 Z" fill="#d8352b"/>
+          <path d="M 30 89 C 72 94 116 94 152 89" stroke="#f2b93c" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+          <path d="M 23 94 C 21 77 23 58 32 45" stroke="#ffffff" stroke-width="5.5" stroke-linecap="round" fill="none" opacity="0.95"/>
+          <path d="M 62 91 C 54 73 55 55 73 51 C 91 47 104 55 104 71 C 104 82 87 92 62 91 Z" fill="#d8352b"/>
+          <ellipse cx="76" cy="64" rx="14" ry="9.5" fill="#ffffff"/>
+          <circle cx="80" cy="53" r="7.5" fill="#f4c8a2"/>
+          <path d="M 71 47 C 71 35 85 31 95 39 L 93 45 C 84 39 73 40 71 47 Z" fill="#d8352b"/>
+          <circle cx="96" cy="38" r="3.4" fill="#ffffff"/>
+          <path d="M 71 46 L 93 42" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+        </g>
+      </svg>
+    </div>
     <header class="logo-wrap">
       <p class="logo-kicker">The 10-question show</p>
       <h1 class="logo" aria-label="Family Feud"><span class="logo-family">Family</span><span class="logo-feud">Feud</span></h1>
@@ -32,6 +72,28 @@
       <span class="x-card"></span>
     </div>
     <button id="sound-toggle" class="sound-toggle" type="button" aria-pressed="false" hidden>🔊 Enable sound</button>
+    <div class="snow-overlay" id="snow-overlay" aria-hidden="true" hidden>
+      <div class="snow-layer" id="snow-layer"></div>
+      <div class="kids-scene">
+        <div class="kid kid-left" aria-hidden="true">
+          <div class="kid-body">
+            <span class="kid-arm"></span>
+            <span class="kid-head"></span>
+            <span class="kid-cap"></span>
+            <span class="kid-coat"></span>
+          </div>
+        </div>
+        <div class="kid kid-right" aria-hidden="true">
+          <div class="kid-body">
+            <span class="kid-arm"></span>
+            <span class="kid-head"></span>
+            <span class="kid-cap"></span>
+            <span class="kid-coat"></span>
+          </div>
+        </div>
+        <div class="snowball" id="snowball"></div>
+      </div>
+    </div>
     <footer class="stage-footer">Display board · the room sees the question and the answers as they are got correct</footer>
   </div>
   <script type="module" src="js/display.js"></script>

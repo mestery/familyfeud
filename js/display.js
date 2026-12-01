@@ -17,6 +17,30 @@ const app = document.getElementById("app");
 const xFlash = document.getElementById("x-flash");
 const soundToggle = document.getElementById("sound-toggle");
 const stage = document.querySelector(".stage");
+const snowOverlay = document.getElementById("snow-overlay");
+const snowLayer = document.getElementById("snow-layer");
+const sleighTrack = document.getElementById("sleigh-track");
+
+// Snowflakes are generated once at boot — negative delays spread the ones
+// mid-fall so the snow is already falling on arrival, not just after it.
+if (snowLayer) {
+  const flakes = 84;
+  const frag = document.createDocumentFragment();
+  for (let i = 0; i < flakes; i++) {
+    const f = document.createElement("span");
+    const big = Math.random() < 0.16;
+    f.className = big ? "flake flake-big" : "flake";
+    f.style.setProperty("--left", `${(Math.random() * 100).toFixed(1)}%`);
+    f.style.setProperty("--size", big
+      ? `${(7 + Math.random() * 6).toFixed(1)}px`
+      : `${(2.4 + Math.random() * 5.4).toFixed(1)}px`);
+    f.style.setProperty("--duration", `${(6.5 + Math.random() * 8.5).toFixed(1)}s`);
+    f.style.setProperty("--delay", `${(-Math.random() * 14).toFixed(1)}s`);
+    f.style.setProperty("--sway", `${(Math.random() * 70 - 35).toFixed(0)}px`);
+    frag.appendChild(f);
+  }
+  snowLayer.appendChild(frag);
+}
 
 let lastSignature = "";
 let seenReveals = new Set();
@@ -82,6 +106,8 @@ poll((state) => {
       themePlaying = false;
     }
   }
+  if (snowOverlay) snowOverlay.hidden = !themePlaying;
+  if (sleighTrack) sleighTrack.hidden = !themePlaying;
 
   const revealed = state.revealed ?? [];
   const currentKeys = revealed.map((a) => `${state.questionId}:${a.index}`);

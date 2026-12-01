@@ -27,3 +27,7 @@ ts	id	event	commit	hash	note	result
 2026-12-01T18:43:37Z	display-privacy	run	e0297ab	a66c1f12e7efb4fd	exit 0, 2.4 s	holds
 2026-12-01T18:43:39Z	questions-import	run	e0297ab	cb72b785fd8adfd7	exit 0, 0.1 s	holds
 2026-12-01T18:43:39Z	display-privacy	sync	e0297ab	a66c1f12e7efb4fd	Re-read the server.mjs change: only the static whitelist grew — the theme (Family_Feud_Theme.mp3) and buzzer (Family_Feud_Buzzer.mp3) now serve same-origin on both ports with audio/mpeg; the payload is unchanged (no cells/revealed/totalAnswers change, no themeOn change) and the gating — only revealed answers, cells status-only — is untouched. tests/server.test.mjs now also asserts both mp3s serve with the right MIME on both ports, and that a non-whitelisted path 404s.	holds
+2026-12-01T19:24:00Z	waived-js-display-js	waive	bc7dd75		Layout and animation only: snow-flake generation at boot, the overlay/sleigh hidden sync driven by themePlaying, and prepareTheme wiring (the theme's own lifecycle is covered by the theme tests). Game logic (state machine, payload privacy, question set) is covered by the three ledger rows and those files are unchanged. Verified in-browser: theme on -> overlay + sleigh shown (84 flakes), theme off -> both hidden, no page errors.	waived
+2026-12-01T19:24:04Z	game-state-machine	run	bc7dd75	035fcdb3b7628eac	exit 0, 0.1 s	holds
+2026-12-01T19:24:05Z	display-privacy	run	bc7dd75	a66c1f12e7efb4fd	exit 0, 2.5 s	holds
+2026-12-01T19:24:07Z	questions-import	run	bc7dd75	cb72b785fd8adfd7	exit 0, 0.1 s	holds
