@@ -274,7 +274,8 @@ a:focus-visible,
 @media (min-height: 880px) {
   #app { justify-content: center; }
 }
-.screen { width: 100%; display: flex; flex-direction: column; gap: 16px; animation: screen-in 240ms ease both; }
+.screen { width: 100%; display: flex; flex-direction: column; gap: 16px; }
+.screen-anim { animation: screen-in 260ms ease both; }
 @keyframes screen-in {
   from { opacity: 0; transform: translateY(10px); }
   to   { opacity: 1; transform: none; }
@@ -283,11 +284,9 @@ a:focus-visible,
   from { opacity: 0.4; transform: translateY(6px); }
   to   { opacity: 1; transform: none; }
 }
-.answer-card { animation: card-in 200ms ease both; }
 .banner { animation: card-in 280ms ease both; }
 .answer-remove:active { transform: scale(0.9); }
 .sample-chip:active { transform: translateY(1px); }
-.person-chip { animation: card-in 180ms ease both; }
 
 /* ---- setup ---- */
 .setup-grid { display: grid; gap: 14px; grid-template-columns: 1fr; }
@@ -412,12 +411,12 @@ a:focus-visible,
 .clue-spotlight::before {
   content: "";
   position: absolute;
-  top: -40px;
-  bottom: -24px;
-  left: -10px;
-  right: -10px;
+  top: -18px;
+  bottom: 2%;
+  left: -14px;
+  right: -14px;
   background:
-    radial-gradient(48% 72% at 50% 24%, rgba(255, 194, 75, 0.5), rgba(255, 194, 75, 0.14) 52%, transparent 76%);
+    radial-gradient(56% 84% at 50% 46%, rgba(255, 194, 75, 0.38), rgba(255, 194, 75, 0.11) 54%, transparent 78%);
   pointer-events: none;
   z-index: 0;
 }
@@ -540,12 +539,19 @@ a:focus-visible,
 .team-total.A .team-dot { background: var(--accent); }
 .team-total.B .team-dot { background: var(--team-b); }
 .team-total .team-points {
+  display: inline-block;
   font-family: var(--font-display);
   font-weight: 800;
   font-size: clamp(28px, 8vw, 36px);
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
 }
+@keyframes pop {
+  0%   { transform: scale(1); }
+  40%  { transform: scale(1.16); }
+  100% { transform: scale(1); }
+}
+.team-points.pop { animation: pop 220ms ease both; }
 .team-total .team-points-label { font-size: 12px; color: var(--mute); }
 
 /* ---- answers ---- */
@@ -618,10 +624,15 @@ a:focus-visible,
   color: var(--signal);
 }
 .composer-error[hidden] { display: none; }
-.composer.error .composer-text,
-.composer.error .composer-field input {
+
+.composer-text.error,
+.composer-field input.error {
   border-color: var(--signal);
-  box-shadow: 0 0 0 3px rgba(255, 90, 90, 0.16);
+  box-shadow: 0 0 0 3px rgba(255, 90, 90, 0.18);
+}
+.composer-text.error:focus-visible,
+.composer-field input.error:focus-visible {
+  outline: none;
 }
 
 .composer-text {
@@ -739,7 +750,7 @@ a:focus-visible,
   .bulb { animation: none; opacity: 0.8; }
   .screen { animation: none; }
   .clue-card-inner { transition: none; }
-  .answer-card, .banner, .person-chip { animation: none; transition: none; }
+  .banner, .screen-anim, .team-points.pop { animation: none; transition: none; }
 }
 
 /* ---- theme: Christmas party (behind the settings switch) ---- */

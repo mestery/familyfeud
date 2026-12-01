@@ -171,6 +171,7 @@ function playWinnerSound() {
 // ---- render ----
 
 const app = document.getElementById("app");
+let screenJustChanged = false;
 
 function bulbsMarkup(count) {
   return Array.from({ length: count }, () => `<span class="bulb"></span>`).join("");
@@ -354,7 +355,7 @@ function summaryScreen() {
   return `
     <section class="screen" aria-label="Round summary">
       <div class="banner ${last.winner === "tie" ? "tie" : ""}">
-        <span class="banner-kicker">Round ${state.scoredRounds.length} of ${roundCount()} · ${esc(last.category)}</span>
+        <span class="banner-kicker">Round ${state.scoredRounds.length} · ${esc(last.category)}</span>
         <span class="banner-title">${bannerTitle}</span>
         <span class="banner-sub">${esc(teamLabel(TEAM_A))} ${last.totalA} · ${esc(teamLabel(TEAM_B))} ${last.totalB}</span>
       </div>
@@ -427,6 +428,7 @@ function rosterRecap(key) {
 
 function setScreen(s) {
   state.screen = s;
+  screenJustChanged = true;
   render();
 }
 
@@ -437,6 +439,9 @@ function render() {
     : gameoverScreen();
   app.innerHTML = markup;
   document.getElementById("stage").classList.toggle("theme-party", state.settings.theme === "party");
+  const screen = app.querySelector(".screen");
+  if (screen && screenJustChanged) screen.classList.add("screen-anim");
+  screenJustChanged = false;
   if (state.screen === "summary" || state.screen === "gameover") {
     // The winner banner itself is the signal; the fanfare plays once when
     // the screen opened. It is never replayed on re-render.
@@ -565,17 +570,16 @@ function action(name, el) {
 
 function setComposerError(message, field) {
   const err = document.getElementById("composer-error");
-  const composer = document.getElementById("composer");
+  document.querySelectorAll(".composer .error").forEach((f) => f.classList.remove("error"));
   if (err) { err.textContent = message; err.hidden = false; }
-  if (composer) composer.classList.add("error");
+  if (field) field.classList.add("error");
   field?.focus();
 }
 
 function clearComposerError() {
   const err = document.getElementById("composer-error");
-  const composer = document.getElementById("composer");
+  document.querySelectorAll(".composer .error").forEach((f) => f.classList.remove("error"));
   if (err) { err.textContent = ""; err.hidden = true; }
-  if (composer) composer.classList.remove("error");
 }
 
 function addAnswerFromComposer() {
@@ -602,10 +606,15 @@ function addAnswerFromComposer() {
 
 function refreshScoreboard() {
   const { totalA, totalB } = currentTotals();
-  const a = document.querySelector('[data-team-total="A"]');
-  const b = document.querySelector('[data-team-total="B"]');
-  if (a) a.textContent = String(totalA);
-  if (b) b.textContent = String(totalB);
+  for (const [key, val] of [[TEAM_A, totalA], [TEAM_B, totalB]]) {
+    const el = document.querySelector(`[data-team-total="${key}"]`);
+    if (el && el.textContent !== String(val)) {
+      el.textContent = String(val);
+      el.classList.remove("pop");
+      void el.offsetWidth; // restart the animation
+      el.classList.add("pop");
+    }
+  }
 }
 
 // ---- events ----
