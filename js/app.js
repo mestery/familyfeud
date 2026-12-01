@@ -207,7 +207,7 @@ function setupScreen() {
             <div class="custom-round-row">
               <span class="custom-round-text"><strong class="custom-round-cat">${esc(r.category)}</strong> · ${esc(r.clue)}</span>
               <button class="custom-round-remove" data-action="remove-custom-round" data-index="${i}" aria-label="Remove ${esc(r.category)} round">×</button>
-            </div>`).join("") : `<p class="muted custom-round-empty">No custom rounds yet — built-in rounds play first.</p>`}
+            </div>`).join("") : `<p class="muted custom-round-empty">No custom rounds yet. Built-in rounds play first.</p>`}
         </div>
         <form class="custom-round-form" aria-label="Add a custom round">
           <input class="cr-category" type="text" name="category" maxlength="60" placeholder="Category (e.g. Songs)" aria-label="Custom round category" autocomplete="off" />
@@ -231,7 +231,7 @@ function teamPanel(key, t) {
         </span>`
     )
     .join("");
-  const empty = t.people.length === 0 ? `<span class="team-empty">No one yet — add a name below.</span>` : "";
+  const empty = t.people.length === 0 ? `<span class="team-empty">No one yet. Add a name below.</span>` : "";
   return `
     <div class="team-panel ${cls}">
       <h2><span class="team-dot"></span>${isA ? "First team" : "Second team"}</h2>
@@ -281,8 +281,9 @@ function roundScreen() {
           <div class="answers-list" aria-label="Answers">
             ${state.answers.map((a, i) => answerCard(a, i)).join("")}
           </div>
-          <div class="composer">
+          <div class="composer" id="composer">
             <input class="composer-text" id="answer-text" data-role="answer-text" type="text" maxlength="80" placeholder="Enter an answer…" aria-label="Answer text" autocomplete="off" />
+            <p class="composer-error" id="composer-error" role="alert" hidden></p>
             <div class="composer-grid">
               <div class="composer-field">
                 <label>${teamDot(TEAM_A)}${esc(teamLabel(TEAM_A))}</label>
@@ -478,6 +479,7 @@ function action(name, el) {
     case "sample-add": {
       const sample = (el.dataset.sample ?? "").trim();
       if (!sample) return;
+      clearComposerError();
       const textEl = document.getElementById("answer-text");
       state.answers.push({ text: sample, pctA: 50, pctB: 50 });
       if (textEl) textEl.value = "";
@@ -561,22 +563,40 @@ function action(name, el) {
   }
 }
 
+function setComposerError(message, field) {
+  const err = document.getElementById("composer-error");
+  const composer = document.getElementById("composer");
+  if (err) { err.textContent = message; err.hidden = false; }
+  if (composer) composer.classList.add("error");
+  field?.focus();
+}
+
+function clearComposerError() {
+  const err = document.getElementById("composer-error");
+  const composer = document.getElementById("composer");
+  if (err) { err.textContent = ""; err.hidden = true; }
+  if (composer) composer.classList.remove("error");
+}
+
 function addAnswerFromComposer() {
   const textEl = document.getElementById("answer-text");
   const aInput = document.querySelector('[data-role="pct-a"]');
   const bInput = document.querySelector('[data-role="pct-b"]');
   const text = (textEl?.value ?? "").trim();
   if (!text) {
-    textEl?.focus();
+    setComposerError("Type an answer first.", textEl);
     return;
   }
   const pctA = clampPct(aInput?.value);
   const pctB = clampPct(bInput?.value);
   if (pctA === 0 && pctB === 0) {
-    (Number(aInput?.value) ? aInput : bInput)?.focus();
+    const field = Number(aInput?.value) ? aInput : bInput;
+    setComposerError("Set at least one team's percentage.", field);
     return;
   }
+  clearComposerError();
   state.answers.push({ text, pctA, pctB });
+  persist();
   render();
 }
 
@@ -612,6 +632,9 @@ document.getElementById("setting-theme").addEventListener("change", (e) => {
 app.addEventListener("input", (e) => {
   const t = e.target;
   const role = t.dataset.role;
+  if (role === "answer-text" || role === "pct-a" || role === "pct-b") {
+    clearComposerError();
+  }
   if (role === "team-name") {
     state.roster[t.dataset.key].name = t.value.slice(0, 40);
     persist();
