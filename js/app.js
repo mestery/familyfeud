@@ -221,9 +221,7 @@ function roundScreen() {
           </div>
           <button class="btn teal" data-action="end-round">Score the round</button>
         </div>
-      ` : `
-        <p class="muted" style="margin:0;text-align:center;font-size:14px;">Reveal the clue to score the round.</p>
-      `}
+      ` : ``}
     </section>`;
 }
 
@@ -233,7 +231,7 @@ function teamTotalCard(key, total) {
     <div class="team-total ${isA ? "A" : "B"}">
       <span class="team-total-label">${teamDot(key)}${esc(teamLabel(key))}</span>
       <span class="team-points" data-team-total="${key}">${total}</span>
-      <span class="team-points-label">${isA ? "first" : "second"} team · ${state.roster[key].people.length} person${state.roster[key].people.length === 1 ? "" : "s"}</span>
+      <span class="team-points-label">${state.roster[key].people.length} player${state.roster[key].people.length === 1 ? "" : "s"}</span>
     </div>`;
 }
 
@@ -254,8 +252,8 @@ function answerCard(a, i) {
         </label>
       </div>
       <div class="answer-bar" aria-hidden="true">
-        <span class="bar-a" style="width:${n.pctA}%"></span>
-        <span class="bar-b" style="width:${n.pctB}%"></span>
+        <span class="answer-bar-row"><span class="answer-bar-track"><span class="bar-a" style="width:${n.pctA}%"></span></span><span class="answer-bar-pct">${n.pctA}%</span></span>
+        <span class="answer-bar-row"><span class="answer-bar-track"><span class="bar-b" style="width:${n.pctB}%"></span></span><span class="answer-bar-pct">${n.pctB}%</span></span>
       </div>
     </div>`;
 }
@@ -268,9 +266,8 @@ function currentTotals() {
 }
 
 function summaryScreen() {
-  const round = ROUNDS[state.scoredRounds.length - 1];
   const last = state.scoredRounds[state.scoredRounds.length - 1];
-  if (!last || !round) return `<section class="screen"><p>No round to score yet.</p></section>`;
+  if (!last) return `<section class="screen"><p>No round to score yet.</p></section>`;
   const winnerLabel = last.winner === "tie" ? "Tie" : esc(teamLabel(last.winner));
   const bannerTitle = last.winner === "tie" ? "It's a tie" : `${winnerLabel} wins`;
   return `
@@ -284,13 +281,13 @@ function summaryScreen() {
         ${resultCard(TEAM_A, last.totalA, last.winner === TEAM_A ? "Round winner" : "")}
         ${resultCard(TEAM_B, last.totalB, last.winner === TEAM_B ? "Round winner" : "")}
       </div>
-      ${state.answers.length ? `
+      ${last.answers.length ? `
         <div class="detail-list" aria-label="Answers">
-          ${state.answers.filter(usableAnswer).map((a) => `
+          ${last.answers.map((a) => `
             <div class="detail-row">
-              <span class="d-text">${esc(normalizeAnswer(a).text)}</span>
-              <span class="d-pct A">${normalizeAnswer(a).pctA}%</span>
-              <span class="d-pct B">${normalizeAnswer(a).pctB}%</span>
+              <span class="d-text">${esc(a.text)}</span>
+              <span class="d-pct A">${a.pctA}%</span>
+              <span class="d-pct B">${a.pctB}%</span>
             </div>`).join("")}
         </div>` : ""}
       <button class="btn" data-action="next-round">${state.scoredRounds.length === ROUNDS.length ? "See the final result" : "Next round"}</button>
@@ -413,7 +410,10 @@ function action(name, el) {
       const winner = roundWinner(totalA, totalB);
       const round = currentRound();
       if (!round) return;
-      state.scoredRounds.push({ totalA, totalB, winner, category: round.category });
+      state.scoredRounds.push({
+        totalA, totalB, winner, category: round.category,
+        answers: state.answers.filter(usableAnswer).map((a) => normalizeAnswer(a)),
+      });
       state.answers = [];
       state.revealed = false;
       setScreen("summary");
@@ -527,8 +527,11 @@ app.addEventListener("input", (e) => {
       const n = normalizeAnswer(state.answers[i]);
       const aBar = bar.querySelector(".bar-a");
       const bBar = bar.querySelector(".bar-b");
+      const pcts = bar.querySelectorAll(".answer-bar-pct");
       if (aBar) aBar.style.width = `${n.pctA}%`;
       if (bBar) bBar.style.width = `${n.pctB}%`;
+      if (pcts[0]) pcts[0].textContent = `${n.pctA}%`;
+      if (pcts[1]) pcts[1].textContent = `${n.pctB}%`;
     }
   }
 });
