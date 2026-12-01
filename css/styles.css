@@ -680,8 +680,7 @@ a:focus-visible,
 .composer-text:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(255,194,75,0.18); }
 .composer-grid { display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; align-items: end; }
 @media (max-width: 420px) {
-  .composer-grid { grid-template-columns: 1fr 1fr; }
-  .composer-grid .composer-add { grid-column: 1 / -1; }
+  .composer-grid { grid-template-columns: 1fr 1fr auto; gap: 8px; }
 }
 .composer-field { display: flex; flex-direction: column; gap: 6px; }
 .composer-field label {
@@ -815,15 +814,16 @@ a:focus-visible,
 @media (max-height: 700px) {
   .show-title { display: none; }
   .bulbs { padding: 6px 10px; }
-  .screen { gap: 10px; }
-  .screen { padding-top: 46px; }
-  .clue-spotlight { padding: 6px 8px 4px; }
+  .screen { gap: 6px; padding-top: 42px; }
+  .clue-spotlight { padding: 4px 8px 3px; }
   .clue-card { min-height: 112px; }
-  .clue-face { padding: 9px 14px; gap: 6px; }
-  .clue-seal { font-size: 30px; }
+  .clue-face { padding: 8px 14px; gap: 6px; }
+  .clue-face .show-emblem { width: 32px; height: 32px; }
+  .clue-seal { font-size: 28px; }
+  .clue-reveal-btn { min-height: 44px; padding: 8px 18px; font-size: 15px; }
   .clue-revealed-text { font-size: 19px; line-height: 1.2; }
   .scoreboard { gap: 6px; }
-  .team-total { min-height: 68px; padding: 8px 10px; }
+  .team-total { min-height: 68px; padding: 6px 10px; gap: 1px; }
   .team-total .team-points { font-size: 24px; }
   .answers-panel { gap: 8px; }
   .answers-list { gap: 6px; }
@@ -836,6 +836,9 @@ a:focus-visible,
   .composer-add { min-height: 46px; }
   .samples { gap: 6px; }
   .sample-hint { display: none; }
+  .samples { display: none; }
+  .answer-bar { display: none; }
+
   .banner { padding: 12px 14px; gap: 4px; }
   .banner .banner-title { font-size: clamp(22px, 5.5vw, 28px); }
   .banner .banner-sub { font-size: 12px; }
@@ -851,20 +854,67 @@ a:focus-visible,
   .roster-recap-panel { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .roster-recap-panel .kicker { grid-column: 1 / -1; margin: 0; }
   .roster-recap-panel .roster-team { margin-top: 0; }
-  .roster-recap-panel .roster-team-label { display: none; }
+  .roster-recap-panel .roster-team-label { font-size: 12px; letter-spacing: 0.08em; margin: 0 0 3px; }
   .btn.play-again { min-height: 46px; }
 }
 
-/* ---- short viewport: compact the sealed card ---- (after base rules) */
-/* short viewport: compact the sealed card */
+/* ---- very short viewport: compact everything (after the 700px block) ---- */
 @media (max-height: 560px) {
-  .clue-card { min-height: 200px; }
-  .clue-face { padding: 14px 14px; gap: 7px; }
-  .clue-seal { font-size: 52px; }
-  .clue-face .show-emblem { width: 32px; height: 32px; }
+  .screen { padding-top: 42px; gap: 8px; }
+  .round-badge { font-size: 12px; }
+  .clue-spotlight { padding: 4px 8px 2px; }
+  .clue-card { min-height: 92px; }
+  .clue-face { padding: 8px 12px; gap: 5px; }
+  .clue-seal { font-size: 26px; }
+  .clue-face .show-emblem { width: 26px; height: 26px; }
+  .clue-revealed-text { font-size: 19px; line-height: 1.2; }
   .clue-reveal-btn { min-height: 44px; padding: 8px 18px; font-size: 15px; }
-  .clue-spotlight { padding: 10px 8px 8px; }
-  .scoreboard { gap: 8px; }
-  .team-total { min-height: 78px; padding: 10px 12px; }
+  .answer-bar { display: none; }
+  .samples { display: none; }
+  .clue-front-label { font-size: 14px; letter-spacing: 0.22em; }
+  .scoreboard { gap: 6px; }
+  .team-total { min-height: 58px; padding: 7px 10px; gap: 1px; }
+  .team-total .team-points { font-size: 22px; }
+  .team-total .team-points-label { font-size: 12px; }
+  .answers-panel { gap: 6px; }
+  .answers-list { gap: 6px; }
+  .answer-card { padding: 8px 10px; gap: 6px; }
+  .composer { gap: 6px; padding: 8px; }
+  .composer-grid { gap: 8px; }
+  .composer-text { min-height: 44px; }
+  .composer-field input { min-height: 44px; }
+  .composer-add { min-height: 44px; }
+  .sample-chip { min-height: 44px; padding: 6px 12px; }
+  .samples { gap: 6px; }
+  .btn.teal { min-height: 44px; }
+
+  /* ---- landscape phone: two columns ---- */
+  /* revealed round screen only (sealed keeps its centered single column) */
+  .screen[aria-label="Round"]:has(.scoreboard) {
+    display: grid;
+    grid-template-columns: 1fr 1.1fr;
+    gap: 6px 10px;
+    align-items: start;
+  }
+  .screen[aria-label="Round"]:has(.scoreboard) .round-badge {
+    grid-column: 1 / -1;
+    justify-self: start;
+    padding: 4px 12px;
+    font-size: 12px;
+  }
+  .screen[aria-label="Round"]:has(.scoreboard) .clue-spotlight {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .screen[aria-label="Round"]:has(.scoreboard) .scoreboard {
+    grid-column: 1;
+    grid-row: 3;
+    grid-template-columns: 1fr 1fr;
+  }
+  .screen[aria-label="Round"]:has(.scoreboard) .answers-panel {
+    grid-column: 2;
+    grid-row: 2 / span 2;
+    gap: 5px;
+  }
 }
 

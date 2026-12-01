@@ -589,7 +589,15 @@ function addAnswerFromComposer() {
   state.answers.push({ text, pctA, pctB });
   persist();
   render();
-  document.getElementById("answer-text")?.focus();
+  const input = document.getElementById("answer-text");
+  if (input) {
+    const rect = input.getBoundingClientRect();
+    if (rect.top >= 0 && rect.bottom <= window.innerHeight) {
+      input.focus({ preventScroll: true });
+    } else {
+      input.focus();
+    }
+  }
 }
 
 function refreshScoreboard() {
