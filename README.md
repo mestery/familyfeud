@@ -49,6 +49,27 @@ or projector. Then press **Start the game**.
    The master keeps the buzzer and control ticks; the room hears the theme
    and the answer-reveal chime.
 
+## Gameplay
+
+The screens start idle — the host's master screen and the room's display screen:
+
+![The master screen at startup](screenshots/master-startup.png)
+![The display screen at startup](screenshots/display-startup.png)
+
+Mid-game — three answers got right on the master (green, `✓ got it`), and the
+room sees only the question and those three answers as they flip face-up on
+the display. The two unrevealed answers stay face-down:
+
+![The master screen mid-game](screenshots/master-gameplay.png)
+![The display screen mid-game](screenshots/display-gameplay.png)
+
+With the theme on, the display gets the Christmas treatment: snow falls, Santa
+and Brian Flores glide across the sky behind the show, and the two Vikings
+kids pop up at the bottom corners throwing snowballs at each other —
+Cousins #8 on the left, Jefferson #18 on the right:
+
+![The display screen with the theme playing](screenshots/display-snow.png)
+
 ## What it does not do
 
 - No real multiplayer, no accounts, no cloud saves. One server, one game, one
@@ -77,6 +98,7 @@ polling picks the game back up mid-question.
 - `assets/emblem.svg` — the small TV-and-tree mark
 - `assets/Family_Feud_Theme.mp3` — the Family Feud theme, played on the display
 - `tests/` — question-data, state-machine, and two-port server tests
+- `screenshots/` — the captures shown in the Gameplay section
 
 ## Tests
 
