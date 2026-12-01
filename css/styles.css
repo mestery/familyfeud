@@ -814,34 +814,34 @@ body { overflow-x: clip; }
   100% { transform: translate3d(var(--sway), 112vh, 0); opacity: 0; }
 }
 
-/* the sleigh: a thin stage-wide track placed behind the arch and the logo,
-   like Santa's sleigh in the night sky behind the show */
+/* the sleigh: its own stage-wide layer placed behind the arch and the logo,
+   like Santa's sleigh in the night sky behind the show. The JS loop positions
+   the track every frame (JS sets the transform); it flies slowly back and
+   forth with a fresh random height and speed on each crossing. The bobbing
+   lives on the inner wrapper so the two can't fight over transform. */
 .sleigh-track {
   position: absolute;
-  top: 0.4%;
+  top: 0;
   left: 0;
-  width: 100%;
   height: clamp(70px, 9.5vh, 108px);
   z-index: 0;
-  transform: translateX(-118%);
-  animation: sleigh-fly 12s linear infinite;
+  transform: translate3d(-600px, 12px, 0);
   will-change: transform;
   pointer-events: none;
 }
 .sleigh-track[hidden] { display: none; }
+.sleigh-bob {
+  display: block;
+  height: 100%;
+  animation: sleigh-bob 2.6s ease-in-out infinite alternate;
+  will-change: transform;
+}
+.sleigh-bob.is-reverse .sleigh-svg { transform: scaleX(-1); }
 .sleigh-svg {
   display: block;
   height: 100%;
   width: auto;
-  margin-left: 4vw;
   filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.5));
-  animation: sleigh-bob 2.6s ease-in-out infinite alternate;
-  will-change: transform;
-}
-@keyframes sleigh-fly {
-  0% { transform: translateX(-118%); }
-  42% { transform: translateX(122%); }
-  100% { transform: translateX(122%); }
 }
 @keyframes sleigh-bob {
   0% { transform: translateY(-5px) rotate(-1.3deg); }

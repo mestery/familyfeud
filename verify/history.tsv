@@ -31,3 +31,8 @@ ts	id	event	commit	hash	note	result
 2026-12-01T19:24:04Z	game-state-machine	run	bc7dd75	035fcdb3b7628eac	exit 0, 0.1 s	holds
 2026-12-01T19:24:05Z	display-privacy	run	bc7dd75	a66c1f12e7efb4fd	exit 0, 2.5 s	holds
 2026-12-01T19:24:07Z	questions-import	run	bc7dd75	cb72b785fd8adfd7	exit 0, 0.1 s	holds
+2026-12-01T19:35:39Z	game-state-machine	run	65f7fdd	035fcdb3b7628eac	exit 0, 0.1 s	holds
+2026-12-01T19:35:39Z	display-privacy	run	65f7fdd	a66c1f12e7efb4fd	exit 0, 2.5 s	holds
+2026-12-01T19:35:42Z	questions-import	run	65f7fdd	cb72b785fd8adfd7	exit 0, 0.1 s	holds
+2026-12-01T19:36:37Z	waived-js-display-js	retire	65f7fdd		Superseded: the overlay grew a JS-driven sleigh/wind loop, so this waiver (written for snow-flake generation and the hidden sync only) no longer describes the code. The waive stands, re-written with the fuller reason.	retired
+2026-12-01T19:36:37Z	waived-js-display-js	waive	65f7fdd		Layout and animation only: snow-flake generation at boot, the sleigh back-and-forth loop (fresh random height and speed per crossing, mirrored direction) and the randomized wind blowing the snow sideways — all driven by themePlaying, with the overlay/sleigh hidden sync and prepareTheme wiring. Game logic (state machine, payload privacy, question set) is covered by the three ledger rows and those files are unchanged. Verified in-browser: slow forward crossing then mirrored reverse crossing, fresh random height/speed per crossing, snow layer drifting under randomized wind, theme off resetting the snow and hiding the sleigh; 0 page errors; 100x shots 0 broken / 0 weak.	waived

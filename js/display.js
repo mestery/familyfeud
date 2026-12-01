@@ -20,6 +20,7 @@ const stage = document.querySelector(".stage");
 const snowOverlay = document.getElementById("snow-overlay");
 const snowLayer = document.getElementById("snow-layer");
 const sleighTrack = document.getElementById("sleigh-track");
+const sleighBob = document.getElementById("sleigh-bob");
 
 // Snowflakes are generated once at boot — negative delays spread the ones
 // mid-fall so the snow is already falling on arrival, not just after it.
@@ -40,6 +41,68 @@ if (snowLayer) {
     frag.appendChild(f);
   }
   snowLayer.appendChild(frag);
+}
+
+// ---- Christmas scene ----
+// One animation loop drives both Santa's sleigh (a slow back and forth, with
+// a fresh random height and speed on each crossing) and a light wind that
+// blows the snow curtain sideways. The loop only runs while the theme is on;
+// stopping the theme hides the sleigh and freezes the snow back to still.
+let sceneId = null;
+let sleigh = null;
+let wind = 0;
+let windTarget = 0;
+let windTargetAt = 0;
+
+function rand(min, max) {
+  return min + Math.random() * (max - min);
+}
+
+function startScene() {
+  if (sceneId || !sleighTrack) return;
+  const w = sleighTrack.offsetWidth || 240;
+  sleigh = {
+    x: -w - 40,
+    y: rand(8, Math.min(160, Math.round(window.innerHeight * 0.16))),
+    dir: 1,
+    speed: rand(150, 240),
+    last: performance.now(),
+  };
+  wind = 0;
+  windTarget = rand(-60, 60);
+  windTargetAt = performance.now();
+  const loop = (now) => {
+    sceneId = requestAnimationFrame(loop);
+    const dt = Math.min(now - sleigh.last, 100); // clamp hitches
+    sleigh.last = now;
+    sleigh.x += sleigh.dir * sleigh.speed * (dt / 1000);
+    const W = window.innerWidth;
+    const S = sleighTrack.offsetWidth || 240;
+    if (sleigh.dir === 1 && sleigh.x > W + 40) {
+      sleigh.dir = -1;
+      sleigh.y = rand(8, Math.min(160, Math.round(window.innerHeight * 0.16)));
+      sleigh.speed = rand(150, 240);
+    } else if (sleigh.dir === -1 && sleigh.x < -S - 40) {
+      sleigh.dir = 1;
+      sleigh.y = rand(8, Math.min(160, Math.round(window.innerHeight * 0.16)));
+      sleigh.speed = rand(150, 240);
+    }
+    if (now - windTargetAt > 1600) {
+      windTarget = rand(-60, 60);
+      windTargetAt = now;
+    }
+    wind += (windTarget - wind) * Math.min(1, dt / 900);
+    sleighTrack.style.transform = `translate3d(${sleigh.x.toFixed(1)}px, ${sleigh.y.toFixed(1)}px, 0)`;
+    if (sleighBob) sleighBob.classList.toggle("is-reverse", sleigh.dir === -1);
+    if (snowLayer) snowLayer.style.transform = `translate3d(${wind.toFixed(1)}px, 0, 0)`;
+  };
+  sceneId = requestAnimationFrame(loop);
+}
+
+function stopScene() {
+  if (sceneId) cancelAnimationFrame(sceneId);
+  sceneId = null;
+  if (snowLayer) snowLayer.style.transform = "";
 }
 
 let lastSignature = "";
@@ -101,9 +164,11 @@ poll((state) => {
     if (state.themeOn && !themePlaying) {
       playTheme();
       themePlaying = true;
+      startScene();
     } else if (!state.themeOn && themePlaying) {
       stopTheme();
       themePlaying = false;
+      stopScene();
     }
   }
   if (snowOverlay) snowOverlay.hidden = !themePlaying;
