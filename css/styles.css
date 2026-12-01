@@ -120,7 +120,7 @@ button, input, select { font: inherit; color: inherit; }
   position: absolute;
   top: calc(14px + var(--safe-top));
   right: 12px;
-  z-index: 20;
+  z-index: 50;
 }
 .settings-btn {
   width: 44px;
@@ -276,7 +276,7 @@ a:focus-visible,
   #app { justify-content: center; }
 }
 .screen { width: 100%; display: flex; flex-direction: column; gap: 16px; }
-.screen-anim { animation: screen-in 260ms ease both; }
+.screen-anim { animation: screen-in 260ms ease; }
 @keyframes screen-in {
   from { opacity: 0; transform: translateY(10px); }
   to   { opacity: 1; transform: none; }
@@ -559,6 +559,9 @@ a:focus-visible,
 .team-points.pop { animation: pop 220ms ease both; }
 .team-total .team-points-label { font-size: 12px; color: var(--mute); }
 
+/* ---- left column (spotlight + scoreboard) — transparent except for the landscape grid ---- */
+.left-col { display: contents; }
+
 /* ---- answers ---- */
 .answers-panel { display: flex; flex-direction: column; gap: 14px; }
 .answers-list { display: flex; flex-direction: column; gap: 10px; }
@@ -782,14 +785,17 @@ a:focus-visible,
   .clue-card-inner { animation: none; }
   .banner, .screen-anim, .team-points.pop { animation: none; transition: none; }
   .confetti, .clue-spotlight.bloom::before { animation: none; opacity: 1; }
+  .cf-piece { top: 6px; transform: rotate(var(--cf-rot)); }
 }
 
 /* ---- confetti (winner banners) ---- */
-.confetti { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+/* Pieces fall inside a short band at the very top of the banner, above the
+   kicker and title, so they never cross the text. */
+.confetti { position: absolute; top: 0; left: 0; right: 0; height: 30px; overflow: hidden; pointer-events: none; z-index: 0; }
 .banner > .banner-kicker, .banner > .banner-title, .banner > .banner-sub { position: relative; z-index: 1; }
 .cf-piece {
   position: absolute;
-  top: -14px;
+  top: -16px;
   left: var(--cf-x);
   width: 5px;
   height: 8px;
@@ -800,8 +806,8 @@ a:focus-visible,
 }
 @keyframes cf-fall {
   0%   { transform: translateY(0) rotate(var(--cf-rot)); opacity: 1; }
-  85%  { opacity: 1; }
-  100% { transform: translateY(200px) rotate(calc(var(--cf-rot) + 540deg)); opacity: 0; }
+  70%  { opacity: 1; }
+  100% { transform: translateY(34px) rotate(calc(var(--cf-rot) + 540deg)); opacity: 0; }
 }
 
 /* reveal: the spotlight blooms as the card flips */
@@ -824,22 +830,47 @@ a:focus-visible,
   .clue-seal { font-size: 28px; }
   .clue-reveal-btn { min-height: 44px; padding: 8px 18px; font-size: 15px; }
   .clue-revealed-text { font-size: 19px; line-height: 1.2; }
+  .clue-front-label { display: none; }
+  .clue-face .show-emblem { display: none; }
   .scoreboard { gap: 6px; }
   .team-total { min-height: 68px; padding: 6px 10px; gap: 1px; }
   .team-total .team-points { font-size: 24px; }
   .answers-panel { gap: 8px; }
   .answers-list { gap: 6px; }
-  .answer-card { padding: 8px 10px; gap: 6px; }
-  .answer-card .answer-text { font-size: 15px; }
+  /* one-row answer cards: text + remove on the left, pcts on the right */
+  .answer-card { padding: 6px 10px; gap: 8px; flex-direction: row; align-items: center; }
+  .answer-card .answer-head { flex: 1; min-width: 0; align-items: center; gap: 10px; }
+  .answer-card .answer-text { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .answer-card .answer-pcts { flex-shrink: 0; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .answer-card .answer-pct-field input { min-height: 44px; padding: 4px 6px; }
+  .answer-card .answer-remove { min-height: 44px; min-width: 44px; }
   .composer { gap: 6px; padding: 8px; }
   .composer-grid { gap: 8px; }
   .composer-text { min-height: 44px; }
   .composer-field input { min-height: 46px; }
+  .composer-field label { display: none; }
   .composer-add { min-height: 46px; }
+  .composer-field { gap: 6px; }
   .samples { gap: 6px; }
   .sample-hint { display: none; }
   .samples { display: none; }
   .answer-bar { display: none; }
+
+  /* pin the composer + score button to the bottom of the viewport; the
+     page scrolls behind it. JS pads the screen with the dock's height */
+  .composer-dock {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    z-index: 40;
+    padding: 12px 14px calc(12px + var(--safe-bottom));
+    background: linear-gradient(180deg, transparent 0%, var(--bg) 46%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  .composer-dock > .composer,
+  .composer-dock > .btn.teal { width: min(100%, 812px); }
 
   .banner { padding: 12px 14px; gap: 4px; }
   .banner .banner-title { font-size: clamp(22px, 5.5vw, 28px); }
@@ -865,7 +896,7 @@ a:focus-visible,
   .screen { padding-top: 42px; gap: 8px; }
   .round-badge { font-size: 12px; }
   .clue-spotlight { padding: 4px 8px 2px; }
-  .clue-card { min-height: 92px; }
+  .clue-card { min-height: 80px; }
   .clue-face { padding: 8px 12px; gap: 5px; }
   .clue-seal { font-size: 26px; }
   .clue-face .show-emblem { width: 26px; height: 26px; }
@@ -891,12 +922,17 @@ a:focus-visible,
   .btn.teal { min-height: 44px; }
 
   /* ---- landscape phone: two columns ---- */
-  /* revealed round screen only (sealed keeps its centered single column) */
+  /* revealed round screen only (sealed keeps its centered single column);
+     the stage is viewport-bounded so the answers list scrolls above the dock */
+  #stage:has(.composer-dock) { height: 100dvh; overflow: hidden; }
+  #app:has(.composer-dock) { min-height: 0; overflow: hidden; }
   .screen[aria-label="Round"]:has(.scoreboard) {
+    flex: 1;
+    min-height: 0;
     display: grid;
-    grid-template-columns: 1fr 1.1fr;
+    grid-template-columns: 1fr 1.15fr;
+    grid-template-rows: auto 1fr;
     gap: 6px 10px;
-    align-items: start;
   }
   .screen[aria-label="Round"]:has(.scoreboard) .round-badge {
     grid-column: 1 / -1;
@@ -904,19 +940,41 @@ a:focus-visible,
     padding: 4px 12px;
     font-size: 12px;
   }
-  .screen[aria-label="Round"]:has(.scoreboard) .clue-spotlight {
+  .screen[aria-label="Round"]:has(.scoreboard) .left-col {
     grid-column: 1;
     grid-row: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-height: 0;
   }
   .screen[aria-label="Round"]:has(.scoreboard) .scoreboard {
-    grid-column: 1;
-    grid-row: 3;
     grid-template-columns: 1fr 1fr;
   }
   .screen[aria-label="Round"]:has(.scoreboard) .answers-panel {
     grid-column: 2;
-    grid-row: 2 / span 2;
+    grid-row: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .screen[aria-label="Round"]:has(.scoreboard) .answers-list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    gap: 6px;
+    scrollbar-width: thin;
+  }
+  .screen[aria-label="Round"]:has(.scoreboard) .composer-dock {
+    position: static;
+    align-items: stretch;
+    padding: 0;
+    background: none;
     gap: 5px;
   }
+  .screen[aria-label="Round"]:has(.scoreboard) .composer-dock > .composer,
+  .screen[aria-label="Round"]:has(.scoreboard) .composer-dock > .btn.teal { width: 100%; }
 }
 

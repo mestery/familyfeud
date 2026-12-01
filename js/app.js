@@ -212,6 +212,7 @@ function roundScreen() {
   return `
     <section class="screen" aria-label="Round">
       <div class="round-badge"><span class="round-num">Round ${idx + 1} / ${roundCount()}</span><span aria-hidden="true">·</span><span>${esc(round.category)}</span></div>
+      <div class="left-col">
       <div class="clue-spotlight ${justRevealed ? "bloom" : ""}">
         <div class="clue-card ${state.revealed ? "revealed" : ""}${justRevealed ? " flip" : ""}" id="clue-card">
           <div class="clue-card-inner">
@@ -235,12 +236,16 @@ function roundScreen() {
           ${teamTotalCard(TEAM_A, totalA)}
           ${teamTotalCard(TEAM_B, totalB)}
         </div>
+      ` : ``}
+      </div>
 
+      ${state.revealed ? `
         <div class="answers-panel">
           <div class="answers-list" aria-label="Answers">
             ${state.answers.map((a, i) => answerCard(a, i)).join("")}
           </div>
-          <div class="composer" id="composer">
+          <div class="composer-dock">
+            <div class="composer" id="composer">
             <input class="composer-text" id="answer-text" data-role="answer-text" type="text" maxlength="80" placeholder="Enter an answer…" aria-label="Answer text" autocomplete="off" />
             <p class="composer-error" id="composer-error" role="alert" hidden></p>
             <div class="composer-grid">
@@ -260,6 +265,7 @@ function roundScreen() {
             <p class="sample-hint">Tap a sample to seed an answer, then set the percentages.</p>
           </div>
           <button class="btn teal" data-action="end-round">Score the round</button>
+          </div>
         </div>
       ` : ``}
     </section>`;
@@ -408,6 +414,30 @@ function setScreen(s) {
   render();
 }
 
+let dockPadding = null;
+
+/* The dock is fixed out of flow, so the screen needs bottom padding equal
+   to the dock's height — otherwise the last answer hides under the dock.
+   Skipped in the viewport-bounded landscape grid, which clips itself. */
+function syncDockPadding() {
+  const dock = app.querySelector(".composer-dock");
+  const screen = app.querySelector('.screen[aria-label="Round"]');
+  if (!dock || !screen) return;
+  if (window.matchMedia("(max-height: 560px) and (orientation: landscape)").matches) return;
+  const dockH = dock.offsetHeight;
+  // measure the content without padding first
+  screen.style.paddingBottom = "0px";
+  const last = screen.querySelector(".answers-panel");
+  const lastBottom = last ? last.getBoundingClientRect().bottom : screen.getBoundingClientRect().bottom;
+  const dockTop = window.innerHeight - dockH;
+  // Only pad when the content would be hidden under the dock; otherwise
+  // the dead space would just show an empty band above the dock.
+  const pad = lastBottom > dockTop - 12 ? dockH + 12 : 0;
+  if (pad === dockPadding) return;
+  dockPadding = pad;
+  screen.style.paddingBottom = pad > 0 ? `${pad}px` : "0px";
+}
+
 function render() {
   const markup = state.screen === "setup" ? setupScreen()
     : state.screen === "round" ? roundScreen()
@@ -419,6 +449,8 @@ function render() {
   screenJustChanged = false;
   justRevealed = false;
   justWon = false;
+  dockPadding = null;
+  syncDockPadding();
   if (state.screen === "summary" || state.screen === "gameover") {
     // The winner banner itself is the signal; the fanfare plays once when
     // the screen opened. It is never replayed on re-render.
@@ -556,12 +588,14 @@ function setComposerError(message, field) {
   if (err) { err.textContent = message; err.hidden = false; }
   if (field) field.classList.add("error");
   field?.focus();
+  syncDockPadding();
 }
 
 function clearComposerError() {
   const err = document.getElementById("composer-error");
   document.querySelectorAll(".composer .error").forEach((f) => f.classList.remove("error"));
   if (err) { err.textContent = ""; err.hidden = true; }
+  syncDockPadding();
 }
 
 function addAnswerFromComposer() {
@@ -732,6 +766,11 @@ document.addEventListener("click", (e) => {
   const panel = document.getElementById("settings-panel");
   if (!panel || panel.hidden) return;
   if (!wrap.contains(e.target)) action("close-settings");
+});
+
+window.addEventListener("resize", () => {
+  dockPadding = null;
+  syncDockPadding();
 });
 
 // ---- boot ----
