@@ -78,7 +78,11 @@ const displayPayload = (now) => {
   const answers = question?.answers ?? [];
   // The display must never see an unrevealed answer. This is the load-bearing
   // property of the two-port split: only revealed answers are sent here.
-  const revealed = answers.filter((_, i) => game.revealed.includes(i));
+  // The revealed entries additionally carry their slot index (rank position)
+  // so the display can show the same slot the answer occupies, face-up.
+  const revealed = answers
+    .map((a, i) => ({ ...a, index: i }))
+    .filter((a) => game.revealed.includes(a.index));
   const maxPoints = game.questions.reduce((s, q) => s + q.answers.reduce((x, a) => x + a.points, 0), 0);
   return {
     phase: game.phase,
@@ -86,7 +90,13 @@ const displayPayload = (now) => {
     totalQuestions,
     question: question ? question.question : null,
     questionId: question ? question.id : null,
-    revealed: revealed.map((a) => ({ rank: a.rank, text: a.text, points: a.points })),
+    // Cell statuses only — no question text. Same 10-cell board as the master,
+    // but the display must never leak the questions.
+    cells: game.questions.map((_, i) => ({
+      status: i < game.current ? "done" : i === game.current ? "current" : "upcoming",
+    })),
+    totalAnswers: answers.length,
+    revealed: revealed.map((a) => ({ rank: a.rank, text: a.text, points: a.points, index: a.index })),
     revealedCount: revealed.length,
     totalPoints: game.totalPoints,
     maxPoints,
@@ -113,6 +123,7 @@ const ALLOWED_STATIC = new Set([
   "/js/common.js",
   "/js/master.js",
   "/js/display.js",
+  "/js/sounds.js",
   "/assets/emblem.svg",
 ]);
 

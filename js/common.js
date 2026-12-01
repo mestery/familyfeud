@@ -72,3 +72,41 @@ export function renderArch(selector = ".bulb-ring") {
     ring.appendChild(bulb);
   }
 }
+
+// ---- Shared board look: the 10-cell cabinet flanked by gold side panels ----
+// Used by both screens so the look stays identical. The cells carry only a
+// status and an index, never the question text — the display must not leak
+// unrevealed questions.
+
+export function cellMarkup(cell, i) {
+  const state = cell.status;
+  const done = state === "done";
+  const current = state === "current";
+  const num = String(i + 1).padStart(2, "0");
+  return `
+    <div class="cell ${done ? "is-done" : ""} ${current ? "is-current" : ""}">
+      <span class="cell-num">${done ? "✓" : num}</span>
+      <span class="cell-text">${done ? "done" : current ? "current" : "&nbsp;"}</span>
+    </div>`;
+}
+
+export function boardMarkup(state, cells) {
+  const total = state.totalQuestions || 10;
+  const questionsDone = state.phase === "over" ? total : state.current;
+  return `
+    <div class="board-wrap">
+      <aside class="panel-side left" aria-label="Points scored">
+        <span class="panel-label">Points</span>
+        <span class="panel-number">${state.totalPoints}</span>
+      </aside>
+      <div class="board-cabinet" aria-label="Game board">
+        <div class="board-grid" role="grid">
+          ${cells.map((cell, i) => cellMarkup(cell, i)).join("")}
+        </div>
+      </div>
+      <aside class="panel-side right" aria-label="Questions played">
+        <span class="panel-label">Questions</span>
+        <span class="panel-number">${questionsDone}<em>/${total}</em></span>
+      </aside>
+    </div>`;
+}

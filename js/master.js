@@ -2,7 +2,8 @@
 // The host clicks an answer to reveal it (it appears on the display with its
 // points), and hits the buzzer to flash an X on the display for an incorrect
 // one. Reads the game state from its own port every few hundred milliseconds.
-import { esc, poll, postAction, renderArch } from "./common.js";
+import { esc, poll, postAction, renderArch, boardMarkup } from "./common.js";
+import { revealSound, buzzerSound, uiBlip } from "./sounds.js";
 
 const app = document.getElementById("app");
 const stage = document.querySelector(".stage");
@@ -20,50 +21,6 @@ function render(state) {
   if (state.phase === "idle") renderIdle(state);
   else if (state.phase === "over") renderOver(state);
   else renderPlaying(state);
-}
-
-// ---- cells ----
-
-function cellMarkup(cell, i) {
-  const state = cell.status;
-  const num = String(i + 1).padStart(2, "0");
-  const done = state === "done";
-  const current = state === "current";
-  return `
-    <div class="cell ${done ? "is-done" : ""} ${current ? "is-current" : ""}">
-      <span class="cell-num">${done ? "✓" : num}</span>
-      <span class="cell-text">${done ? "done" : current ? "current" : "&nbsp;"}</span>
-    </div>`;
-}
-
-function sidePanels(state) {
-  const questionsDone = state.phase === "over" ? state.totalQuestions : state.current;
-  return {
-    left: `
-      <aside class="panel-side left" aria-label="Points scored">
-        <span class="panel-label">Points</span>
-        <span class="panel-number">${state.totalPoints}</span>
-      </aside>`,
-    right: `
-      <aside class="panel-side right" aria-label="Questions played">
-        <span class="panel-label">Questions</span>
-        <span class="panel-number">${questionsDone}<em>/${state.totalQuestions || 10}</em></span>
-      </aside>`,
-  };
-}
-
-function boardMarkup(state, cells) {
-  const panels = sidePanels(state);
-  return `
-    <div class="board-wrap">
-      ${panels.left}
-      <div class="board-cabinet" aria-label="Game board">
-        <div class="board-grid" role="grid">
-          ${cells.map((cell, i) => cellMarkup(cell, i)).join("")}
-        </div>
-      </div>
-      ${panels.right}
-    </div>`;
 }
 
 // ---- screens ----
@@ -144,6 +101,7 @@ app.addEventListener("click", async (e) => {
   const action = el.dataset.action;
 
   if (action === "buzz") {
+    buzzerSound(); // fires immediately, inside the click gesture
     busy = true;
     el.classList.add("buzzing");
     clearTimeout(buzzFlashTimer);
@@ -158,6 +116,7 @@ app.addEventListener("click", async (e) => {
   }
 
   if (action === "reveal") {
+    revealSound(); // fires immediately, inside the click gesture
     const index = Number(el.dataset.index);
     busy = true;
     el.classList.add("just-revealed");
@@ -168,6 +127,7 @@ app.addEventListener("click", async (e) => {
   }
 
   if (action === "next") {
+    uiBlip(); // fires immediately, inside the click gesture
     busy = true;
     const next = await postAction("next");
     busy = false;
@@ -178,6 +138,7 @@ app.addEventListener("click", async (e) => {
 
   if (action === "new") {
     if (!confirmNew) {
+      uiBlip();
       confirmNew = true;
       app.querySelectorAll('[data-action="new"]').forEach((b) => {
         b.classList.add("is-armed");
@@ -187,6 +148,7 @@ app.addEventListener("click", async (e) => {
       return;
     }
     confirmNew = false;
+    uiBlip(); // fires immediately, inside the click gesture
     busy = true;
     const next = await postAction("new");
     busy = false;
@@ -195,6 +157,7 @@ app.addEventListener("click", async (e) => {
   }
 
   if (action === "start") {
+    uiBlip(); // fires immediately, inside the click gesture
     busy = true;
     const next = await postAction("start");
     busy = false;

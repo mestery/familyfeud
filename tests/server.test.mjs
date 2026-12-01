@@ -91,6 +91,18 @@ try {
   check("reveal: master flagged that one answer and the total matches",
     m1.answers.filter((a) => a.revealed).length === 1 && m1.totalPoints === firstAnswer.points);
 
+  // Display payload: cells are status-only (no question text, no id), the
+  // total answer count is present, and the revealed entry carries its slot index.
+  d1 = await getDisplay();
+  check("display: cells carry only statuses, never question text",
+    Array.isArray(d1.cells) && d1.cells.length === 10 &&
+    d1.cells.every((c) => Object.keys(c).every((k) => k === "status")) &&
+    d1.cells.every((c) => ["done", "current", "upcoming"].includes(c.status)));
+  check("display: totalAnswers matches the current question's answer count",
+    d1.totalAnswers === m1.answers.length);
+  check("display: revealed entry carries its slot index",
+    d1.revealed[0].index === 0 && d1.revealed.length === 1);
+
   // Idempotent reveal: nothing doubles.
   await action({ action: "reveal", index: 0 });
   m1 = await getMaster();
