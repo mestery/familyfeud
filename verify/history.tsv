@@ -1,0 +1,6 @@
+ts	id	event	commit	hash	note	result
+2026-12-01T15:59:05Z	game-state-machine	add	4e0c4d7	7f52dfe4eec86450	The game is an immutable-ish record (phase, questions, current, revealed, totalPoints, buzzUntil, version) and every function takes its inputs and returns a fresh state.	unchecked
+2026-12-01T15:59:45Z	display-privacy	add	4e0c4d7	a1d52dcdfef86af3	The display board never shows an unrevealed answer: the display port serves the current question and the answers that have been got right, plus the buzz flash — never the rest.	unchecked
+2026-12-01T16:00:20Z	game-state-machine	run	4e0c4d7	7f52dfe4eec86450	exit 0, 0.1 s	holds
+2026-12-01T16:00:22Z	display-privacy	run	4e0c4d7	a1d52dcdfef86af3	exit 0, 2.4 s	holds
+2026-12-01T16:00:32Z	display-privacy	run	4e0c4d7	a1d52dcdfef86af3	exit 0, 2.4 s	holds

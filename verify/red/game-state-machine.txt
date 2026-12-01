@@ -1,0 +1,19 @@
+Red check: the must-not-break state-machine property (verify/check.mjs) catches a defect.
+
+Defect: the idempotence guard was removed from lib/game.mjs — revealAnswer() now
+accepts an already-revealed answer and adds its points again.
+Checked: `git archive HEAD` at the current commit, defect applied to the copy,
+`node verify/check.mjs` — exit 1.
+
+The checker reports:
+  Model two-screen Family Feud, per-question reveal/next model. 200000 states, 998915 transitions, deepest path 9.
+  BOUNDED. The exploration stopped at 200000 states — a pass means nothing was found in what was visited, not a proof.
+  (the bug produces an unbounded state space: an already-revealed answer keeps revealing, so the cap is hit;
+   the defect is caught well inside the bound.)
+
+FAIL  inv:revealed-in-range-unique. a reveal index appears twice (and 196653 more). Steps: reveal(0), !reveal(0).
+FAIL  inv:revealed-is-bounded. more answers revealed than the question holds (and 187317 more). Steps: reveal(0), !reveal(0), !reveal(0), !reveal(0), !reveal(0).
+FAIL  guard:reveal. the model forbids reveal(0) but the implementation accepted it and changed the state to {"phase":"playing","questions":[{"id":"q3","question":"What does a kid get for good behavior?","answers":[{"rank":1,"text":"candy","points":55},{"r... (and 682927 more). Steps: reveal(0), reveal(0).
+FAIL  live:every-game-ends. not decided. The exploration stopped at a bound, so a state that looks stuck may only be unexplored. Raise MAX_STATES and MAX_DEPTH, or shrink the model.
+
+exit 1: the check fails on a real defect — it checks something.
