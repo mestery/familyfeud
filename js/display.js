@@ -7,9 +7,11 @@
 // clicks "Enable sound" on the idle screen once — then the display plays the
 // reveal chime as each card flips, and the Family Feud theme on demand: the
 // host toggles it with a button on the master screen and the display follows.
-// The buzzer and the master's control ticks stay on the host's screen.
+// The theme is fetched and decoded in that same gesture, so it plays from
+// the poll exactly like the chime. The buzzer and the master's control ticks
+// stay on the host's screen.
 import { esc, poll, renderArch, boardMarkup } from "./common.js";
-import { revealSound, playTheme, stopTheme, uiBlip } from "./sounds.js";
+import { revealSound, playTheme, stopTheme, uiBlip, prepareTheme } from "./sounds.js";
 
 const app = document.getElementById("app");
 const xFlash = document.getElementById("x-flash");
@@ -36,6 +38,7 @@ function enableSound() {
   if (audioReady) return;
   audioReady = true;
   uiBlip(); // unlock confirmation — creates and resumes the context in the gesture
+  prepareTheme(); // fetch + decode the theme here, in the same gesture
   syncSoundPill();
   const big = document.getElementById("enable-sound");
   if (big) {

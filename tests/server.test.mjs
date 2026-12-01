@@ -144,6 +144,20 @@ try {
     m.phase === "playing" && m.current === 0 && m.totalPoints === 0 && m.totalQuestions === 10 &&
     new Set(m.cells.map((c) => c.id)).size === 10);
 
+  // Static whitelist: the theme and buzzer serve on both ports with the right
+  // MIME; arbitrary paths and outside files stay 404.
+  for (const file of ["/assets/Family_Feud_Theme.mp3", "/assets/Family_Feud_Buzzer.mp3"]) {
+    for (const port of [PORT_A, PORT_B]) {
+      const res = await fetch(url(port, file));
+      check(`static: ${file} serves with audio/mpeg on port ${port}`,
+        res.status === 200 && (res.headers.get("content-type") ?? "").startsWith("audio/mpeg"));
+    }
+  }
+  for (const port of [PORT_A, PORT_B]) {
+    const hidden = await fetch(url(port, "/Family_Feud_Buzzer.wav"));
+    check(`static: non-whitelisted file is 404 on port ${port}`, hidden.status === 404);
+  }
+
   // Display port refuses actions, and rejects the well-formed one too.
   const displayRefused = await fetch(url(PORT_B, "/api/action"), {
     method: "POST",

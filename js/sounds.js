@@ -1,13 +1,17 @@
-// Sound effects for the host's device, synthesized with the Web Audio API.
-// No files, no network. Everything is created and resumed inside the click
-// gesture that triggers it — this is the pattern Safari requires. An
-// AudioContext created in page setup, or without a resume() from a gesture,
-// silently produces nothing on Safari (and on iOS it stays suspended), so the
-// context is lazily created here and resumed synchronously every call.
+// Sound effects, created inside the click gesture that triggers them — this is
+// the pattern Safari requires. An AudioContext created in page setup, or
+// without a resume() from a gesture, silently produces nothing on Safari (and
+// on iOS it stays suspended), so the context is lazily created here and
+// resumed synchronously every call.
 //
-// Callers (the master screen) invoke these synchronously inside the click
-// handler, before any await. Each sound degrades to a silent no-op if the
-// browser blocks or lacks audio.
+// The display's reveal chime plays through the Web Audio path. The theme is a
+// real file, fetched and decoded inside the Enable sound gesture and then
+// played through the same context — exactly like the chime — so it plays when
+// the room's display toggles it, no matter where the gesture happened.
+// The master's buzzer is a real file played from the click itself (the gesture
+// of the host's own button), so it lands instantly.
+//
+// Each sound degrades to a silent no-op if the browser blocks or lacks audio.
 
 let ctx = null;
 
@@ -62,40 +66,20 @@ export function revealSound() {
   }
 }
 
-// A harsh little buzz for the buzzer: a sawtooth thunk that falls and dies.
-// Roughly 0.4s.
+// The Family Feud buzzer, played on the master (the host's own click gesture).
+// A real file, fired synchronously inside the click — the pattern Safari
+// requires. Replays from the top on every buzz.
+let buzzerAudio = null;
+
 export function buzzerSound() {
   try {
-    const c = audioCtx();
-    if (!c) return;
-    const t0 = c.currentTime + 0.02;
-
-    const thunk = c.createOscillator();
-    const thunkGain = c.createGain();
-    const filter = c.createBiquadFilter();
-    thunk.type = "sawtooth";
-    thunk.frequency.setValueAtTime(196, t0); // G3
-    thunk.frequency.linearRampToValueAtTime(110, t0 + 0.28);
-    filter.type = "lowpass";
-    filter.frequency.value = 950;
-    thunkGain.gain.setValueAtTime(0.0001, t0);
-    thunkGain.gain.exponentialRampToValueAtTime(0.42, t0 + 0.02);
-    thunkGain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.34);
-    thunk.connect(filter).connect(thunkGain).connect(c.destination);
-    thunk.start(t0);
-    thunk.stop(t0 + 0.4);
-
-    // a low clunk underneath
-    const clunk = c.createOscillator();
-    const clunkGain = c.createGain();
-    clunk.type = "square";
-    clunk.frequency.setValueAtTime(70, t0);
-    clunkGain.gain.setValueAtTime(0.0001, t0);
-    clunkGain.gain.exponentialRampToValueAtTime(0.2, t0 + 0.01);
-    clunkGain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.2);
-    clunk.connect(clunkGain).connect(c.destination);
-    clunk.start(t0);
-    clunk.stop(t0 + 0.25);
+    if (!buzzerAudio) {
+      buzzerAudio = new Audio("assets/Family_Feud_Buzzer.mp3");
+      buzzerAudio.preload = "auto";
+    }
+    buzzerAudio.pause();
+    buzzerAudio.currentTime = 0;
+    buzzerAudio.play().catch(() => {}); // Safari autoplay-block: silent
   } catch {
     // Audio unavailable — silent.
   }
@@ -124,22 +108,54 @@ export function uiBlip() {
   }
 }
 
-// The Family Feud theme, played on the display by the room. The file is a
-// real audio asset served same-origin from this port — the host toggles it
-// on and off from the master screen, so this module just starts and stops it.
-// Safari allows the media to play once the display page itself has gotten a
-// user gesture (the Enable sound button); without it play() is a silent no-op.
-let themeAudio = null;
+// The Family Feud theme, played on the display by the room. It is a real file
+// served same-origin from this port. The file is fetched and decoded inside the
+// Enable sound gesture (which also creates the context), so by the time the
+// host flips the theme on from the master screen the buffer is ready and the
+// play call — made from the poll — is synchronous, exactly like the chime.
+let themeBuffer = null;
+let themeSource = null;
+let themePending = false;
+
+export function prepareTheme() {
+  try {
+    const c = audioCtx();
+    if (!c) return;
+    fetch("assets/Family_Feud_Theme.mp3")
+      .then((r) => {
+        if (!r.ok) throw new Error("theme unavailable");
+        return r.arrayBuffer();
+      })
+      .then((buf) => c.decodeAudioData(buf))
+      .then((decoded) => {
+        themeBuffer = decoded;
+        if (themePending) {
+          themePending = false;
+          playTheme();
+        }
+      })
+      .catch(() => {
+        themeBuffer = null; // the theme stays silent; the game works regardless
+      });
+  } catch {
+    // Audio unavailable — silent.
+  }
+}
 
 export function playTheme() {
   try {
-    if (!themeAudio) {
-      themeAudio = new Audio("assets/Family_Feud_Theme.mp3");
-      themeAudio.preload = "auto";
+    stopTheme(); // restart from the top on every play
+    if (!themeBuffer) {
+      themePending = true; // not decoded yet — play as soon as it is
+      return;
     }
-    if (!themeAudio.paused) return; // already playing — keep the groove going
-    themeAudio.currentTime = 0;
-    themeAudio.play().catch(() => {}); // Safari autoplay-block: silent
+    themePending = false;
+    const c = audioCtx();
+    if (!c) return;
+    themeSource = c.createBufferSource();
+    themeSource.buffer = themeBuffer;
+    themeSource.connect(c.destination);
+    themeSource.start();
   } catch {
     // Audio unavailable — silent.
   }
@@ -147,10 +163,11 @@ export function playTheme() {
 
 export function stopTheme() {
   try {
-    if (themeAudio) {
-      themeAudio.pause();
-      themeAudio.currentTime = 0;
+    if (themeSource) {
+      themeSource.stop();
+      themeSource = null;
     }
+    themePending = false; // a stop cancels any deferred play
   } catch {
     // Audio unavailable — silent.
   }
