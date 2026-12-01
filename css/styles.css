@@ -1,5 +1,11 @@
 /* Family Feud — retro TV studio. Navy stage, gold marquee, teal team B. */
 :root {
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
   --bg: #0F1A2E;
   --panel: #1C2742;
   --panel-2: #232F4E;
@@ -187,6 +193,15 @@ button, input, select { font: inherit; color: inherit; }
 p, figure { margin: 0; }
 
 /* ---- shared buttons / panels ---- */
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+a:focus-visible,
+.person-remove:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
 .btn {
   display: inline-flex;
   align-items: center;
@@ -396,6 +411,7 @@ p, figure { margin: 0; }
   width: 100%;
   perspective: 1200px;
   z-index: 1;
+  min-height: 280px;
 }
 .clue-card-inner {
   position: relative;
@@ -431,7 +447,7 @@ p, figure { margin: 0; }
   margin: 0;
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: 64px;
+  font-size: 84px;
   color: var(--accent);
   text-shadow: 0 0 22px rgba(255, 194, 75, 0.45);
   line-height: 1;
