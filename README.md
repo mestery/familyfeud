@@ -1,3 +1,57 @@
 # Family Feud
 
-Web-based family feud game.
+A web-based Family Feud–style game for a small group. The host names two teams
+and adds people to each, then plays a set of ten Christmas-themed rounds — reveals
+the clue (with a sound effect), scores answers with per-team percentages,
+announces the round's winner, and ends with a final winner banner.
+
+Host-run from one screen. No buzzers, no multiplayer, no accounts, no network.
+
+## Try it
+
+Static files, no build step. Open the folder in any static server:
+
+```sh
+python3 -m http.server 8080
+# open http://localhost:8080
+```
+
+Or in a container:
+
+```sh
+docker build -t familyfeud .
+docker run -p 8080:80 familyfeud
+# open http://localhost:8080
+```
+
+## How to play
+
+1. Name your two teams and add people to each. Start is disabled until both
+   teams have at least one person.
+2. Each round reveals a clue — the card flips under a spotlight and plays a
+   chime. Tap a sample answer chip to seed an answer, or type your own, and set
+   the percentage of each team that said it.
+3. Team totals update live. Score the round to see the winner banner — with a
+   fanfare when you turn the winner sound on.
+4. After ten rounds the final winner banner shows the roster and a Play again
+   button that keeps your teams and settings.
+
+## What it does not do
+
+- No buzzers, no live multiplayer, no accounts, no cloud saves.
+- In-progress rounds do not survive a reload — reload starts you at the roster screen.
+- Sounds are synthesized in Web Audio, no audio files; nothing leaves the machine.
+
+## Files
+
+- `index.html` — the shell (settings panel, marquee, page chrome)
+- `css/styles.css` — the retro TV studio look
+- `js/app.js` — the state machine and the screens
+- `js/scoring.js` — the pure scoring rules (no DOM, no clock, no network)
+- `js/rounds.js` — the ten rounds, editable here
+- `js/audio.js` — the two sound effects, synthesized
+- `assets/emblem.svg` — the little TV-and-tree mark
+
+## License
+
+Copyright 2026 Kyle Mestery. See LICENSE.md.
