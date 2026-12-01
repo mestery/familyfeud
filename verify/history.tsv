@@ -8,3 +8,6 @@ ts	id	event	commit	hash	note	result
 2026-12-01T16:02:47Z	questions-import	run	dc73a3c	cb72b785fd8adfd7	exit 0, 0.1 s	holds
 2026-12-01T16:03:15Z	questions-import	amend	dc73a3c	cb72b785fd8adfd7	was {"property":"The imported question set is honest: 200 questions, ids unique 1..200, answers ranked sequential from 1 with 4 answers (question 146) or 5, points whole 1..100 and descending, 999 answers in total, 19970 points in aggregate.","covers":"data/questions.json","command":"node tests/questions.test.mjs","level":"sampled"} evidence: the descending-points check was tightened; the data has ties at the rank band (q192: 25/25/20/18/12), so the invariant is non-increasing from rank 1 with ties allowed.	unchecked
 2026-12-01T16:03:17Z	questions-import	run	dc73a3c	cb72b785fd8adfd7	exit 0, 0.1 s	holds
+2026-12-01T16:04:34Z	game-state-machine	run	44967f6	7f52dfe4eec86450	exit 0, 0.1 s	holds
+2026-12-01T16:04:34Z	display-privacy	run	44967f6	a1d52dcdfef86af3	exit 0, 2.4 s	holds
+2026-12-01T16:04:37Z	questions-import	run	44967f6	cb72b785fd8adfd7	exit 0, 0.1 s	holds

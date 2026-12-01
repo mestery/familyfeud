@@ -1,8 +1,8 @@
 Red check: the data-integrity property (tests/questions.test.mjs) catches a defect.
 
 Defect: question 200 was removed from data/questions.json in the throwaway copy.
-Checked: `git archive HEAD` at the current commit (with the robust questions test),
-the defect applied to the copy, `node tests/questions.test.mjs` — exit 1.
+Checked: `git archive HEAD` at the current commit, defect applied to the copy,
+`node tests/questions.test.mjs` — exit 1.
 
 The test reports:
 FAIL  hand case: 200 questions, all unique ids 1..200

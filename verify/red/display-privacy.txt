@@ -11,8 +11,6 @@ FAIL  start: display shows the same question and NO answers
 FAIL  reveal: display shows exactly the one revealed answer
 FAIL  reveal: display does not leak other answers (no points for them)
 
-3 FAILURES (child log tail:
-Master   http://localhost:18711/  — the game board (questions + answers)
-Display  http://localhost:18712/  — the display board for the room)
+3 FAILURES
 
 exit 1: the check fails on a real defect — it checks something.
