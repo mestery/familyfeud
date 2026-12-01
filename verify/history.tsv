@@ -20,3 +20,21 @@ ts	id	event	commit	hash	note	result
 2026-12-01T02:03:29Z	waived-js-app-js	waive	89b46f5		DOM event wiring and rendering; every rule in the game lives in js/scoring.js, which the scoring properties cover	waived
 2026-12-01T02:03:30Z	waived-js-rounds-js	waive	89b46f5		static Christmas-round data (category, clue, samples); no behavior to state beyond the scoring properties	waived
 2026-12-01T02:03:30Z	waived-js-audio-js	waive	89b46f5		Web Audio glue: synthesized reveal/winner sounds, no state; browser-only, uncheckable headless	waived
+2026-12-01T02:29:33Z	scoring-state	run	01b6bfb	1d522adc4e8e8b6c	exit 0, 0.1 s	holds
+2026-12-01T02:29:34Z	scoring-transition	run	01b6bfb	1d522adc4e8e8b6c	exit 0, 0.1 s	holds
+2026-12-01T02:29:34Z	scoring-precondition	run	01b6bfb	1d522adc4e8e8b6c	exit 0, 0.1 s	holds
+2026-12-01T02:29:34Z	scoring-postcondition	run	01b6bfb	1d522adc4e8e8b6c	exit 0, 0.1 s	holds
+2026-12-01T02:29:34Z	scoring-invariant	run	01b6bfb	1d522adc4e8e8b6c	exit 0, 0.1 s	holds
+2026-12-01T02:29:34Z	scoring-liveness	run	01b6bfb	1d522adc4e8e8b6c	exit 0, 0.1 s	holds
+2026-12-01T02:29:35Z	scoring-state	sync	01b6bfb	1d522adc4e8e8b6c	Read the scoring layer after removing the dead playAgain export (tests green, check green)	holds
+2026-12-01T02:29:35Z	scoring-transition	sync	01b6bfb	1d522adc4e8e8b6c	Read the scoring layer after removing the dead playAgain export (tests green, check green)	holds
+2026-12-01T02:29:35Z	scoring-precondition	sync	01b6bfb	1d522adc4e8e8b6c	Read the scoring layer after removing the dead playAgain export (tests green, check green)	holds
+2026-12-01T02:29:35Z	scoring-postcondition	sync	01b6bfb	1d522adc4e8e8b6c	Read the scoring layer after removing the dead playAgain export (tests green, check green)	holds
+2026-12-01T02:29:35Z	scoring-invariant	sync	01b6bfb	1d522adc4e8e8b6c	Read the scoring layer after removing the dead playAgain export (tests green, check green)	holds
+2026-12-01T02:29:35Z	scoring-liveness	sync	01b6bfb	1d522adc4e8e8b6c	Read the scoring layer after removing the dead playAgain export (tests green, check green)	holds
+2026-12-01T02:29:41Z	scoring-state	run	01b6bfb	1d522adc4e8e8b6c	exit 0, 0.1 s	holds
+2026-12-01T02:29:41Z	scoring-transition	run	01b6bfb	1d522adc4e8e8b6c	exit 0, 0.1 s	holds
+2026-12-01T02:29:41Z	scoring-precondition	run	01b6bfb	1d522adc4e8e8b6c	exit 0, 0.1 s	holds
+2026-12-01T02:29:41Z	scoring-postcondition	run	01b6bfb	1d522adc4e8e8b6c	exit 0, 0.1 s	holds
+2026-12-01T02:29:41Z	scoring-invariant	run	01b6bfb	1d522adc4e8e8b6c	exit 0, 0.1 s	holds
+2026-12-01T02:29:42Z	scoring-liveness	run	01b6bfb	1d522adc4e8e8b6c	exit 0, 0.1 s	holds

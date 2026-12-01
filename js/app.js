@@ -15,6 +15,7 @@ import {
   finalTotals,
   finalWinner,
   gameIsOver,
+  currentRound,
 } from "./scoring.js";
 import { revealSound, winnerSound } from "./audio.js";
 
@@ -25,22 +26,7 @@ const DEFAULT_ROSTER = () => ({
   B: { name: "Team Teal", people: [] },
 });
 
-const DEFAULT_SETTINGS = () => ({ reveal: true, winner: false, theme: "studio" });
-
-function sanitizeCustomRounds(list) {
-  if (!Array.isArray(list)) return [];
-  return list
-    .filter((r) => r && typeof r === "object" && typeof r.category === "string" && typeof r.clue === "string")
-    .map((r, i) => ({
-      id: `custom-${i}`,
-      category: r.category.trim().slice(0, 60) || "Round",
-      clue: r.clue.trim().slice(0, 200) || "What should you think about?",
-      samples: Array.isArray(r.samples)
-        ? r.samples.filter((s) => typeof s === "string" && s.trim()).slice(0, 6).map((s) => s.trim().slice(0, 80))
-        : [],
-    }))
-    .filter((r) => r.category && r.clue);
-}
+const DEFAULT_SETTINGS = () => ({ reveal: true, winner: false });
 
 function loadStored() {
   try {
@@ -50,12 +36,10 @@ function loadStored() {
     if (!parsed || typeof parsed !== "object") return null;
     const roster = parsed.roster && typeof parsed.roster === "object" ? parsed.roster : null;
     const settings = parsed.settings && typeof parsed.settings === "object" ? parsed.settings : null;
-    const customRounds = sanitizeCustomRounds(parsed.customRounds);
     const progress = parsed.progress && typeof parsed.progress === "object" ? parsed.progress : null;
     const settings2 = {
       reveal: settings?.reveal !== false,
       winner: settings?.winner === true,
-      theme: settings?.theme === "party" ? "party" : "studio",
     };
     let prog = null;
     if (progress && Array.isArray(progress.scoredRounds)) {
@@ -72,14 +56,14 @@ function loadStored() {
         answers: Array.isArray(progress.answers) ? progress.answers.filter((a) => a && typeof a === "object").map((a) => normalizeAnswer(a)) : [],
         revealed: progress.revealed === true,
       };
-      // progress is only meaningful if it matches the current round count
-      const count = ALL_ROUNDS_BASE.length + customRounds.length;
-      if (prog.scoredRounds.length >= count && prog.screen !== "gameover") prog = null;
+      // progress is only meaningful if it matches the round count
+      if (prog.scoredRounds.length >= ROUNDS.length && prog.screen !== "gameover") prog = null;
     }
+    const cleanRoster = sanitizeRoster(roster);
+    if (prog && (cleanRoster.A.people.length === 0 || cleanRoster.B.people.length === 0)) prog = null;
     return {
-      roster: sanitizeRoster(roster),
+      roster: cleanRoster,
       settings: settings2,
-      customRounds,
       progress: prog,
     };
   } catch {
@@ -100,28 +84,18 @@ function sanitizeRoster(r) {
   return { A: clean(r.A), B: clean(r.B) };
 }
 
-const ALL_ROUNDS_BASE = ROUNDS;
-
 const stored = loadStored();
-const TOTAL_ROUNDS_BASE = ALL_ROUNDS_BASE.length;
 
 const state = {
   screen: stored?.progress?.screen ?? "setup", // setup | round | summary | gameover
   roster: stored?.roster ?? DEFAULT_ROSTER(),
   settings: stored?.settings ?? DEFAULT_SETTINGS(),
-  customRounds: stored?.customRounds ?? [],
   scoredRounds: stored?.progress?.scoredRounds ?? [],
   answers: stored?.progress?.answers ?? [],
   revealed: stored?.progress?.revealed ?? false,
 };
 
-function allRounds() {
-  return [...ALL_ROUNDS_BASE, ...state.customRounds];
-}
-
-function roundCount() {
-  return allRounds().length;
-}
+const roundCount = () => ROUNDS.length;
 
 // ---- helpers ----
 
@@ -133,14 +107,11 @@ const esc = (s) =>
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#39;");
 
-const currentRound = () => allRounds()[state.scoredRounds.length] ?? null;
-
 function persist() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({
       roster: state.roster,
       settings: state.settings,
-      customRounds: state.customRounds,
       progress: state.screen === "setup" ? null : {
         screen: state.screen,
         scoredRounds: state.scoredRounds,
@@ -203,22 +174,6 @@ function setupScreen() {
       <button class="btn ${startEnabled ? "" : "disabled"}" data-action="start-game" ${startEnabled ? "" : "disabled"}>
         ${startEnabled ? "Start the game" : "Add both teams to start"}
       </button>
-      <div class="custom-rounds">
-        <p class="kicker">Your rounds</p>
-        <div class="custom-round-list">
-          ${state.customRounds.length ? state.customRounds.map((r, i) => `
-            <div class="custom-round-row">
-              <span class="custom-round-text"><strong class="custom-round-cat">${esc(r.category)}</strong> · ${esc(r.clue)}</span>
-              <button class="custom-round-remove" data-action="remove-custom-round" data-index="${i}" aria-label="Remove ${esc(r.category)} round">×</button>
-            </div>`).join("") : `<p class="muted custom-round-empty">No custom rounds yet. Built-in rounds play first.</p>`}
-        </div>
-        <form class="custom-round-form" aria-label="Add a custom round">
-          <input class="cr-category" type="text" name="category" maxlength="60" placeholder="Category (e.g. Songs)" aria-label="Custom round category" autocomplete="off" />
-          <input class="cr-clue" type="text" name="clue" maxlength="200" placeholder="The clue (e.g. What songs make you dance?)" aria-label="Custom round clue" autocomplete="off" />
-          <input class="cr-samples" type="text" name="samples" maxlength="240" placeholder="Sample answers, comma separated (optional)" aria-label="Sample answers" autocomplete="off" />
-          <button type="submit" class="custom-round-add">Add a round</button>
-        </form>
-      </div>
     </section>`;
 }
 
@@ -248,7 +203,7 @@ function teamPanel(key, t) {
 }
 
 function roundScreen() {
-  const round = currentRound();
+  const round = currentRound(state.scoredRounds, ROUNDS);
   if (!round) return `<section class="screen"><p>The game is over.</p></section>`;
   const idx = state.scoredRounds.length;
   const { totalA, totalB } = currentTotals();
@@ -456,7 +411,6 @@ function render() {
     : state.screen === "summary" ? summaryScreen()
     : gameoverScreen();
   app.innerHTML = markup;
-  document.getElementById("stage").classList.toggle("theme-party", state.settings.theme === "party");
   const screen = app.querySelector(".screen");
   if (screen && screenJustChanged) screen.classList.add("screen-anim");
   screenJustChanged = false;
@@ -477,8 +431,8 @@ function action(name, el) {
       state.scoredRounds = [];
       state.answers = [];
       state.revealed = false;
-      persist();
       setScreen("round");
+      persist();
       break;
     }
     case "remove-person": {
@@ -524,7 +478,7 @@ function action(name, el) {
       // eslint-disable-line no-unused-vars
       const { totalA, totalB } = currentTotals();
       const winner = roundWinner(totalA, totalB);
-      const round = currentRound();
+      const round = currentRound(state.scoredRounds, ROUNDS);
       if (!round) return;
       state.scoredRounds.push({
         totalA, totalB, winner, category: round.category,
@@ -533,13 +487,13 @@ function action(name, el) {
       state.answers = [];
       state.revealed = false;
       justWon = winner !== "tie";
-      persist();
       setScreen("summary");
+      persist();
       if (winner !== "tie") playWinnerSound();
       break;
     }
     case "next-round": {
-      if (gameIsOver(state.scoredRounds, allRounds())) {
+      if (gameIsOver(state.scoredRounds, ROUNDS)) {
         justWon = finalWinner(finalTotals(state.scoredRounds).totalA, finalTotals(state.scoredRounds).totalB) !== "tie";
         setScreen("gameover");
         persist();
@@ -554,14 +508,8 @@ function action(name, el) {
       state.scoredRounds = [];
       state.answers = [];
       state.revealed = false;
-      persist();
       setScreen("setup");
-      break;
-    }
-    case "remove-custom-round": {
-      state.customRounds.splice(Number(el.dataset.index), 1);
       persist();
-      render();
       break;
     }
     case "reset-game": {
@@ -570,6 +518,7 @@ function action(name, el) {
       state.revealed = false;
       state.screen = "setup";
       render();
+      persist();
       document.getElementById("settings-toggle")?.focus();
       break;
     }
@@ -655,11 +604,6 @@ document.getElementById("setting-winner").addEventListener("change", (e) => {
   state.settings.winner = e.target.checked;
   persist();
 });
-document.getElementById("setting-theme").addEventListener("change", (e) => {
-  state.settings.theme = e.target.value === "party" ? "party" : "studio";
-  persist();
-  render();
-});
 
 app.addEventListener("input", (e) => {
   const t = e.target;
@@ -712,22 +656,6 @@ app.addEventListener("submit", (e) => {
     render();
     return;
   }
-  if (form.classList.contains("custom-round-form")) {
-    e.preventDefault();
-    const category = (form.querySelector('[name="category"]')?.value ?? "").trim().slice(0, 60);
-    const clue = (form.querySelector('[name="clue"]')?.value ?? "").trim().slice(0, 200);
-    const samplesRaw = (form.querySelector('[name="samples"]')?.value ?? "").trim().slice(0, 240);
-    const samples = samplesRaw.split(",").map((s) => s.trim().slice(0, 80)).filter(Boolean).slice(0, 6);
-    if (!category || !clue) {
-      (!category ? form.querySelector('[name="category"]') : form.querySelector('[name="clue"]'))?.focus();
-      return;
-    }
-    if (state.customRounds.length >= 10) return;
-    state.customRounds.push({ id: `custom-${Date.now()}`, category, clue, samples });
-    persist();
-    render();
-    return;
-  }
 });
 
 app.addEventListener("click", (e) => {
@@ -760,7 +688,6 @@ function boot() {
   screenJustChanged = true;
   document.getElementById("setting-reveal").checked = state.settings.reveal;
   document.getElementById("setting-winner").checked = state.settings.winner;
-  document.getElementById("setting-theme").value = state.settings.theme;
   render();
 }
 

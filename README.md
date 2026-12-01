@@ -39,8 +39,13 @@ docker run -p 8080:80 familyfeud
 ## What it does not do
 
 - No buzzers, no live multiplayer, no accounts, no cloud saves.
-- In-progress rounds do not survive a reload — reload starts you at the roster screen.
+- No custom round editing or theme switching — the ten rounds and the studio look are the fixed design.
 - Sounds are synthesized in Web Audio, no audio files; nothing leaves the machine.
+
+What does survive a reload: your teams, the settings, and the in-progress game.
+Progress is stored in the browser's localStorage — roster, settings and the
+current screen with its answers — and restores on reload. Reset the game
+(in settings) starts a fresh game and clears that storage.
 
 ## Files
 

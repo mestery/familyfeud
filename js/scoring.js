@@ -54,20 +54,6 @@ export function finalWinner(totalA, totalB) {
   return roundWinner(totalA, totalB);
 }
 
-// What a sync looks like at play-again: roster and settings survive,
-// the round, answers, totals and scores reset.
-export function playAgain(roster, settings) {
-  return {
-    roster: JSON.parse(JSON.stringify(roster || {})),
-    settings: JSON.parse(JSON.stringify(settings || {})),
-    roundIndex: 0,
-    scoredRounds: [],
-    answers: [],
-    revealed: false,
-    scoreRound: false,
-  };
-}
-
 // The game is over when every round has a score.
 export function gameIsOver(scoredRounds, rounds) {
   const scored = scoredRounds.length;
