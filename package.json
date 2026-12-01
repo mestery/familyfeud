@@ -5,6 +5,6 @@
   "version": "1.0.0",
   "description": "A web-based Family Feud game. No build step.",
   "scripts": {
-    "test": "node tests/scoring.test.mjs"
+    "test": "node tests/scoring.test.mjs && node tests/red-case.test.mjs"
   }
 }
