@@ -198,7 +198,7 @@ function setupScreen() {
         ${teamPanel(TEAM_B, B)}
       </div>
       <button class="btn ${startEnabled ? "" : "disabled"}" data-action="start-game" ${startEnabled ? "" : "disabled"}>
-        Start the game
+        ${startEnabled ? "Start the game" : "Add both teams to start"}
       </button>
       <div class="custom-rounds">
         <p class="kicker">Your rounds</p>

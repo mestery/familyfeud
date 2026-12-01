@@ -269,6 +269,9 @@ a:focus-visible,
   padding: 12px 14px calc(18px + var(--safe-bottom));
   gap: 16px;
 }
+@media (min-height: 880px) {
+  #app { justify-content: center; }
+}
 .screen { width: 100%; display: flex; flex-direction: column; gap: 16px; animation: screen-in 240ms ease both; }
 @keyframes screen-in {
   from { opacity: 0; transform: translateY(10px); }
@@ -826,3 +829,17 @@ a:focus-visible,
   outline: none;
 }
 .theme-select:focus { border-color: var(--accent); }
+
+/* ---- short viewport: compact the sealed card ---- (after base rules) */
+/* short viewport: compact the sealed card */
+@media (max-height: 560px) {
+  .clue-card { min-height: 200px; }
+  .clue-face { padding: 14px 14px; gap: 7px; }
+  .clue-seal { font-size: 52px; }
+  .clue-face .show-emblem { width: 32px; height: 32px; }
+  .clue-reveal-btn { min-height: 44px; padding: 8px 18px; font-size: 15px; }
+  .clue-spotlight { padding: 10px 8px 8px; }
+  .scoreboard { gap: 8px; }
+  .team-total { min-height: 78px; padding: 10px 12px; }
+}
+
