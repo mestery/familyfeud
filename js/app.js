@@ -175,7 +175,6 @@ function setupScreen() {
       <button class="btn ${startEnabled ? "" : "disabled"}" data-action="start-game" ${startEnabled ? "" : "disabled"}>
         ${startEnabled ? "Start the game" : "Add both teams to start"}
       </button>
-      <p class="person-error" id="person-error" role="alert"${setupError ? "" : " hidden"}>${esc(setupError ?? "")}</p>
     </section>`;
 }
 
@@ -201,6 +200,7 @@ function teamPanel(key, t) {
         <input data-role="person-input" data-key="${key}" type="text" maxlength="60" placeholder="Add a name…" aria-label="New person name" autocomplete="off" />
         <button type="submit" aria-label="Add person">+</button>
       </form>
+      <p class="person-error" role="alert"${setupError?.team === key ? "" : " hidden"}>${esc(setupError?.team === key ? setupError.message : "")}</p>
     </div>`;
 }
 
@@ -224,7 +224,6 @@ function roundScreen() {
               </button>
             </div>
             <div class="clue-face clue-back">
-              <p class="kicker">${esc(round.category)} · Round ${idx + 1}</p>
               <p class="clue-revealed-text">${esc(round.clue)}</p>
             </div>
           </div>
@@ -269,7 +268,7 @@ function roundScreen() {
 function teamTotalCard(key, total) {
   const isA = key === TEAM_A;
   return `
-    <div class="team-total ${isA ? "A" : "B"}">
+    <div class="team-total ${isA ? "A" : "B"}" aria-live="polite" aria-atomic="true">
       <span class="team-total-label">${teamDot(key)}${esc(teamLabel(key))}</span>
       <span class="team-points" data-team-total="${key}">${total}</span>
       <span class="team-points-label">${state.roster[key].people.length} player${state.roster[key].people.length === 1 ? "" : "s"}</span>
@@ -381,12 +380,12 @@ function gameoverScreen() {
         ${resultCard(TEAM_A, finals.totalA, `${A.people.length} player${A.people.length === 1 ? "" : "s"}`)}
         ${resultCard(TEAM_B, finals.totalB, `${B.people.length} player${B.people.length === 1 ? "" : "s"}`)}
       </div>
+      <button class="btn play-again" data-action="play-again">Play again</button>
       <div class="panel roster-recap-panel">
         <p class="kicker">The roster</p>
         ${rosterRecap(TEAM_A)}
         ${rosterRecap(TEAM_B)}
       </div>
-      <button class="btn play-again" data-action="play-again">Play again</button>
     </section>`;
 }
 
@@ -394,7 +393,7 @@ function rosterRecap(key) {
   const t = state.roster[key];
   return `
     <div class="roster-team">
-      <p style="margin:0 0 6px;display:flex;align-items:center;gap:6px;color:var(--mute);font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:0.16em;">${teamDot(key)}${esc(teamLabel(key))}</p>
+      <p class="roster-team-label">${teamDot(key)}${esc(teamLabel(key))}</p>
       <div class="roster-recap">
         ${t.people.map((p) => `<span class="person-chip"><span class="person-name">${esc(p)}</span></span>`).join("")}
       </div>
@@ -572,6 +571,11 @@ function addAnswerFromComposer() {
     setComposerError("Type an answer first.", textEl);
     return;
   }
+  const dupe = state.answers.some((a) => a.text.trim().toLowerCase() === text.toLowerCase());
+  if (dupe) {
+    setComposerError("Already on the list — set the percentages on that row.", textEl);
+    return;
+  }
   const pctA = clampPct(aInput?.value);
   const pctB = clampPct(bInput?.value);
   if (pctA === 0 && pctB === 0) {
@@ -602,6 +606,7 @@ function refreshScoreboard() {
 // ---- events ----
 
 document.getElementById("settings-toggle").addEventListener("click", () => action("settings-toggle"));
+document.getElementById("settings-close").addEventListener("click", () => action("close-settings"));
 document.getElementById("settings-toggle").addEventListener("keydown", (e) => {
   if (e.key === "Escape") action("close-settings");
 });
@@ -623,6 +628,7 @@ app.addEventListener("input", (e) => {
   }
   if (role === "team-name" || role === "person-input") {
     setupError = null;
+    document.querySelectorAll(".person-error").forEach((el) => { el.hidden = true; el.textContent = ""; });
   }
   if (role === "team-name") {
     state.roster[t.dataset.key].name = t.value.slice(0, 40);
@@ -667,15 +673,17 @@ app.addEventListener("submit", (e) => {
     const roster = state.roster[key];
     const dupe = roster.people.some((p) => p.toLowerCase() === name.toLowerCase());
     if (dupe) {
-      setupError = `"${name}" is already on this team.`;
+      setupError = { team: key, message: `"${name}" is already on this team.` };
       render();
-      input?.focus();
+      const field = document.querySelector(`form.person-add[data-key="${key}"] [data-role='person-input']`);
+      field?.focus();
       return;
     }
     if (roster.people.length >= 50) {
-      setupError = "This team is full (50 people).";
+      setupError = { team: key, message: "This team is full (50 people)." };
       render();
-      input?.focus();
+      const field = document.querySelector(`form.person-add[data-key="${key}"] [data-role='person-input']`);
+      field?.focus();
       return;
     }
     roster.people.push(name);
@@ -699,6 +707,13 @@ app.addEventListener("keydown", (e) => {
   const t = e.target;
   const role = t.dataset?.role;
   if (role === "answer-text") { e.preventDefault(); addAnswerFromComposer(); }
+});
+
+// Escape closes an open settings panel from anywhere.
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape") return;
+  const panel = document.getElementById("settings-panel");
+  if (panel && !panel.hidden) action("close-settings");
 });
 
 // Click anywhere outside the settings panel closes it.

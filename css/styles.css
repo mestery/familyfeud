@@ -137,6 +137,7 @@ button, input, select { font: inherit; color: inherit; }
 .settings-panel[hidden] { display: none; }
 .settings-panel {
   position: absolute;
+  padding-right: 54px;
   top: calc(100% + 8px);
   right: 0;
   width: 240px;
@@ -502,7 +503,6 @@ a:focus-visible,
   line-height: 1.25;
   color: var(--ink);
 }
-.clue-back .kicker { color: var(--accent); }
 
 /* ---- scoreboard ---- */
 .scoreboard { display: grid; gap: 12px; grid-template-columns: 1fr 1fr; }
@@ -569,7 +569,7 @@ a:focus-visible,
 .answer-text { font-weight: 700; font-size: 17px; }
 .answer-card.ineligible { opacity: 0.55; }
 .answer-ineligible {
-  font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+  font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
   color: var(--mute); border: 1px solid var(--hairline); border-radius: 8px;
   padding: 4px 8px; white-space: nowrap; flex-shrink: 0;
 }
@@ -614,8 +614,25 @@ a:focus-visible,
 .answer-bar-pct { font-size: 13px; font-weight: 700; color: var(--mute); font-variant-numeric: tabular-nums; min-width: 38px; text-align: right; }
 
 /* ---- roster add error ---- */
-.person-error { margin: 0; color: var(--signal); font-size: 13px; font-weight: 700; }
+.person-error { margin: 2px 0 0; color: var(--signal); font-size: 13px; font-weight: 700; }
 .person-error[hidden] { display: none; }
+/* settings close button */
+.settings-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  border: 1px solid var(--hairline);
+  background: transparent;
+  color: var(--mute);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  z-index: 1;
+}
+.settings-close:hover, .settings-close:focus-visible { color: var(--ink); border-color: var(--accent); }
 
 /* ---- composer ---- */
 .composer {
@@ -747,6 +764,7 @@ a:focus-visible,
 .detail-row .d-pct { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--ink); min-width: 44px; text-align: right; }
 .detail-row .d-pct.A { color: var(--accent); } .detail-row .d-pct.B { color: var(--team-b); }
 
+.roster-team-label { margin: 0 0 6px; display: flex; align-items: center; gap: 6px; color: var(--mute); font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: 0.16em; }
 .roster-recap { display: flex; flex-wrap: wrap; gap: 6px; }
 .roster-team { margin-top: 8px; }
 .roster-recap .person-chip { font-size: 12px; min-height: 30px; padding: 4px 8px 4px 10px; }
@@ -797,19 +815,20 @@ a:focus-visible,
   .show-title { display: none; }
   .bulbs { padding: 6px 10px; }
   .screen { gap: 10px; }
-  .screen { padding-top: 54px; }
-  .clue-spotlight { padding: 8px 8px 6px; }
-  .clue-card { min-height: 130px; }
-  .clue-face { padding: 10px 14px; gap: 7px; }
-  .clue-seal { font-size: 34px; }
-  .clue-revealed-text { font-size: 22px; line-height: 1.25; }
-  .scoreboard { gap: 8px; }
-  .team-total { min-height: 76px; padding: 10px 12px; }
-  .team-total .team-points { font-size: 26px; }
-  .answers-panel { gap: 10px; }
-  .answers-list { gap: 8px; }
-  .answer-card { padding: 10px 12px; gap: 8px; }
-  .composer { gap: 8px; padding: 10px; }
+  .screen { padding-top: 46px; }
+  .clue-spotlight { padding: 6px 8px 4px; }
+  .clue-card { min-height: 112px; }
+  .clue-face { padding: 9px 14px; gap: 6px; }
+  .clue-seal { font-size: 30px; }
+  .clue-revealed-text { font-size: 19px; line-height: 1.2; }
+  .scoreboard { gap: 6px; }
+  .team-total { min-height: 68px; padding: 8px 10px; }
+  .team-total .team-points { font-size: 24px; }
+  .answers-panel { gap: 8px; }
+  .answers-list { gap: 6px; }
+  .answer-card { padding: 8px 10px; gap: 6px; }
+  .answer-card .answer-text { font-size: 15px; }
+  .composer { gap: 6px; padding: 8px; }
   .composer-grid { gap: 8px; }
   .composer-text { min-height: 44px; }
   .composer-field input { min-height: 46px; }
@@ -831,6 +850,7 @@ a:focus-visible,
   .roster-recap-panel { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .roster-recap-panel .kicker { grid-column: 1 / -1; margin: 0; }
   .roster-recap-panel .roster-team { margin-top: 0; }
+  .roster-recap-panel .roster-team-label { display: none; }
   .btn.play-again { min-height: 46px; }
 }
 
