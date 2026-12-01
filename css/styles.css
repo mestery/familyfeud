@@ -289,11 +289,13 @@ a:focus-visible,
 .sample-chip:active { transform: translateY(1px); }
 
 /* ---- setup ---- */
-.setup-grid { display: grid; gap: 14px; grid-template-columns: 1fr; }
+.setup-grid { display: grid; gap: 14px; grid-template-columns: 1fr; min-width: 0; }
+.setup-grid > .team-panel { min-width: 0; }
 @media (min-width: 640px) {
   .setup-grid { grid-template-columns: 1fr 1fr; }
 }
 .team-panel {
+  min-width: 0;
   background: var(--panel);
   border-radius: var(--radius);
   border: 1px solid var(--hairline);
