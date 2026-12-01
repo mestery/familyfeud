@@ -1,22 +1,60 @@
 // The display screen: the board for the room. It shows the current question
-// and the answers as they get got correct — never an unrevealed answer. It is
-// read-only: the host drives it from the master screen. Answers are shown as
-// card backs ("?") and flip over the moment they are revealed.
+// at the top and the large board below it: the hidden answers for the current
+// question (one card per slot), flipping over the moment they are revealed.
+// It is read-only: the host drives it from the master screen.
+//
+// Sound: audio on any browser needs a click on that page itself, so the host
+// clicks "Enable sound" on the idle screen once — the display then plays the
+// reveal chime as each card flips, and at the end of the game (the room sees
+// the phase turn over) plays the reveal chime plus the rising fanfare.
+// The buzzer and the master's control ticks stay on the host's screen.
 import { esc, poll, renderArch, boardMarkup } from "./common.js";
+import { revealSound, playTheme, uiBlip } from "./sounds.js";
 
 const app = document.getElementById("app");
 const xFlash = document.getElementById("x-flash");
+const soundToggle = document.getElementById("sound-toggle");
 const stage = document.querySelector(".stage");
+
 let lastSignature = "";
 let seenReveals = new Set();
+let flipKeys = new Set();
+let lastPhase = null;
+let audioReady = false;
 
 renderArch();
 window.addEventListener("resize", () => renderArch());
+
+// The host's one-time gesture on the room's screen unlocks its audio.
+document.addEventListener("click", (e) => {
+  if (!e.target.closest("#enable-sound, #sound-toggle")) return;
+  enableSound();
+});
+
+function enableSound() {
+  if (audioReady) return;
+  audioReady = true;
+  uiBlip(); // unlock confirmation — creates and resumes the context in the gesture
+  syncSoundPill();
+  const big = document.getElementById("enable-sound");
+  if (big) {
+    big.textContent = "🔊 Sound on";
+    big.setAttribute("aria-pressed", "true");
+    big.disabled = true;
+  }
+}
+
+function syncSoundPill(phase) {
+  // the big idle-screen button covers the locked state there; the pill is the
+  // fallback when the game starts before the host got the display unlocked.
+  if (soundToggle) soundToggle.hidden = audioReady || phase === "idle";
+}
 
 poll((state) => {
   if (!state) {
     app.innerHTML = `<section class="screen shell-display screen-waiting" aria-label="Display"><p class="error-note">The display is not answering. Restart the server, then wait a moment.</p></section>`;
     if (xFlash) xFlash.dataset.on = "false";
+    if (soundToggle) soundToggle.hidden = true;
     return;
   }
   document.title = `Family Feud — Display${state.phase === "playing" ? ` · Question ${state.current + 1}/${state.totalQuestions}` : ""}`;
@@ -26,26 +64,46 @@ poll((state) => {
   // so it never wipes the board or replays the flips.
   if (xFlash) xFlash.dataset.on = state.buzzActive ? "true" : "false";
 
+  syncSoundPill(state.phase);
+
   const revealed = state.revealed ?? [];
+  const currentKeys = revealed.map((a) => `${state.questionId}:${a.index}`);
+  flipKeys = new Set(currentKeys.filter((k) => !seenReveals.has(k)));
+  const justEnded = lastPhase === "playing" && state.phase === "over";
+  lastPhase = state.phase;
+
   const signature = `${state.phase}|${state.questionId}|${revealed.map((a) => `${a.index}:${a.text}`).join(",")}|${state.totalPoints}`;
-  if (signature === lastSignature) return;
+  if (signature === lastSignature && !justEnded) return;
   lastSignature = signature;
+
+  if (audioReady) {
+    // a reveal just arrived: chime + flip, landing together
+    if (state.phase === "playing" && flipKeys.size > 0) revealSound();
+    // the game is over: the chime, then the rising fanfare
+    if (justEnded) {
+      revealSound();
+      setTimeout(() => playTheme(), 260);
+    }
+  }
+  seenReveals = new Set(currentKeys);
   render(state);
 }, 400);
 
 function render(state) {
-  if (state.phase === "idle") return renderIdle(state);
+  if (state.phase === "idle") return renderIdle();
   if (state.phase === "over") return renderOver(state);
   return renderPlaying(state);
 }
 
-function renderIdle(state) {
+function renderIdle() {
   seenReveals = new Set();
+  flipKeys = new Set();
   app.innerHTML = `
     <section class="screen shell-display screen-idle" aria-label="Display">
       <p class="kicker">Family Feud</p>
       <h2 class="start-title">Get ready</h2>
-      <p class="start-sub">The host starts the game from the master screen.<br />The room will see the question and the answers as they are got right.</p>
+      <p class="start-sub">The host starts the game from the master screen.<br />The room will watch the question and the answers as they are got right.</p>
+      <button id="enable-sound" class="btn btn-gold btn-start" type="button" ${audioReady ? "disabled aria-pressed=\"true\"" : "aria-pressed=\"false\""}>${audioReady ? "🔊 Sound on" : "🔊 Enable sound"}</button>
     </section>`;
 }
 
@@ -66,7 +124,7 @@ function cardMarkup(entry, index, flip) {
   return `
     <div class="card" data-index="${index}" role="listitem" aria-label="Answer ${index + 1}, hidden">
       <div class="card-inner">
-        <div class="face face-back"><span class="card-mark">?</span></div>
+        <div class="face face-back"><span class="card-slot">${String(index + 1).padStart(2, "0")}</span><span class="card-mark">?</span></div>
         <div class="face face-front" aria-hidden="true"><span class="card-text">&nbsp;</span></div>
       </div>
     </div>`;
@@ -77,29 +135,38 @@ function renderPlaying(state) {
   const questionNum = state.current + 1;
   const revealed = state.revealed ?? [];
   const totalAnswers = state.totalAnswers ?? revealed.length;
-  const currentKeys = revealed.map((a) => `${state.questionId}:${a.index}`);
-  const newKeys = new Set(currentKeys.filter((k) => !seenReveals.has(k)));
-  seenReveals = new Set(currentKeys);
 
   const cards = [];
   for (let i = 0; i < totalAnswers; i++) {
     const entry = revealed.find((a) => a.index === i);
-    cards.push(cardMarkup(entry, i, newKeys.has(`${state.questionId}:${i}`)));
+    cards.push(cardMarkup(entry, i, flipKeys.has(`${state.questionId}:${i}`)));
   }
 
   app.innerHTML = `
     <section class="screen shell-display screen-playing" aria-label="Display board">
-      ${boardMarkup(state, state.cells ?? [])}
-      <div class="question-card">
+      <div class="question-card display-question-card">
         <p class="question-kicker">Question ${questionNum} of ${totalQuestions}</p>
         <p class="question-text">${esc(state.question)}</p>
       </div>
-      <div class="display-answers" role="list" style="grid-template-columns: repeat(${totalAnswers}, 1fr);">${cards.join("")}</div>
+      <div class="board-wrap">
+        <aside class="panel-side left" aria-label="Points scored">
+          <span class="panel-label">Points</span>
+          <span class="panel-number">${state.totalPoints}</span>
+        </aside>
+        <div class="board-cabinet display-cabinet" aria-label="Answers">
+          <div class="display-answers" role="list" style="grid-template-columns: repeat(${totalAnswers}, 1fr);">${cards.join("")}</div>
+        </div>
+        <aside class="panel-side right" aria-label="Questions played">
+          <span class="panel-label">Questions</span>
+          <span class="panel-number">${state.current}<em>/${totalQuestions}</em></span>
+        </aside>
+      </div>
     </section>`;
 }
 
 function renderOver(state) {
   seenReveals = new Set();
+  flipKeys = new Set();
   app.innerHTML = `
     <section class="screen shell-display screen-over" aria-label="Game over">
       <p class="kicker">All ${state.totalQuestions} questions</p>

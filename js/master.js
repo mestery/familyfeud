@@ -3,7 +3,7 @@
 // points), and hits the buzzer to flash an X on the display for an incorrect
 // one. Reads the game state from its own port every few hundred milliseconds.
 import { esc, poll, postAction, renderArch, boardMarkup } from "./common.js";
-import { revealSound, buzzerSound, uiBlip } from "./sounds.js";
+import { buzzerSound, uiBlip } from "./sounds.js";
 
 const app = document.getElementById("app");
 const stage = document.querySelector(".stage");
@@ -116,7 +116,7 @@ app.addEventListener("click", async (e) => {
   }
 
   if (action === "reveal") {
-    revealSound(); // fires immediately, inside the click gesture
+    // the sound plays on the display when the card flips (gesture lives there)
     const index = Number(el.dataset.index);
     busy = true;
     el.classList.add("just-revealed");

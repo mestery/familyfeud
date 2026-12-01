@@ -15,3 +15,6 @@ ts	id	event	commit	hash	note	result
 2026-12-01T16:58:58Z	display-privacy	run	83b3d85	7d080feba4eae999	exit 0, 2.4 s	holds
 2026-12-01T16:59:00Z	questions-import	run	83b3d85	cb72b785fd8adfd7	exit 0, 0.1 s	holds
 2026-12-01T16:59:13Z	display-privacy	sync	83b3d85	7d080feba4eae999	Re-read the displayPayload change: cells now carry status-only (no question text or id), totalAnswers carries only the slot count, and each revealed entry carries its slot index — neither reveals an unrevealed answer. The 400ms poll re-check in js/display.js keeps the board unchanged between buzz toggles; revealed cards render only via the signature. tests/server.test.mjs now asserts cells are status-only and revealed entries carry their index.	holds
+2026-12-01T18:01:42Z	game-state-machine	run	c184b76	7f52dfe4eec86450	exit 0, 0.1 s	holds
+2026-12-01T18:01:42Z	display-privacy	run	c184b76	7d080feba4eae999	exit 0, 2.4 s	holds
+2026-12-01T18:01:44Z	questions-import	run	c184b76	cb72b785fd8adfd7	exit 0, 0.1 s	holds
