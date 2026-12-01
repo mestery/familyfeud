@@ -20,14 +20,14 @@ check("hand case: 200 questions, all unique ids 1..200",
   new Set(payload.questions.map((q) => q.id)).size === 200);
 
 check("hand case: question 1 is the tree-ornaments question with 5 answers and its top answer at 32 points",
-  payload.questions[0].id === 1 &&
+  payload.questions.length > 0 && payload.questions[0].id === 1 &&
   /Christmas tree/.test(payload.questions[0].question) &&
   payload.questions[0].answers.length === 5 &&
   payload.questions[0].answers[0].text === "Ornaments" &&
   payload.questions[0].answers[0].points === 32);
 
 check("hand case: question 200 is the elf-job question with 5 answers, 45 points at the top",
-  payload.questions[199].id === 200 &&
+  payload.questions.length > 199 && payload.questions[199].id === 200 &&
   /elf/.test(payload.questions[199].question) &&
   payload.questions[199].answers.length === 5 &&
   payload.questions[199].answers[0].text === "Toy maker" &&
@@ -49,6 +49,8 @@ for (const q of payload.questions) {
     check(`q${q.id} answer ${a.rank}: points is a whole 1..100 number`,
       Number.isInteger(a.points) && a.points >= 1 && a.points <= 100);
   }
+  check(`q${q.id}: points are non-increasing from rank 1 (ties allowed)`,
+    q.answers.every((a, i) => i === 0 || q.answers[i - 1].points >= a.points));
 }
 
 const answerCount = payload.questions.reduce((s, q) => s + q.answers.length, 0);
