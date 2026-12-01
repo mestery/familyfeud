@@ -145,6 +145,7 @@ const app = document.getElementById("app");
 let screenJustChanged = false;
 let justRevealed = false;
 let justWon = false;
+let setupError = null;
 
 function bulbsMarkup(count) {
   return Array.from({ length: count }, () => `<span class="bulb"></span>`).join("");
@@ -174,6 +175,7 @@ function setupScreen() {
       <button class="btn ${startEnabled ? "" : "disabled"}" data-action="start-game" ${startEnabled ? "" : "disabled"}>
         ${startEnabled ? "Start the game" : "Add both teams to start"}
       </button>
+      <p class="person-error" id="person-error" role="alert"${setupError ? "" : " hidden"}>${esc(setupError ?? "")}</p>
     </section>`;
 }
 
@@ -276,10 +278,12 @@ function teamTotalCard(key, total) {
 
 function answerCard(a, i) {
   const n = normalizeAnswer(a);
+  const usable = usableAnswer(n);
   return `
-    <div class="answer-card">
+    <div class="answer-card${usable ? "" : " ineligible"}">
       <div class="answer-head">
         <span class="answer-text">${esc(n.text)}</span>
+        <span class="answer-ineligible"${usable ? " hidden" : ""}>Not counted</span>
         <button class="answer-remove" data-action="remove-answer" data-index="${i}" aria-label="Remove answer ${esc(n.text)}">×</button>
       </div>
       <div class="answer-pcts">
@@ -459,8 +463,13 @@ function action(name, el) {
     case "sample-add": {
       const sample = (el.dataset.sample ?? "").trim();
       if (!sample) return;
-      clearComposerError();
       const textEl = document.getElementById("answer-text");
+      const dupe = state.answers.some((a) => a.text.trim().toLowerCase() === sample.toLowerCase());
+      if (dupe) {
+        setComposerError("Already on the list — set the percentages on that row.", textEl);
+        return;
+      }
+      clearComposerError();
       state.answers.push({ text: sample, pctA: 50, pctB: 50 });
       if (textEl) textEl.value = "";
       persist();
@@ -574,6 +583,7 @@ function addAnswerFromComposer() {
   state.answers.push({ text, pctA, pctB });
   persist();
   render();
+  document.getElementById("answer-text")?.focus();
 }
 
 function refreshScoreboard() {
@@ -611,6 +621,9 @@ app.addEventListener("input", (e) => {
   if (role === "answer-text" || role === "pct-a" || role === "pct-b") {
     clearComposerError();
   }
+  if (role === "team-name" || role === "person-input") {
+    setupError = null;
+  }
   if (role === "team-name") {
     state.roster[t.dataset.key].name = t.value.slice(0, 40);
     persist();
@@ -625,6 +638,10 @@ app.addEventListener("input", (e) => {
     refreshScoreboard();
     // update the mini bar in place
     const card = t.closest(".answer-card");
+    const ineligibleBadge = card?.querySelector(".answer-ineligible");
+    const usable = usableAnswer(state.answers[i]);
+    card?.classList.toggle("ineligible", !usable);
+    if (ineligibleBadge) ineligibleBadge.hidden = usable;
     const bar = card?.querySelector(".answer-bar");
     if (bar) {
       const n = normalizeAnswer(state.answers[i]);
@@ -649,9 +666,20 @@ app.addEventListener("submit", (e) => {
     if (!name) { input?.focus(); return; }
     const roster = state.roster[key];
     const dupe = roster.people.some((p) => p.toLowerCase() === name.toLowerCase());
-    if (dupe) return;
-    if (roster.people.length >= 50) return;
+    if (dupe) {
+      setupError = `"${name}" is already on this team.`;
+      render();
+      input?.focus();
+      return;
+    }
+    if (roster.people.length >= 50) {
+      setupError = "This team is full (50 people).";
+      render();
+      input?.focus();
+      return;
+    }
     roster.people.push(name);
+    setupError = null;
     persist();
     render();
     return;

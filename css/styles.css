@@ -567,6 +567,13 @@ a:focus-visible,
 }
 .answer-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .answer-text { font-weight: 700; font-size: 17px; }
+.answer-card.ineligible { opacity: 0.55; }
+.answer-ineligible {
+  font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--mute); border: 1px solid var(--hairline); border-radius: 8px;
+  padding: 4px 8px; white-space: nowrap; flex-shrink: 0;
+}
+.answer-ineligible[hidden] { display: none; }
 .answer-remove {
   min-width: 44px; min-height: 44px;
   flex-shrink: 0;
@@ -605,6 +612,10 @@ a:focus-visible,
 .answer-bar-track .bar-a { background: var(--accent); }
 .answer-bar-track .bar-b { background: var(--team-b); }
 .answer-bar-pct { font-size: 13px; font-weight: 700; color: var(--mute); font-variant-numeric: tabular-nums; min-width: 38px; text-align: right; }
+
+/* ---- roster add error ---- */
+.person-error { margin: 0; color: var(--signal); font-size: 13px; font-weight: 700; }
+.person-error[hidden] { display: none; }
 
 /* ---- composer ---- */
 .composer {
@@ -786,6 +797,25 @@ a:focus-visible,
   .show-title { display: none; }
   .bulbs { padding: 6px 10px; }
   .screen { gap: 10px; }
+  .screen { padding-top: 54px; }
+  .clue-spotlight { padding: 8px 8px 6px; }
+  .clue-card { min-height: 130px; }
+  .clue-face { padding: 10px 14px; gap: 7px; }
+  .clue-seal { font-size: 34px; }
+  .clue-revealed-text { font-size: 22px; line-height: 1.25; }
+  .scoreboard { gap: 8px; }
+  .team-total { min-height: 76px; padding: 10px 12px; }
+  .team-total .team-points { font-size: 26px; }
+  .answers-panel { gap: 10px; }
+  .answers-list { gap: 8px; }
+  .answer-card { padding: 10px 12px; gap: 8px; }
+  .composer { gap: 8px; padding: 10px; }
+  .composer-grid { gap: 8px; }
+  .composer-text { min-height: 44px; }
+  .composer-field input { min-height: 46px; }
+  .composer-add { min-height: 46px; }
+  .samples { gap: 6px; }
+  .sample-hint { display: none; }
   .banner { padding: 12px 14px; gap: 4px; }
   .banner .banner-title { font-size: clamp(22px, 5.5vw, 28px); }
   .banner .banner-sub { font-size: 12px; }

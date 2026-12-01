@@ -1,7 +1,7 @@
 # Family Feud — static site, served by nginx.
 # Build:  docker build -t familyfeud .
 # Run:    docker run -p 8080:80 familyfeud
-FROM nginx:alpine
+FROM nginx:1.27-alpine
 
 RUN rm -f /usr/share/nginx/html/50x.html /usr/share/nginx/html/index.html
 

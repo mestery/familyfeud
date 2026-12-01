@@ -24,6 +24,11 @@ docker run -p 8080:80 familyfeud
 # open http://localhost:8080
 ```
 
+## A note on tabs
+
+Progress is a single slot in localStorage: two tabs of the app editing the
+same game will overwrite each other's last write. Play from one tab.
+
 ## How to play
 
 1. Name your two teams and add people to each. Start is disabled until both
@@ -45,7 +50,8 @@ docker run -p 8080:80 familyfeud
 What does survive a reload: your teams, the settings, and the in-progress game.
 Progress is stored in the browser's localStorage — roster, settings and the
 current screen with its answers — and restores on reload. Reset the game
-(in settings) starts a fresh game and clears that storage.
+(in settings) starts an empty in-progress game, clears the stored progress,
+and keeps the roster and settings.
 
 ## Files
 
