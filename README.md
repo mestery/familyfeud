@@ -1,78 +1,88 @@
 # Family Feud
 
-A web-based Family Feud–style game for a small group. The host names two teams
-and adds people to each, then plays a set of ten Christmas-themed rounds — reveals
-the clue (with a sound effect), scores answers with per-team percentages,
-announces the round's winner, and ends with a final winner banner.
+A two-screen Family Feud-style game for a small group. One server process, two
+ports:
 
-Host-run from one screen. No buzzers, no multiplayer, no accounts, no network.
+- the **master board** (port 8765) — the host's screen. Shows the current
+  question and every answer with its points, reveals answers as they are got
+  right, and flashes an X on the display when an answer is wrong.
+- the **display board** (port 8766) — the room's screen. Shows the current
+  question and the answers as they get got right. Never shows an unrevealed
+  answer.
 
-Every game run pre-seeds all ten rounds with sample answers and random
-percentages, so the board is alive from the first reveal. The theme music
-plays in the background during rounds (toggle it in settings).
+One server, one game. No multiplayer, no accounts, no cloud saves.
 
 ## Try it
 
-Static files, no build step. Open the folder in any static server:
-
 ```sh
-python3 -m http.server 8080
-# open http://localhost:8080
+npm start
+# master:  http://localhost:8765
+# display: http://localhost:8766
 ```
 
 Or in a container:
 
 ```sh
 docker build -t familyfeud .
-docker run -p 8080:80 familyfeud
-# open http://localhost:8080
+docker run -p 8765:8765 -p 8766:8766 familyfeud
 ```
 
-## A note on tabs
-
-Progress is a single slot in localStorage: two tabs of the app editing the
-same game will overwrite each other's last write. Play from one tab.
+The ports come from `MASTER_PORT` and `DISPLAY_PORT` (default 8765 and 8766).
+Open the master on a laptop or tablet and the display on a TV, second screen,
+or projector. Then press **Start the game**.
 
 ## How to play
 
-1. Name your two teams and add people to each. Start is disabled until both
-   teams have at least one person.
-2. Each round reveals a clue — the card flips under a spotlight and plays a
-   chime. The board is pre-seeded with sample answers and random scores; tap
-   an answer's number field to edit it, or type your own answer — the board
-   matches it against existing answers as closely as possible (close matches
-   update that row instead of stacking a near-duplicate) and sets the
-   percentage of each team that said it.
-3. Team totals update live. Score the round to see the winner banner — with a
-   fanfare when you turn the winner sound on.
-4. After ten rounds the final winner banner shows the roster and a Play again
-   button that keeps your teams and settings.
+1. Press **Start the game** — ten questions are picked at random from the
+   built-in 200-question Christmas set.
+2. The host reads the question aloud. For each answer the room gets right, the
+   host clicks that answer — it appears on the display with its points and the
+   points total rises. Answers reveal in ranked order; an already-revealed
+   answer cannot be revealed twice.
+3. For an answer the room misses, the host hits the **buzzer** — an X flash
+   goes up on the display (about 1.75 seconds) and the answer stays hidden.
+4. Press **Next question** when the round is done (or let it auto-advance if
+   every answer is revealed). After ten questions the game is over.
 
 ## What it does not do
 
-- No buzzers, no live multiplayer, no accounts, no cloud saves.
-- No custom round editing or theme switching — the ten rounds and the studio look are the fixed design.
-- Sounds and background music are synthesized in Web Audio, no files;
-  nothing leaves the machine.
+- No real multiplayer, no accounts, no cloud saves. One server, one game, one
+  table.
+- No persistent progress — the game lives in memory until the server stops.
+  Restarting the server resets the game to the idle screen.
+- The master is the only screen that can change the game. The display is
+  read-only.
 
-What does survive a reload: your teams, the settings, and the in-progress game.
-Progress is stored in the browser's localStorage — roster, settings and the
-current screen with its answers — and restores on reload. Reset the game
-(in settings) starts an empty in-progress game, clears the stored progress,
-and keeps the roster and settings.
+## What does survive a reload
+
+The current phase and the current game state. Reload either screen and the
+polling picks the game back up mid-question.
 
 ## Files
 
-- `index.html` — the shell (settings panel, marquee, page chrome)
-- `css/styles.css` — the retro TV studio look
-- `js/app.js` — the state machine and the screens
-- `js/scoring.js` — the pure scoring rules (no DOM, no clock, no network)
-- `js/rounds.js` — the ten rounds, editable here
-- `js/audio.js` — the two sound effects, synthesized
-- `js/music.js` — the background theme, synthesized (plays during rounds)
-- `js/seeds.js` — per-run seed answers (samples + random scores)
-- `js/matching.js` — fuzzy matching of typed answers to board rows
-- `assets/emblem.svg` — the little TV-and-tree mark
+- `server.mjs` — the two-port server; serves the master and display on separate ports
+- `lib/game.mjs` — the pure game state machine (no DOM, no clock, no network)
+- `index.html` / `display.html` — the two screens
+- `js/master.js` — the master board (board, answers, buzzer, controls)
+- `js/display.js` — the display board (question, revealed answers, X flash)
+- `js/common.js` — shared helpers (state polling, action posting, the bulb ring)
+- `css/styles.css` — the cartoon board look
+- `data/questions.json` — the 200 imported questions (200 questions, 999 answers)
+- `scripts/import-questions.mjs` — the markdown → JSON importer
+- `assets/emblem.svg` — the small TV-and-tree mark
+- `tests/` — question-data, state-machine, and two-port server tests
+
+## Tests
+
+```sh
+npm test
+```
+
+Three suites: the data file (is it 200 questions, 999 answers, sorted points?),
+the state machine (transitions, invariants at every step, and the honest
+"never reveals an unrevealed answer" property), and the two-port server (the
+display never carries an unrevealed answer, actions only go through the master
+port, and the X flash shows and clears on the display).
 
 ## License
 

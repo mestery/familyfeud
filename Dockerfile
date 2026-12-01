@@ -1,14 +1,19 @@
-# Family Feud — static site, served by nginx.
+# Family Feud — two-port node server, no build step.
 # Build:  docker build -t familyfeud .
-# Run:    docker run -p 8080:80 familyfeud
-FROM nginx:1.27-alpine
+# Run:    docker run -p 8765:8765 -p 8766:8766 familyfeud
+FROM node:22-alpine
 
-RUN rm -f /usr/share/nginx/html/50x.html /usr/share/nginx/html/index.html
+WORKDIR /app
+COPY package.json ./
+COPY server.mjs ./
+COPY lib/ lib/
+COPY data/ data/
+COPY js/ js/
+COPY css/ css/
+COPY assets/ assets/
+COPY index.html display.html ./
 
-COPY index.html /usr/share/nginx/html/
-COPY assets/ /usr/share/nginx/html/assets/
-COPY css/ /usr/share/nginx/html/css/
-COPY js/ /usr/share/nginx/html/js/
+ENV MASTER_PORT=8765 DISPLAY_PORT=8766
+EXPOSE 8765 8766
 
-EXPOSE 80
-CMD ["nginx", "-g", "daemon off;"]
+CMD ["node", "server.mjs"]

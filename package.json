@@ -3,8 +3,9 @@
   "private": true,
   "type": "module",
   "version": "1.0.0",
-  "description": "A web-based Family Feud game. No build step.",
+  "description": "A two-screen Family Feud game. One server, two ports: the host's master board and the room's display.",
   "scripts": {
-    "test": "node tests/scoring.test.mjs && node tests/red-case.test.mjs && node tests/matching.test.mjs"
+    "start": "node server.mjs",
+    "test": "node tests/questions.test.mjs && node tests/state.test.mjs && node tests/server.test.mjs"
   }
 }
