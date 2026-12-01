@@ -1,6 +1,7 @@
 // Preloaded rounds. Original Christmas-themed clues, Family Feud style:
 // category + a question the whole family can answer honestly.
-// `samples` is a few example answers the host can tap to seed an answer row.
+// `samples` is the few example answers each run pre-seeds into the board
+// (each gets a random score).
 export const ROUNDS = [
   {
     id: 1,

@@ -18,6 +18,9 @@ import {
   currentRound,
 } from "./scoring.js";
 import { revealSound, winnerSound } from "./audio.js";
+import { startTheme, stopTheme } from "./music.js";
+import { makeRunSeed } from "./seeds.js";
+import { closestAnswer } from "./matching.js";
 
 const STORAGE_KEY = "familyfeud.v1";
 
@@ -26,7 +29,7 @@ const DEFAULT_ROSTER = () => ({
   B: { name: "Team Teal", people: [] },
 });
 
-const DEFAULT_SETTINGS = () => ({ reveal: true, winner: false });
+const DEFAULT_SETTINGS = () => ({ reveal: true, winner: false, music: true });
 
 function loadStored() {
   try {
@@ -40,6 +43,7 @@ function loadStored() {
     const settings2 = {
       reveal: settings?.reveal !== false,
       winner: settings?.winner === true,
+      music: settings?.music !== false,
     };
     let prog = null;
     if (progress && Array.isArray(progress.scoredRounds)) {
@@ -54,6 +58,7 @@ function loadStored() {
             answers: Array.isArray(r.answers) ? r.answers.filter((a) => a && typeof a === "object").map((a) => normalizeAnswer(a)) : [],
           })),
         answers: Array.isArray(progress.answers) ? progress.answers.filter((a) => a && typeof a === "object").map((a) => normalizeAnswer(a)) : [],
+        seeds: Array.isArray(progress.seeds) ? progress.seeds.map((round) => (Array.isArray(round) ? round.filter((a) => a && typeof a === "object").map((a) => normalizeAnswer(a)) : [])) : [],
         revealed: progress.revealed === true,
       };
       // progress is only meaningful if it matches the round count
@@ -92,6 +97,7 @@ const state = {
   settings: stored?.settings ?? DEFAULT_SETTINGS(),
   scoredRounds: stored?.progress?.scoredRounds ?? [],
   answers: stored?.progress?.answers ?? [],
+  seeds: stored?.progress?.seeds ?? [],
   revealed: stored?.progress?.revealed ?? false,
 };
 
@@ -116,6 +122,7 @@ function persist() {
         screen: state.screen,
         scoredRounds: state.scoredRounds,
         answers: state.answers,
+        seeds: state.seeds,
         revealed: state.revealed,
       },
     }));
@@ -145,7 +152,16 @@ const app = document.getElementById("app");
 let screenJustChanged = false;
 let justRevealed = false;
 let justWon = false;
+let justMerged = null; // index of the row the presenter just merged into
 let setupError = null;
+
+/* Background theme: plays while the game is in the round screen, silent on
+   the setup / summary / game-over screens (the winner fanfare owns those).
+   Only ever started from a user gesture; restart-safe. */
+function syncMusic() {
+  if (state.settings.music && state.screen === "round") startTheme();
+  else stopTheme();
+}
 
 function bulbsMarkup(count) {
   return Array.from({ length: count }, () => `<span class="bulb"></span>`).join("");
@@ -240,31 +256,35 @@ function roundScreen() {
       </div>
 
       ${state.revealed ? `
-        <div class="answers-panel">
-          <div class="answers-list" aria-label="Answers">
-            ${state.answers.map((a, i) => answerCard(a, i)).join("")}
+        <div class="board-wrap">
+          <div class="board" id="board">
+            <div class="board-head">
+              <span class="board-head-title">The Board</span>
+              <span class="board-head-category">${esc(round.category)}</span>
+              <span class="board-live"><span class="live-dot"></span>LIVE</span>
+            </div>
+            <ol class="board-list" aria-label="Answers">
+              ${boardRows().map((row, i) => boardRow(row, i + 1)).join("")}
+            </ol>
           </div>
           <div class="composer-dock">
             <div class="composer" id="composer">
-            <input class="composer-text" id="answer-text" data-role="answer-text" type="text" maxlength="80" placeholder="Enter an answer…" aria-label="Answer text" autocomplete="off" />
-            <p class="composer-error" id="composer-error" role="alert" hidden></p>
-            <div class="composer-grid">
-              <div class="composer-field">
-                <label>${teamDot(TEAM_A)}${esc(teamLabel(TEAM_A))}</label>
-                <input type="number" min="0" max="100" step="1" data-role="pct-a" placeholder="0" aria-label="Team A percent" />
+              <input class="composer-text" id="answer-text" data-role="answer-text" type="text" maxlength="80" placeholder="Enter an answer…" aria-label="Answer text" autocomplete="off" />
+              <p class="composer-match" id="composer-match" hidden></p>
+              <p class="composer-error" id="composer-error" role="alert" hidden></p>
+              <div class="composer-grid">
+                <div class="composer-field">
+                  <label>${teamDot(TEAM_A)}${esc(teamLabel(TEAM_A))}</label>
+                  <input type="number" min="0" max="100" step="1" data-role="pct-a" placeholder="0" aria-label="Team A percent" />
+                </div>
+                <div class="composer-field">
+                  <label>${teamDot(TEAM_B)}${esc(teamLabel(TEAM_B))}</label>
+                  <input type="number" min="0" max="100" step="1" data-role="pct-b" placeholder="0" aria-label="Team B percent" />
+                </div>
+                <button class="btn composer-add" data-action="add-answer">Add answer</button>
               </div>
-              <div class="composer-field">
-                <label>${teamDot(TEAM_B)}${esc(teamLabel(TEAM_B))}</label>
-                <input type="number" min="0" max="100" step="1" data-role="pct-b" placeholder="0" aria-label="Team B percent" />
-              </div>
-              <button class="btn composer-add" data-action="add-answer">Add answer</button>
             </div>
-            <div class="samples">
-              ${round.samples.map((s) => `<button class="sample-chip" data-action="sample-add" data-sample="${esc(s)}">${esc(s)}</button>`).join("")}
-            </div>
-            <p class="sample-hint">Tap a sample to seed an answer, then set the percentages.</p>
-          </div>
-          <button class="btn teal" data-action="end-round">Score the round</button>
+            <button class="btn teal" data-action="end-round">Score the round</button>
           </div>
         </div>
       ` : ``}
@@ -281,29 +301,42 @@ function teamTotalCard(key, total) {
     </div>`;
 }
 
-function answerCard(a, i) {
-  const n = normalizeAnswer(a);
-  const usable = usableAnswer(n);
+// Answers, sorted ranked by combined score (top answer first — the show look).
+function boardRows() {
+  return state.answers
+    .map((a, index) => ({ answer: normalizeAnswer(a), index }))
+    .sort((x, y) => {
+      const d = (y.answer.pctA + y.answer.pctB) - (x.answer.pctA + x.answer.pctB);
+      if (d) return d;
+      if (y.answer.pctA !== x.answer.pctA) return y.answer.pctA - x.answer.pctA;
+      return x.answer.text.localeCompare(y.answer.text);
+    });
+}
+
+function boardRow({ answer, index }, rank) {
+  const usable = usableAnswer(answer);
+  const lead = rank === 1;
   return `
-    <div class="answer-card${usable ? "" : " ineligible"}">
-      <div class="answer-head">
-        <span class="answer-text">${esc(n.text)}</span>
-        <span class="answer-ineligible"${usable ? " hidden" : ""}>Not counted</span>
-        <button class="answer-remove" data-action="remove-answer" data-index="${i}" aria-label="Remove answer ${esc(n.text)}">×</button>
+    <li class="board-row${usable ? "" : " ineligible"}${lead ? " is-lead" : ""}${justMerged === index ? " just-edited" : ""}" data-index="${index}">
+      <span class="board-rank">${rank}</span>
+      <span class="board-text">${esc(answer.text)}</span>
+      <div class="board-team A" data-team="A">
+        <span class="board-bar-track"><span class="board-bar-fill bar-a" style="width:${answer.pctA}%"></span></span>
+        <span class="board-pct"><input type="number" min="0" max="100" step="1" data-role="answer-pct" data-key="${TEAM_A}" data-index="${index}" value="${answer.pctA}" aria-label="${esc(teamLabel(TEAM_A))} percent" /><em>%</em></span>
       </div>
-      <div class="answer-pcts">
-        <label class="answer-pct-field">${teamDot(TEAM_A)}
-          <input type="number" min="0" max="100" step="1" data-role="answer-pct" data-key="${TEAM_A}" data-index="${i}" value="${n.pctA}" aria-label="Team A percent" />
-        </label>
-        <label class="answer-pct-field">${teamDot(TEAM_B)}
-          <input type="number" min="0" max="100" step="1" data-role="answer-pct" data-key="${TEAM_B}" data-index="${i}" value="${n.pctB}" aria-label="Team B percent" />
-        </label>
+      <div class="board-team B" data-team="B">
+        <span class="board-bar-track"><span class="board-bar-fill bar-b" style="width:${answer.pctB}%"></span></span>
+        <span class="board-pct"><input type="number" min="0" max="100" step="1" data-role="answer-pct" data-key="${TEAM_B}" data-index="${index}" value="${answer.pctB}" aria-label="${esc(teamLabel(TEAM_B))} percent" /><em>%</em></span>
       </div>
-      <div class="answer-bar" aria-hidden="true">
-        <span class="answer-bar-row"><span class="answer-bar-track"><span class="bar-a" style="width:${n.pctA}%"></span></span><span class="answer-bar-pct">${n.pctA}%</span></span>
-        <span class="answer-bar-row"><span class="answer-bar-track"><span class="bar-b" style="width:${n.pctB}%"></span></span><span class="answer-bar-pct">${n.pctB}%</span></span>
-      </div>
-    </div>`;
+      <button class="board-remove" data-action="remove-answer" data-index="${index}" aria-label="Remove answer ${esc(answer.text)}">×</button>
+    </li>`;
+}
+
+// Fresh copy of a round's seeded answers (so edits don't rewrite the seed).
+function seedAnswersFor(roundIdx) {
+  const arr = state.seeds?.[roundIdx];
+  if (!Array.isArray(arr)) return [];
+  return arr.map((a) => ({ ...normalizeAnswer(a) }));
 }
 
 function currentTotals() {
@@ -412,6 +445,7 @@ function setScreen(s) {
   state.screen = s;
   screenJustChanged = true;
   render();
+  syncMusic();
 }
 
 let dockPadding = null;
@@ -427,7 +461,7 @@ function syncDockPadding() {
   const dockH = dock.offsetHeight;
   // measure the content without padding first
   screen.style.paddingBottom = "0px";
-  const last = screen.querySelector(".answers-panel");
+  const last = screen.querySelector(".board-wrap");
   const lastBottom = last ? last.getBoundingClientRect().bottom : screen.getBoundingClientRect().bottom;
   const dockTop = window.innerHeight - dockH;
   // Only pad when the content would be hidden under the dock; otherwise
@@ -449,6 +483,7 @@ function render() {
   screenJustChanged = false;
   justRevealed = false;
   justWon = false;
+  justMerged = null;
   dockPadding = null;
   syncDockPadding();
   if (state.screen === "summary" || state.screen === "gameover") {
@@ -463,9 +498,10 @@ function action(name, el) {
       const A = state.roster.A;
       const B = state.roster.B;
       if (A.people.length === 0 || B.people.length === 0) return;
+      state.seeds = makeRunSeed(ROUNDS);
       state.scoredRounds = [];
-      state.answers = [];
       state.revealed = false;
+      state.answers = seedAnswersFor(0);
       setScreen("round");
       persist();
       break;
@@ -485,26 +521,11 @@ function action(name, el) {
       playRevealSound();
       persist();
       render();
+      syncMusic();
       break;
     }
     case "add-answer": {
       addAnswerFromComposer();
-      break;
-    }
-    case "sample-add": {
-      const sample = (el.dataset.sample ?? "").trim();
-      if (!sample) return;
-      const textEl = document.getElementById("answer-text");
-      const dupe = state.answers.some((a) => a.text.trim().toLowerCase() === sample.toLowerCase());
-      if (dupe) {
-        setComposerError("Already on the list — set the percentages on that row.", textEl);
-        return;
-      }
-      clearComposerError();
-      state.answers.push({ text: sample, pctA: 50, pctB: 50 });
-      if (textEl) textEl.value = "";
-      persist();
-      render();
       break;
     }
     case "remove-answer": {
@@ -539,6 +560,8 @@ function action(name, el) {
         persist();
         if (finalWinner(finalTotals(state.scoredRounds).totalA, finalTotals(state.scoredRounds).totalB) !== "tie") playWinnerSound();
       } else {
+        state.answers = seedAnswersFor(state.scoredRounds.length);
+        state.revealed = false;
         setScreen("round");
         persist();
       }
@@ -547,6 +570,7 @@ function action(name, el) {
     case "play-again": {
       state.scoredRounds = [];
       state.answers = [];
+      state.seeds = [];
       state.revealed = false;
       setScreen("setup");
       persist();
@@ -555,8 +579,10 @@ function action(name, el) {
     case "reset-game": {
       state.scoredRounds = [];
       state.answers = [];
+      state.seeds = [];
       state.revealed = false;
       state.screen = "setup";
+      stopTheme();
       document.getElementById("settings-panel").hidden = true;
       document.getElementById("settings-toggle")?.setAttribute("aria-expanded", "false");
       render();
@@ -598,31 +624,7 @@ function clearComposerError() {
   syncDockPadding();
 }
 
-function addAnswerFromComposer() {
-  const textEl = document.getElementById("answer-text");
-  const aInput = document.querySelector('[data-role="pct-a"]');
-  const bInput = document.querySelector('[data-role="pct-b"]');
-  const text = (textEl?.value ?? "").trim();
-  if (!text) {
-    setComposerError("Type an answer first.", textEl);
-    return;
-  }
-  const dupe = state.answers.some((a) => a.text.trim().toLowerCase() === text.toLowerCase());
-  if (dupe) {
-    setComposerError("Already on the list — set the percentages on that row.", textEl);
-    return;
-  }
-  const pctA = clampPct(aInput?.value);
-  const pctB = clampPct(bInput?.value);
-  if (pctA === 0 && pctB === 0) {
-    const field = Number(aInput?.value) ? aInput : bInput;
-    setComposerError("Set at least one team's percentage.", field);
-    return;
-  }
-  clearComposerError();
-  state.answers.push({ text, pctA, pctB });
-  persist();
-  render();
+function focusComposer() {
   const input = document.getElementById("answer-text");
   if (input) {
     const rect = input.getBoundingClientRect();
@@ -632,6 +634,74 @@ function addAnswerFromComposer() {
       input.focus();
     }
   }
+}
+
+function setMatchRowClasses() {
+  const input = document.getElementById("answer-text");
+  const text = (input?.value ?? "").trim();
+  document.querySelectorAll(".board-row.match").forEach((row) => row.classList.remove("match"));
+  const hint = document.getElementById("composer-match");
+  if (!text) {
+    if (hint) { hint.hidden = true; hint.textContent = ""; }
+    return null;
+  }
+  const match = closestAnswer(text, state.answers);
+  if (match && hint) {
+    const name = state.answers[match.index]?.text ?? "";
+    hint.hidden = false;
+    hint.textContent = `Close to “${name}” — Add updates that row.`;
+    const row = document.querySelector(`.board-row[data-index="${match.index}"]`);
+    row?.classList.add("match");
+    return match;
+  }
+  if (hint) { hint.hidden = true; hint.textContent = ""; }
+  return null;
+}
+
+function addAnswerFromComposer() {
+  const textEl = document.getElementById("answer-text");
+  const aInput = document.querySelector('[data-role="pct-a"]');
+  const bInput = document.querySelector('[data-role="pct-b"]');
+  const text = (textEl?.value ?? "").trim();
+  if (!text) {
+    setComposerError("Type an answer first.", textEl);
+    return;
+  }
+  const rawA = (aInput?.value ?? "").trim();
+  const rawB = (bInput?.value ?? "").trim();
+  const pctA = rawA === "" ? null : clampPct(rawA);
+  const pctB = rawB === "" ? null : clampPct(rawB);
+  const match = setMatchRowClasses();
+  if (match) {
+    // The typed answer is close to an existing row: update that row instead
+    // of stacking a near-duplicate. Empty fields leave that side untouched.
+    if (pctA === null && pctB === null) {
+      setComposerError("Set at least one team's percentage.", rawA ? aInput : bInput);
+      return;
+    }
+    const row = state.answers[match.index];
+    if (pctA !== null) row.pctA = pctA;
+    if (pctB !== null) row.pctB = pctB;
+    justMerged = match.index;
+    clearComposerError();
+    const hint = document.getElementById("composer-match");
+    if (hint) { hint.hidden = true; hint.textContent = ""; }
+    persist();
+    render();
+    focusComposer();
+    return;
+  }
+  if (pctA === null && pctB === null) {
+    setComposerError("Set at least one team's percentage.", rawA ? aInput : bInput);
+    return;
+  }
+  clearComposerError();
+  state.answers.push({ text, pctA: pctA ?? 0, pctB: pctB ?? 0 });
+  const hint = document.getElementById("composer-match");
+  if (hint) { hint.hidden = true; hint.textContent = ""; }
+  persist();
+  render();
+  focusComposer();
 }
 
 function refreshScoreboard() {
@@ -663,11 +733,19 @@ document.getElementById("setting-winner").addEventListener("change", (e) => {
   state.settings.winner = e.target.checked;
   persist();
 });
+document.getElementById("setting-music").addEventListener("change", (e) => {
+  state.settings.music = e.target.checked;
+  persist();
+  syncMusic();
+});
 
 app.addEventListener("input", (e) => {
   const t = e.target;
   const role = t.dataset.role;
-  if (role === "answer-text" || role === "pct-a" || role === "pct-b") {
+  if (role === "answer-text") {
+    clearComposerError();
+    setMatchRowClasses();
+  } else if (role === "pct-a" || role === "pct-b") {
     clearComposerError();
   }
   if (role === "team-name" || role === "person-input") {
@@ -686,23 +764,13 @@ app.addEventListener("input", (e) => {
     persist();
     // refresh totals in place without losing focus
     refreshScoreboard();
-    // update the mini bar in place
-    const card = t.closest(".answer-card");
-    const ineligibleBadge = card?.querySelector(".answer-ineligible");
+    // update the bar in place
+    const row = t.closest(".board-row");
     const usable = usableAnswer(state.answers[i]);
-    card?.classList.toggle("ineligible", !usable);
-    if (ineligibleBadge) ineligibleBadge.hidden = usable;
-    const bar = card?.querySelector(".answer-bar");
-    if (bar) {
-      const n = normalizeAnswer(state.answers[i]);
-      const aBar = bar.querySelector(".bar-a");
-      const bBar = bar.querySelector(".bar-b");
-      const pcts = bar.querySelectorAll(".answer-bar-pct");
-      if (aBar) aBar.style.width = `${n.pctA}%`;
-      if (bBar) bBar.style.width = `${n.pctB}%`;
-      if (pcts[0]) pcts[0].textContent = `${n.pctA}%`;
-      if (pcts[1]) pcts[1].textContent = `${n.pctB}%`;
-    }
+    row?.classList.toggle("ineligible", !usable);
+    const teamWrap = t.closest(".board-team");
+    const fill = teamWrap?.querySelector(".board-bar-fill");
+    if (fill) fill.style.width = `${pct}%`;
   }
 });
 
@@ -780,7 +848,20 @@ function boot() {
   screenJustChanged = true;
   document.getElementById("setting-reveal").checked = state.settings.reveal;
   document.getElementById("setting-winner").checked = state.settings.winner;
+  document.getElementById("setting-music").checked = state.settings.music;
   render();
 }
+
+// Music pauses when the tab is hidden; resumes when it comes back if the
+// game is still in the round screen.
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) stopTheme();
+  else syncMusic();
+});
+
+// Resumed sessions (a game restored mid-round) start the theme on the first
+// user gesture — the browser only lets us start audio from one.
+document.addEventListener("pointerdown", () => syncMusic(), { once: true });
+document.addEventListener("keydown", () => syncMusic(), { once: true });
 
 boot();
