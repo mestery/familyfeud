@@ -172,6 +172,8 @@ function playWinnerSound() {
 
 const app = document.getElementById("app");
 let screenJustChanged = false;
+let justRevealed = false;
+let justWon = false;
 
 function bulbsMarkup(count) {
   return Array.from({ length: count }, () => `<span class="bulb"></span>`).join("");
@@ -253,7 +255,7 @@ function roundScreen() {
   return `
     <section class="screen" aria-label="Round">
       <div class="round-badge"><span class="round-num">Round ${idx + 1} / ${roundCount()}</span><span aria-hidden="true">·</span><span>${esc(round.category)}</span></div>
-      <div class="clue-spotlight">
+      <div class="clue-spotlight ${justRevealed ? "bloom" : ""}">
         <div class="clue-card ${state.revealed ? "revealed" : ""}" id="clue-card">
           <div class="clue-card-inner">
             <div class="clue-face clue-front">
@@ -347,6 +349,20 @@ function currentTotals() {
   };
 }
 
+function confettiPieces() {
+  // Deterministic scatter: position, delay and color hashed from the index.
+  const colors = ["var(--accent)", "var(--team-b)", "#54D98C", "#FF8A80", "#FFE9A8"];
+  let html = '<div class="confetti" aria-hidden="true">';
+  for (let i = 0; i < 24; i++) {
+    const x = 8 + ((i * 37) % 84);
+    const delay = (i % 7) * 130;
+    const color = colors[i % colors.length];
+    const rot = (i * 53) % 360;
+    html += `<span class="cf-piece" style="--cf-x:${x}%;--cf-delay:${delay}ms;--cf-rot:${rot}deg;background:${color}"></span>`;
+  }
+  return html + '</div>';
+}
+
 function summaryScreen() {
   const last = state.scoredRounds[state.scoredRounds.length - 1];
   if (!last) return `<section class="screen"><p>No round to score yet.</p></section>`;
@@ -355,6 +371,7 @@ function summaryScreen() {
   return `
     <section class="screen" aria-label="Round summary">
       <div class="banner ${last.winner === "tie" ? "tie" : ""}">
+        ${last.winner !== "tie" && justWon ? confettiPieces() : ""}
         <span class="banner-kicker">Round ${state.scoredRounds.length} · ${esc(last.category)}</span>
         <span class="banner-title">${bannerTitle}</span>
         <span class="banner-sub">${esc(teamLabel(TEAM_A))} ${last.totalA} · ${esc(teamLabel(TEAM_B))} ${last.totalB}</span>
@@ -396,6 +413,7 @@ function gameoverScreen() {
   return `
     <section class="screen" aria-label="Game over">
       <div class="banner ${winner === "tie" ? "tie" : ""}">
+        ${winner !== "tie" && justWon ? confettiPieces() : ""}
         <span class="banner-kicker">Final score</span>
         <span class="banner-title">${title}</span>
         <span class="banner-sub">${esc(teamLabel(TEAM_A))} ${finals.totalA} · ${esc(teamLabel(TEAM_B))} ${finals.totalB}</span>
@@ -404,7 +422,7 @@ function gameoverScreen() {
         ${resultCard(TEAM_A, finals.totalA, `${A.people.length} player${A.people.length === 1 ? "" : "s"}`)}
         ${resultCard(TEAM_B, finals.totalB, `${B.people.length} player${B.people.length === 1 ? "" : "s"}`)}
       </div>
-      <div class="panel">
+      <div class="panel roster-recap-panel">
         <p class="kicker">The roster</p>
         ${rosterRecap(TEAM_A)}
         ${rosterRecap(TEAM_B)}
@@ -416,7 +434,7 @@ function gameoverScreen() {
 function rosterRecap(key) {
   const t = state.roster[key];
   return `
-    <div style="margin-top:8px;">
+    <div class="roster-team">
       <p style="margin:0 0 6px;display:flex;align-items:center;gap:6px;color:var(--mute);font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:0.16em;">${teamDot(key)}${esc(teamLabel(key))}</p>
       <div class="roster-recap">
         ${t.people.map((p) => `<span class="person-chip"><span class="person-name">${esc(p)}</span></span>`).join("")}
@@ -442,6 +460,8 @@ function render() {
   const screen = app.querySelector(".screen");
   if (screen && screenJustChanged) screen.classList.add("screen-anim");
   screenJustChanged = false;
+  justRevealed = false;
+  justWon = false;
   if (state.screen === "summary" || state.screen === "gameover") {
     // The winner banner itself is the signal; the fanfare plays once when
     // the screen opened. It is never replayed on re-render.
@@ -472,6 +492,7 @@ function action(name, el) {
     case "reveal-clue": {
       if (state.revealed) return;
       state.revealed = true;
+      justRevealed = true;
       playRevealSound();
       persist();
       render();
@@ -511,6 +532,7 @@ function action(name, el) {
       });
       state.answers = [];
       state.revealed = false;
+      justWon = winner !== "tie";
       persist();
       setScreen("summary");
       if (winner !== "tie") playWinnerSound();
@@ -518,6 +540,7 @@ function action(name, el) {
     }
     case "next-round": {
       if (gameIsOver(state.scoredRounds, allRounds())) {
+        justWon = finalWinner(finalTotals(state.scoredRounds).totalA, finalTotals(state.scoredRounds).totalB) !== "tie";
         setScreen("gameover");
         persist();
         if (finalWinner(finalTotals(state.scoredRounds).totalA, finalTotals(state.scoredRounds).totalB) !== "tie") playWinnerSound();
@@ -734,6 +757,7 @@ document.addEventListener("click", (e) => {
 
 function boot() {
   renderBulbs();
+  screenJustChanged = true;
   document.getElementById("setting-reveal").checked = state.settings.reveal;
   document.getElementById("setting-winner").checked = state.settings.winner;
   document.getElementById("setting-theme").value = state.settings.theme;

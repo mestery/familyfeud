@@ -284,7 +284,6 @@ a:focus-visible,
   from { opacity: 0.4; transform: translateY(6px); }
   to   { opacity: 1; transform: none; }
 }
-.banner { animation: card-in 280ms ease both; }
 .answer-remove:active { transform: scale(0.9); }
 .sample-chip:active { transform: translateY(1px); }
 
@@ -716,7 +715,6 @@ a:focus-visible,
 .banner.tie .banner-title { color: var(--team-b); text-shadow: 0 3px 0 #0a3733; }
 .banner .banner-sub { color: var(--mute); font-size: 14px; font-weight: 600; }
 .results-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-@media (max-width: 480px) { .results-grid { grid-template-columns: 1fr; } }
 .result-card { border: 1px solid var(--hairline); border-radius: var(--radius-sm); background: var(--panel); padding: 14px; display: flex; flex-direction: column; gap: 2px; }
 .result-card .result-label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.2em; color: var(--mute); font-weight: 700; }
 .result-card .result-points { font-family: var(--font-display); font-weight: 800; font-size: 30px; font-variant-numeric: tabular-nums; }
@@ -739,6 +737,7 @@ a:focus-visible,
 .detail-row .d-pct.A { color: var(--accent); } .detail-row .d-pct.B { color: var(--team-b); }
 
 .roster-recap { display: flex; flex-wrap: wrap; gap: 6px; }
+.roster-team { margin-top: 8px; }
 .roster-recap .person-chip { font-size: 12px; min-height: 30px; padding: 4px 8px 4px 10px; }
 
 .play-again { margin-top: 4px; }
@@ -751,6 +750,33 @@ a:focus-visible,
   .screen { animation: none; }
   .clue-card-inner { transition: none; }
   .banner, .screen-anim, .team-points.pop { animation: none; transition: none; }
+  .confetti, .clue-spotlight.bloom::before { animation: none; opacity: 1; }
+}
+
+/* ---- confetti (winner banners) ---- */
+.confetti { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.cf-piece {
+  position: absolute;
+  top: -14px;
+  left: var(--cf-x);
+  width: 6px;
+  height: 10px;
+  border-radius: 2px;
+  transform: rotate(var(--cf-rot));
+  animation: cf-fall 1.7s cubic-bezier(0.3, 0.4, 0.6, 1) var(--cf-delay) both;
+}
+@keyframes cf-fall {
+  0%   { transform: translateY(0) rotate(var(--cf-rot)); opacity: 1; }
+  85%  { opacity: 1; }
+  100% { transform: translateY(200px) rotate(calc(var(--cf-rot) + 540deg)); opacity: 0; }
+}
+
+/* reveal: the spotlight blooms as the card flips */
+.clue-spotlight.bloom::before { animation: spotlight-bloom 800ms ease both; }
+@keyframes spotlight-bloom {
+  0%   { opacity: 0.25; }
+  45%  { opacity: 1.15; }
+  100% { opacity: 1; }
 }
 
 /* ---- theme: Christmas party (behind the settings switch) ---- */
@@ -866,6 +892,29 @@ a:focus-visible,
   outline: none;
 }
 .theme-select:focus { border-color: var(--accent); }
+
+/* ---- short viewport: collapse the header, compact the gameover ---- */
+@media (max-height: 700px) {
+  .show-title { display: none; }
+  .bulbs { padding: 6px 10px; }
+  .screen { gap: 10px; }
+  .banner { padding: 12px 14px; gap: 4px; }
+  .banner .banner-title { font-size: clamp(22px, 5.5vw, 28px); }
+  .banner .banner-sub { font-size: 12px; }
+  .banner .banner-kicker { font-size: 12px; letter-spacing: 0.14em; }
+  .results-grid { gap: 8px; }
+  .result-card { padding: 8px 12px; gap: 1px; }
+  .result-card .result-points { font-size: 22px; }
+  .result-card .result-label, .result-card .result-meta { font-size: 12px; }
+  .roster-recap { gap: 4px; }
+  .roster-recap .person-chip { min-height: 28px; font-size: 12px; padding: 4px 8px 4px 10px; }
+  .roster-recap .person-name { max-width: 14ch; }
+  .panel { padding: 10px 12px; gap: 8px; }
+  .roster-recap-panel { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .roster-recap-panel .kicker { grid-column: 1 / -1; margin: 0; }
+  .roster-recap-panel .roster-team { margin-top: 0; }
+  .btn.play-again { min-height: 46px; }
+}
 
 /* ---- short viewport: compact the sealed card ---- (after base rules) */
 /* short viewport: compact the sealed card */
