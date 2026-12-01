@@ -1,0 +1,585 @@
+// Family Feud — host-run Family Feud game.
+// State lives here; scoring lives in scoring.js; data lives in rounds.js;
+// sounds live in audio.js. One screen at a time, full re-render on actions,
+// small-targeted updates for live-typing.
+
+import { ROUNDS } from "./rounds.js";
+import {
+  TEAM_A,
+  TEAM_B,
+  clampPct,
+  normalizeAnswer,
+  usableAnswer,
+  teamTotal,
+  roundWinner,
+  finalTotals,
+  finalWinner,
+  gameIsOver,
+} from "./scoring.js";
+import { revealSound, winnerSound } from "./audio.js";
+
+const STORAGE_KEY = "familyfeud.v1";
+
+const DEFAULT_ROSTER = () => ({
+  A: { name: "Team Gold", people: [] },
+  B: { name: "Team Teal", people: [] },
+});
+
+const DEFAULT_SETTINGS = () => ({ reveal: true, winner: false });
+
+function loadStored() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object") return null;
+    const roster = parsed.roster && typeof parsed.roster === "object" ? parsed.roster : null;
+    const settings = parsed.settings && typeof parsed.settings === "object" ? parsed.settings : null;
+    return {
+      roster: sanitizeRoster(roster),
+      settings: { reveal: settings?.reveal !== false, winner: settings?.winner === true },
+    };
+  } catch {
+    return null;
+  }
+}
+
+function sanitizeRoster(r) {
+  const def = DEFAULT_ROSTER();
+  if (!r) return def;
+  const clean = (t) => {
+    if (!t || typeof t !== "object") return { name: "", people: [] };
+    return {
+      name: typeof t.name === "string" ? t.name.slice(0, 40) : "",
+      people: Array.isArray(t.people) ? t.people.filter((p) => typeof p === "string" && p.trim()).map((p) => p.trim().slice(0, 60)).slice(0, 50) : [],
+    };
+  };
+  return { A: clean(r.A), B: clean(r.B) };
+}
+
+const stored = loadStored();
+
+const state = {
+  screen: "setup", // setup | round | summary | gameover
+  roster: stored?.roster ?? DEFAULT_ROSTER(),
+  settings: stored?.settings ?? DEFAULT_SETTINGS(),
+  scoredRounds: [], // [{ totalA, totalB, winner, category }]
+  answers: [],      // current round: [{ text, pctA, pctB }]
+  revealed: false,
+};
+
+// ---- helpers ----
+
+const esc = (s) =>
+  String(s ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+
+const currentRound = () => ROUNDS[state.scoredRounds.length] ?? null;
+
+function persist() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ roster: state.roster, settings: state.settings }));
+  } catch {
+    // Persistence is a convenience, not the point.
+  }
+}
+
+function teamLabel(key) {
+  const t = state.roster[key];
+  return t.name.trim() || (key === TEAM_A ? "Team A" : "Team B");
+}
+
+// ---- audio (host-gesture triggered) ----
+
+function playRevealSound() {
+  if (state.settings.reveal) revealSound();
+}
+
+function playWinnerSound() {
+  if (state.settings.winner) winnerSound();
+}
+
+// ---- render ----
+
+const app = document.getElementById("app");
+
+function bulbsMarkup(count) {
+  return Array.from({ length: count }, () => `<span class="bulb"></span>`).join("");
+}
+
+function renderBulbs() {
+  const n = 18;
+  document.getElementById("bulbs-top").innerHTML = bulbsMarkup(n);
+  document.getElementById("bulbs-bottom").innerHTML = bulbsMarkup(n);
+}
+
+function teamDot(key) {
+  const cls = key === TEAM_A ? "A" : "B";
+  return `<span class="team-dot ${cls}" aria-hidden="true"></span>`;
+}
+
+function setupScreen() {
+  const { A, B } = state.roster;
+  const startEnabled = A.people.length > 0 && B.people.length > 0;
+  return `
+    <section class="screen" aria-label="Setup">
+      <p class="kicker">The roster</p>
+      <div class="setup-grid">
+        ${teamPanel(TEAM_A, A)}
+        ${teamPanel(TEAM_B, B)}
+      </div>
+      <button class="btn ${startEnabled ? "" : "disabled"}" data-action="start-game" ${startEnabled ? "" : "disabled"}>
+        Start the game
+      </button>
+      <p class="muted" style="margin:0;text-align:center;font-size:13px;">Both teams need at least one person.</p>
+    </section>`;
+}
+
+function teamPanel(key, t) {
+  const isA = key === TEAM_A;
+  const cls = isA ? "A" : "B";
+  const people = t.people
+    .map(
+      (p, i) => `
+        <span class="person-chip">
+          <span class="person-name">${esc(p)}</span>
+          <button class="person-remove" data-action="remove-person" data-key="${key}" data-index="${i}" aria-label="Remove ${esc(p)}">×</button>
+        </span>`
+    )
+    .join("");
+  const empty = t.people.length === 0 ? `<span class="team-empty">No one yet — add a name below.</span>` : "";
+  return `
+    <div class="team-panel ${cls}">
+      <h2><span class="team-dot"></span>${isA ? "First team" : "Second team"}</h2>
+      <input class="team-name" data-role="team-name" data-key="${key}" value="${esc(t.name)}" maxlength="40" placeholder="Name your team" aria-label="${isA ? "First" : "Second"} team name" />
+      <div class="people-list" aria-label="People on this team">${empty}${people}</div>
+      <form class="person-add ${cls}" data-key="${key}">
+        <input data-role="person-input" data-key="${key}" type="text" maxlength="60" placeholder="Add a name…" aria-label="New person name" autocomplete="off" />
+        <button type="submit" aria-label="Add person">+</button>
+      </form>
+    </div>`;
+}
+
+function roundScreen() {
+  const round = currentRound();
+  if (!round) return `<section class="screen"><p>The game is over.</p></section>`;
+  const idx = state.scoredRounds.length;
+  const { totalA, totalB } = currentTotals();
+  return `
+    <section class="screen" aria-label="Round">
+      <div class="round-badge"><span class="round-num">Round ${idx + 1} / ${ROUNDS.length}</span><span aria-hidden="true">·</span><span>${esc(round.category)}</span></div>
+      <div class="clue-spotlight">
+        <div class="clue-card ${state.revealed ? "revealed" : ""}" id="clue-card">
+          <div class="clue-card-inner">
+            <div class="clue-face clue-front">
+              <img class="show-emblem" src="assets/emblem.svg" alt="" width="44" height="44" />
+              <p class="clue-seal" aria-hidden="true">?</p>
+              <p class="clue-front-label">The clue is on the way</p>
+              <button class="clue-reveal-btn" data-action="reveal-clue">
+                Reveal the clue
+              </button>
+            </div>
+            <div class="clue-face clue-back">
+              <p class="kicker">${esc(round.category)} · Round ${idx + 1}</p>
+              <p class="clue-revealed-text">${esc(round.clue)}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      ${state.revealed ? `
+        <div class="scoreboard" id="scoreboard">
+          ${teamTotalCard(TEAM_A, totalA)}
+          ${teamTotalCard(TEAM_B, totalB)}
+        </div>
+
+        <div class="answers-panel">
+          <div class="answers-list" aria-label="Answers">
+            ${state.answers.map((a, i) => answerCard(a, i)).join("")}
+          </div>
+          <div class="composer">
+            <input class="composer-text" id="answer-text" data-role="answer-text" type="text" maxlength="80" placeholder="Enter an answer…" aria-label="Answer text" autocomplete="off" />
+            <div class="composer-grid">
+              <div class="composer-field">
+                <label>${teamDot(TEAM_A)}${esc(teamLabel(TEAM_A))}</label>
+                <input type="number" min="0" max="100" step="1" data-role="pct-a" placeholder="0" aria-label="Team A percent" />
+              </div>
+              <div class="composer-field">
+                <label>${teamDot(TEAM_B)}${esc(teamLabel(TEAM_B))}</label>
+                <input type="number" min="0" max="100" step="1" data-role="pct-b" placeholder="0" aria-label="Team B percent" />
+              </div>
+              <button class="btn composer-add" data-action="add-answer">Add answer</button>
+            </div>
+            <div class="samples">
+              ${round.samples.map((s) => `<button class="sample-chip" data-action="sample-add" data-sample="${esc(s)}">${esc(s)}</button>`).join("")}
+            </div>
+            <p class="sample-hint">Tap a sample to seed an answer, then set the percentages.</p>
+          </div>
+          <button class="btn teal" data-action="end-round">Score the round</button>
+        </div>
+      ` : `
+        <p class="muted" style="margin:0;text-align:center;font-size:14px;">Reveal the clue to score the round.</p>
+      `}
+    </section>`;
+}
+
+function teamTotalCard(key, total) {
+  const isA = key === TEAM_A;
+  return `
+    <div class="team-total ${isA ? "A" : "B"}">
+      <span class="team-total-label">${teamDot(key)}${esc(teamLabel(key))}</span>
+      <span class="team-points" data-team-total="${key}">${total}</span>
+      <span class="team-points-label">${isA ? "first" : "second"} team · ${state.roster[key].people.length} person${state.roster[key].people.length === 1 ? "" : "s"}</span>
+    </div>`;
+}
+
+function answerCard(a, i) {
+  const n = normalizeAnswer(a);
+  return `
+    <div class="answer-card">
+      <div class="answer-head">
+        <span class="answer-text">${esc(n.text)}</span>
+        <button class="answer-remove" data-action="remove-answer" data-index="${i}" aria-label="Remove answer ${esc(n.text)}">×</button>
+      </div>
+      <div class="answer-pcts">
+        <label class="answer-pct-field">${teamDot(TEAM_A)}
+          <input type="number" min="0" max="100" step="1" data-role="answer-pct" data-key="${TEAM_A}" data-index="${i}" value="${n.pctA}" aria-label="Team A percent" />
+        </label>
+        <label class="answer-pct-field">${teamDot(TEAM_B)}
+          <input type="number" min="0" max="100" step="1" data-role="answer-pct" data-key="${TEAM_B}" data-index="${i}" value="${n.pctB}" aria-label="Team B percent" />
+        </label>
+      </div>
+      <div class="answer-bar" aria-hidden="true">
+        <span class="bar-a" style="width:${n.pctA}%"></span>
+        <span class="bar-b" style="width:${n.pctB}%"></span>
+      </div>
+    </div>`;
+}
+
+function currentTotals() {
+  return {
+    totalA: teamTotal(state.answers, TEAM_A),
+    totalB: teamTotal(state.answers, TEAM_B),
+  };
+}
+
+function summaryScreen() {
+  const round = ROUNDS[state.scoredRounds.length - 1];
+  const last = state.scoredRounds[state.scoredRounds.length - 1];
+  if (!last || !round) return `<section class="screen"><p>No round to score yet.</p></section>`;
+  const winnerLabel = last.winner === "tie" ? "Tie" : esc(teamLabel(last.winner));
+  const bannerTitle = last.winner === "tie" ? "It's a tie" : `${winnerLabel} wins`;
+  return `
+    <section class="screen" aria-label="Round summary">
+      <div class="banner ${last.winner === "tie" ? "tie" : ""}">
+        <span class="banner-kicker">Round ${state.scoredRounds.length} of ${ROUNDS.length} · ${esc(last.category)}</span>
+        <span class="banner-title">${bannerTitle}</span>
+        <span class="banner-sub">${esc(teamLabel(TEAM_A))} ${last.totalA} · ${esc(teamLabel(TEAM_B))} ${last.totalB}</span>
+      </div>
+      <div class="results-grid">
+        ${resultCard(TEAM_A, last.totalA, last.winner === TEAM_A ? "Round winner" : "")}
+        ${resultCard(TEAM_B, last.totalB, last.winner === TEAM_B ? "Round winner" : "")}
+      </div>
+      ${state.answers.length ? `
+        <div class="detail-list" aria-label="Answers">
+          ${state.answers.filter(usableAnswer).map((a) => `
+            <div class="detail-row">
+              <span class="d-text">${esc(normalizeAnswer(a).text)}</span>
+              <span class="d-pct A">${normalizeAnswer(a).pctA}%</span>
+              <span class="d-pct B">${normalizeAnswer(a).pctB}%</span>
+            </div>`).join("")}
+        </div>` : ""}
+      <button class="btn" data-action="next-round">${state.scoredRounds.length === ROUNDS.length ? "See the final result" : "Next round"}</button>
+    </section>`;
+}
+
+function resultCard(key, total, sub) {
+  const isA = key === TEAM_A;
+  return `
+    <div class="result-card">
+      <span class="result-label">${esc(teamLabel(key))}</span>
+      <span class="result-points">${total}</span>
+      <span class="result-meta">${sub || (isA ? "first team" : "second team")}</span>
+    </div>`;
+}
+
+function gameoverScreen() {
+  const finals = finalTotals(state.scoredRounds);
+  const winner = finalWinner(finals.totalA, finals.totalB);
+  const winnerLabel = winner === "tie" ? "Tie" : esc(teamLabel(winner));
+  const title = winner === "tie" ? "It's a tie" : `${winnerLabel} wins the game`;
+  const A = state.roster.A;
+  const B = state.roster.B;
+  return `
+    <section class="screen" aria-label="Game over">
+      <div class="banner ${winner === "tie" ? "tie" : ""}">
+        <span class="banner-kicker">Final score</span>
+        <span class="banner-title">${title}</span>
+        <span class="banner-sub">${esc(teamLabel(TEAM_A))} ${finals.totalA} · ${esc(teamLabel(TEAM_B))} ${finals.totalB}</span>
+      </div>
+      <div class="results-grid">
+        ${resultCard(TEAM_A, finals.totalA, `${A.people.length} player${A.people.length === 1 ? "" : "s"}`)}
+        ${resultCard(TEAM_B, finals.totalB, `${B.people.length} player${B.people.length === 1 ? "" : "s"}`)}
+      </div>
+      <div class="panel">
+        <p class="kicker">The roster</p>
+        ${rosterRecap(TEAM_A)}
+        ${rosterRecap(TEAM_B)}
+      </div>
+      <button class="btn play-again" data-action="play-again">Play again</button>
+    </section>`;
+}
+
+function rosterRecap(key) {
+  const t = state.roster[key];
+  return `
+    <div style="margin-top:8px;">
+      <p style="margin:0 0 6px;display:flex;align-items:center;gap:6px;color:var(--mute);font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:0.16em;">${teamDot(key)}${esc(teamLabel(key))}</p>
+      <div class="roster-recap">
+        ${t.people.map((p) => `<span class="person-chip"><span class="person-name">${esc(p)}</span></span>`).join("")}
+      </div>
+    </div>`;
+}
+
+// ---- actions ----
+
+function setScreen(s) {
+  state.screen = s;
+  render();
+}
+
+function render() {
+  const markup = state.screen === "setup" ? setupScreen()
+    : state.screen === "round" ? roundScreen()
+    : state.screen === "summary" ? summaryScreen()
+    : gameoverScreen();
+  app.innerHTML = markup;
+  if (state.screen === "summary" || state.screen === "gameover") {
+    // The winner banner itself is the signal; the fanfare plays once when
+    // the screen opened. It is never replayed on re-render.
+  }
+}
+
+function action(name, el) {
+  switch (name) {
+    case "start-game": {
+      const A = state.roster.A;
+      const B = state.roster.B;
+      if (A.people.length === 0 || B.people.length === 0) return;
+      persist();
+      setScreen("round");
+      break;
+    }
+    case "remove-person": {
+      const key = el.dataset.key;
+      const i = Number(el.dataset.index);
+      state.roster[key]?.people.splice(i, 1);
+      persist();
+      render();
+      break;
+    }
+    case "reveal-clue": {
+      if (state.revealed) return;
+      state.revealed = true;
+      playRevealSound();
+      render();
+      break;
+    }
+    case "add-answer": {
+      addAnswerFromComposer();
+      break;
+    }
+    case "sample-add": {
+      const sample = (el.dataset.sample ?? "").trim();
+      if (!sample) return;
+      const textEl = document.getElementById("answer-text");
+      state.answers.push({ text: sample, pctA: 50, pctB: 50 });
+      if (textEl) textEl.value = "";
+      render();
+      break;
+    }
+    case "remove-answer": {
+      state.answers.splice(Number(el.dataset.index), 1);
+      render();
+      break;
+    }
+    case "end-round": {
+      if (!state.revealed) return;
+      const { totalA, totalB } = currentTotals();
+      const winner = roundWinner(totalA, totalB);
+      const round = currentRound();
+      if (!round) return;
+      state.scoredRounds.push({ totalA, totalB, winner, category: round.category });
+      state.answers = [];
+      state.revealed = false;
+      setScreen("summary");
+      if (winner !== "tie") playWinnerSound();
+      break;
+    }
+    case "next-round": {
+      if (gameIsOver(state.scoredRounds, ROUNDS)) {
+        setScreen("gameover");
+        if (finalWinner(finalTotals(state.scoredRounds).totalA, finalTotals(state.scoredRounds).totalB) !== "tie") playWinnerSound();
+      } else {
+        setScreen("round");
+      }
+      break;
+    }
+    case "play-again": {
+      state.scoredRounds = [];
+      state.answers = [];
+      state.revealed = false;
+      setScreen("setup");
+      break;
+    }
+    case "reset-game": {
+      state.scoredRounds = [];
+      state.answers = [];
+      state.revealed = false;
+      state.screen = "setup";
+      render();
+      document.getElementById("settings-toggle")?.focus();
+      break;
+    }
+    case "settings-toggle": {
+      const panel = document.getElementById("settings-panel");
+      const btn = document.getElementById("settings-toggle");
+      const open = panel.hidden;
+      panel.hidden = !open;
+      btn.setAttribute("aria-expanded", String(open));
+      break;
+    }
+    case "close-settings": {
+      const panel = document.getElementById("settings-panel");
+      panel.hidden = true;
+      document.getElementById("settings-toggle")?.setAttribute("aria-expanded", "false");
+      document.getElementById("settings-toggle")?.focus();
+      break;
+    }
+  }
+}
+
+function addAnswerFromComposer() {
+  const textEl = document.getElementById("answer-text");
+  const aInput = document.querySelector('[data-role="pct-a"]');
+  const bInput = document.querySelector('[data-role="pct-b"]');
+  const text = (textEl?.value ?? "").trim();
+  if (!text) {
+    textEl?.focus();
+    return;
+  }
+  const pctA = clampPct(aInput?.value);
+  const pctB = clampPct(bInput?.value);
+  if (pctA === 0 && pctB === 0) {
+    (Number(aInput?.value) ? aInput : bInput)?.focus();
+    return;
+  }
+  state.answers.push({ text, pctA, pctB });
+  render();
+}
+
+function refreshScoreboard() {
+  const { totalA, totalB } = currentTotals();
+  const a = document.querySelector('[data-team-total="A"]');
+  const b = document.querySelector('[data-team-total="B"]');
+  if (a) a.textContent = String(totalA);
+  if (b) b.textContent = String(totalB);
+}
+
+// ---- events ----
+
+document.getElementById("settings-toggle").addEventListener("click", () => action("settings-toggle"));
+document.getElementById("settings-toggle").addEventListener("keydown", (e) => {
+  if (e.key === "Escape") action("close-settings");
+});
+document.getElementById("reset-game").addEventListener("click", () => action("reset-game"));
+document.getElementById("setting-reveal").addEventListener("change", (e) => {
+  state.settings.reveal = e.target.checked;
+  persist();
+});
+document.getElementById("setting-winner").addEventListener("change", (e) => {
+  state.settings.winner = e.target.checked;
+  persist();
+});
+
+app.addEventListener("input", (e) => {
+  const t = e.target;
+  const role = t.dataset.role;
+  if (role === "team-name") {
+    state.roster[t.dataset.key].name = t.value.slice(0, 40);
+    persist();
+  } else if (role === "answer-pct") {
+    const i = Number(t.dataset.index);
+    const key = t.dataset.key;
+    const pct = clampPct(t.value);
+    if (key === TEAM_A) state.answers[i].pctA = pct;
+    else state.answers[i].pctB = pct;
+    // refresh totals in place without losing focus
+    refreshScoreboard();
+    // update the mini bar in place
+    const card = t.closest(".answer-card");
+    const bar = card?.querySelector(".answer-bar");
+    if (bar) {
+      const n = normalizeAnswer(state.answers[i]);
+      const aBar = bar.querySelector(".bar-a");
+      const bBar = bar.querySelector(".bar-b");
+      if (aBar) aBar.style.width = `${n.pctA}%`;
+      if (bBar) bBar.style.width = `${n.pctB}%`;
+    }
+  }
+});
+
+app.addEventListener("submit", (e) => {
+  const form = e.target;
+  if (!form.classList.contains("person-add")) return;
+  e.preventDefault();
+  const key = form.dataset.key;
+  const input = form.querySelector("[data-role='person-input']");
+  const name = (input?.value ?? "").trim().slice(0, 60);
+  if (!name) { input?.focus(); return; }
+  const roster = state.roster[key];
+  const dupe = roster.people.some((p) => p.toLowerCase() === name.toLowerCase());
+  if (dupe) return;
+  if (roster.people.length >= 50) return;
+  roster.people.push(name);
+  persist();
+  render();
+});
+
+app.addEventListener("click", (e) => {
+  const el = e.target.closest("[data-action]");
+  if (!el || !app.contains(el)) return;
+  action(el.dataset.action, el);
+});
+
+// Enter key in the answer text box adds the answer (composer is just a form-less
+// field; the button is a button, so we handle keydown).
+app.addEventListener("keydown", (e) => {
+  if (e.key !== "Enter") return;
+  const t = e.target;
+  const role = t.dataset?.role;
+  if (role === "answer-text") { e.preventDefault(); addAnswerFromComposer(); }
+});
+
+// Click anywhere outside the settings panel closes it.
+document.addEventListener("click", (e) => {
+  const wrap = document.querySelector(".settings-wrap");
+  const panel = document.getElementById("settings-panel");
+  if (!panel || panel.hidden) return;
+  if (!wrap.contains(e.target)) action("close-settings");
+});
+
+// ---- boot ----
+
+function boot() {
+  renderBulbs();
+  document.getElementById("setting-reveal").checked = state.settings.reveal;
+  document.getElementById("setting-winner").checked = state.settings.winner;
+  render();
+}
+
+boot();

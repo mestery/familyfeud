@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Family Feud — A Tiny TV Show</title>
+  <meta name="description" content="A web-based Family Feud game: add your people to two teams, reveal clues, and score answers live." />
+  <meta name="theme-color" content="#0F1A2E" />
+  <link rel="icon" type="image/svg+xml" href="assets/emblem.svg" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="stage" id="stage">
+    <div class="bulbs" id="bulbs-top" aria-hidden="true"></div>
+    <header class="show-title">
+      <p class="show-kicker">A tiny TV show</p>
+      <h1 class="show-name">Family&nbsp;Feud</h1>
+      <img class="show-emblem" src="assets/emblem.svg" alt="" width="40" height="40" />
+    </header>
+    <div class="settings-wrap">
+      <button class="settings-btn" id="settings-toggle" aria-expanded="false" aria-controls="settings-panel" title="Settings">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+      </button>
+      <div class="settings-panel" id="settings-panel" hidden>
+        <h2 class="settings-heading">Settings</h2>
+        <label class="setting-row">
+          <span>Reveal sound</span>
+          <input type="checkbox" id="setting-reveal" checked />
+        </label>
+        <label class="setting-row">
+          <span>Winner sound</span>
+          <input type="checkbox" id="setting-winner" />
+        </label>
+        <button class="ghost-btn" id="reset-game">Reset the game</button>
+      </div>
+    </div>
+    <main id="app"></main>
+    <div class="bulbs" id="bulbs-bottom" aria-hidden="true"></div>
+  </div>
+  <noscript>Family Feud needs JavaScript to run.</noscript>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
