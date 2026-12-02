@@ -1,7 +1,7 @@
 {
   "version": 1,
   "source": "christmas_family_feud_200_questions.md",
-  "count": 202,
+  "count": 214,
   "questions": [
     {
       "id": 1,
@@ -6257,6 +6257,373 @@
           "rank": 5,
           "text": "The elves are late",
           "points": 12
+        }
+      ]
+    },
+    {
+      "id": 203,
+      "question": "Name an activity people do on Christmas Eve",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Sing carols",
+          "points": 29
+        },
+        {
+          "rank": 2,
+          "text": "Go to church",
+          "points": 21
+        },
+        {
+          "rank": 3,
+          "text": "Party",
+          "points": 15
+        },
+        {
+          "rank": 4,
+          "text": "Eat",
+          "points": 9
+        },
+        {
+          "rank": 5,
+          "text": "Trim the tree",
+          "points": 7
+        }
+      ]
+    },
+    {
+      "id": 204,
+      "question": "Name a Christmas movie people are tired of",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "A Wonderful Life",
+          "points": 24
+        },
+        {
+          "rank": 2,
+          "text": "White Christmas",
+          "points": 22
+        },
+        {
+          "rank": 3,
+          "text": "Miracle on 34th St",
+          "points": 22
+        },
+        {
+          "rank": 4,
+          "text": "Home Alone",
+          "points": 12
+        },
+        {
+          "rank": 5,
+          "text": "Nightmare Before",
+          "points": 6
+        }
+      ]
+    },
+    {
+      "id": 205,
+      "question": "What Christmas gift can you give someone without going shopping?",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Money",
+          "points": 37
+        },
+        {
+          "rank": 2,
+          "text": "Love",
+          "points": 20
+        },
+        {
+          "rank": 3,
+          "text": "Baked goods",
+          "points": 13
+        },
+        {
+          "rank": 4,
+          "text": "A card",
+          "points": 11
+        },
+        {
+          "rank": 5,
+          "text": "Hugs/kiss",
+          "points": 8
+        }
+      ]
+    },
+    {
+      "id": 206,
+      "question": "Name one of the gifts from the song “The Twelve Days Of Christmas”",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Partridge",
+          "points": 40
+        },
+        {
+          "rank": 2,
+          "text": "Golden rings",
+          "points": 36
+        },
+        {
+          "rank": 3,
+          "text": "Turtle doves",
+          "points": 10
+        },
+        {
+          "rank": 4,
+          "text": "Geese a laying",
+          "points": 5
+        },
+        {
+          "rank": 5,
+          "text": "Swans a swimming",
+          "points": 4
+        }
+      ]
+    },
+    {
+      "id": 207,
+      "question": "Name an item stores probably have a hard time selling after Christmas",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Trees",
+          "points": 37
+        },
+        {
+          "rank": 2,
+          "text": "Ornaments",
+          "points": 19
+        },
+        {
+          "rank": 3,
+          "text": "Toys",
+          "points": 11
+        },
+        {
+          "rank": 4,
+          "text": "Lights",
+          "points": 8
+        },
+        {
+          "rank": 5,
+          "text": "Wrapping paper",
+          "points": 7
+        }
+      ]
+    },
+    {
+      "id": 208,
+      "question": "Name something your house is full of after Christmas",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Presents",
+          "points": 34
+        },
+        {
+          "rank": 2,
+          "text": "Wrapping paper",
+          "points": 31
+        },
+        {
+          "rank": 3,
+          "text": "Food",
+          "points": 15
+        },
+        {
+          "rank": 4,
+          "text": "Pine needles",
+          "points": 6
+        },
+        {
+          "rank": 5,
+          "text": "Boxes",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": 209,
+      "question": "Name a word or phrase that begins with “snow”",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Snowflakes",
+          "points": 30
+        },
+        {
+          "rank": 2,
+          "text": "Snowman",
+          "points": 28
+        },
+        {
+          "rank": 3,
+          "text": "Snowball",
+          "points": 24
+        },
+        {
+          "rank": 4,
+          "text": "Snow White",
+          "points": 8
+        },
+        {
+          "rank": 5,
+          "text": "Snow Angel",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": 210,
+      "question": "Besides toys, name something a kid might receive at Christmas",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Clothes",
+          "points": 55
+        },
+        {
+          "rank": 2,
+          "text": "Cash",
+          "points": 15
+        },
+        {
+          "rank": 3,
+          "text": "Books",
+          "points": 7
+        },
+        {
+          "rank": 4,
+          "text": "Candy",
+          "points": 7
+        },
+        {
+          "rank": 5,
+          "text": "Bike",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": 211,
+      "question": "If Santa showed up at your work holiday party, what might your co-workers request for Christmas?",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Bonus",
+          "points": 38
+        },
+        {
+          "rank": 2,
+          "text": "Raise",
+          "points": 25
+        },
+        {
+          "rank": 3,
+          "text": "Car",
+          "points": 11
+        },
+        {
+          "rank": 4,
+          "text": "Time off",
+          "points": 10
+        },
+        {
+          "rank": 5,
+          "text": "New boss",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": 212,
+      "question": "Name a smell typically associated with Christmas",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Evergreen",
+          "points": 45
+        },
+        {
+          "rank": 2,
+          "text": "Cinnamon",
+          "points": 22
+        },
+        {
+          "rank": 3,
+          "text": "Cookies",
+          "points": 15
+        },
+        {
+          "rank": 4,
+          "text": "Turkey",
+          "points": 6
+        },
+        {
+          "rank": 5,
+          "text": "Peppermint",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": 213,
+      "question": "Name a gift that most women would be thrilled to get for Christmas",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Jewelry",
+          "points": 42
+        },
+        {
+          "rank": 2,
+          "text": "Car",
+          "points": 27
+        },
+        {
+          "rank": 3,
+          "text": "Cash",
+          "points": 19
+        },
+        {
+          "rank": 4,
+          "text": "Perfume",
+          "points": 7
+        },
+        {
+          "rank": 5,
+          "text": "Clothes",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": 214,
+      "question": "How many weeks in advance do you decorate for Christmas?",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Four weeks",
+          "points": 43
+        },
+        {
+          "rank": 2,
+          "text": "Three weeks",
+          "points": 22
+        },
+        {
+          "rank": 3,
+          "text": "Two weeks",
+          "points": 12
+        },
+        {
+          "rank": 4,
+          "text": "Six weeks",
+          "points": 9
         }
       ]
     }
