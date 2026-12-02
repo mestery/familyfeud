@@ -3,6 +3,12 @@
 // question (one card per slot), flipping over the moment they are revealed.
 // It is read-only: the host drives it from the master screen.
 //
+// Two teams play: the left and right panels carry each team's cumulative
+// total, updating live as scores are banked. The question stays hidden until
+// the host pushes "Show question" on the master screen — the two teams ring
+// in (external ringers) and try to answer first. Each buzzer press counts
+// against the round's three buzzers and shows one on this screen.
+//
 // Sound: audio on any browser needs a click on that page itself, so the host
 // taps "Enable sound" on the idle screen once — then the display plays the
 // correct-answer dinger as each card flips, the buzzer when the room buzzes, and the
@@ -208,7 +214,7 @@ poll((state) => {
   const justEnded = lastPhase === "playing" && state.phase === "over";
   lastPhase = state.phase;
 
-  const signature = `${state.phase}|${state.questionId}|${revealed.map((a) => `${a.index}:${a.text}`).join(",")}|${state.totalPoints}`;
+  const signature = `${state.phase}|${state.questionId}|${state.questionHidden ? "hidden" : "shown"}|${revealed.map((a) => `${a.index}:${a.text}`).join(",")}|${state.roundPoints}|${state.teamScores?.A ?? 0}|${state.teamScores?.B ?? 0}|${state.activeTeam}|${state.buzzes}`;
   if (signature === lastSignature && !justEnded) return;
   lastSignature = signature;
 
@@ -225,6 +231,7 @@ poll((state) => {
 function render(state) {
   if (state.phase === "idle") return renderIdle();
   if (state.phase === "over") return renderOver(state);
+  if (state.questionHidden === true) return renderHidden(state);
   return renderPlaying(state);
 }
 
@@ -235,7 +242,7 @@ function renderIdle() {
     <section class="screen shell-display screen-idle" aria-label="Display">
       <p class="kicker">Family Feud</p>
       <h2 class="start-title">Get ready</h2>
-      <p class="start-sub">The host starts the game from the master screen.<br />The room will watch the question and the answers as they are got right.</p>
+      <p class="start-sub">Two teams, ten rounds. The host starts the game from the master screen.<br />The room watches the question and the answers as they are got right.</p>
       <button id="enable-sound" class="btn btn-gold btn-start" type="button" ${audioReady ? "disabled aria-pressed=\"true\"" : "aria-pressed=\"false\""}>${audioReady ? "🔊 Sound on" : "🔊 Enable sound"}</button>
       <p class="sound-hint">${audioReady ? "The room will now hear the chime, the theme and the buzzer." : "Tap “Enable sound” once on this screen — the browser only allows the room to hear audio after that tap."}</p>
     </section>`;
@@ -264,11 +271,45 @@ function cardMarkup(entry, index, flip) {
     </div>`;
 }
 
+function renderHidden(state) {
+  // The question is hidden on the room's screen until the host reveals it —
+  // the two teams ring in (external ringers) and try to answer first. No
+  // question, no answer cards: only the team totals and a waiting board.
+  const unit = String(state.current + 1).padStart(2, "0");
+  app.innerHTML = `
+    <section class="screen shell-display screen-playing screen-hidden" aria-label="Display board">
+      <div class="question-card display-question-card is-hidden">
+        <p class="question-kicker">Question ${state.current + 1} of ${state.totalQuestions}</p>
+        <p class="question-text q-hidden-text">Question hidden</p>
+        <p class="q-hidden-sub">The host will reveal it — the teams are ringing in first</p>
+      </div>
+      <div class="display-meta">
+        <span class="meta-pill meta-team">Team ${esc(state.activeTeam ?? "A")} answering</span>
+        <span class="meta-pill">Round ${unit}</span>
+      </div>
+      <div class="board-wrap">
+        <aside class="panel-side left panel-team" aria-label="Team A total score">
+          <span class="panel-label">Team A</span>
+          <span class="panel-number">${state.teamScores?.A ?? 0}</span>
+        </aside>
+        <div class="board-cabinet display-cabinet hidden-cabinet" aria-label="Waiting">
+          <span class="hidden-mark" aria-hidden="true">?</span>
+        </div>
+        <aside class="panel-side right panel-team" aria-label="Team B total score">
+          <span class="panel-label">Team B</span>
+          <span class="panel-number">${state.teamScores?.B ?? 0}</span>
+        </aside>
+      </div>
+    </section>`;
+}
+
 function renderPlaying(state) {
   const totalQuestions = state.totalQuestions;
   const questionNum = state.current + 1;
   const revealed = state.revealed ?? [];
   const totalAnswers = state.totalAnswers ?? revealed.length;
+  const buzzes = state.buzzes ?? 0;
+  const maxBuzzers = state.maxBuzzers ?? 3;
 
   const cards = [];
   for (let i = 0; i < totalAnswers; i++) {
@@ -276,23 +317,29 @@ function renderPlaying(state) {
     cards.push(cardMarkup(entry, i, flipKeys.has(`${state.questionId}:${i}`)));
   }
 
+  const pips = Array.from({ length: maxBuzzers }, (_, i) => `<span class="pip ${i < buzzes ? "is-used" : ""}" aria-hidden="true">${i < buzzes ? "\u{1F514}" : ""}</span>`).join("");
+
   app.innerHTML = `
     <section class="screen shell-display screen-playing" aria-label="Display board">
       <div class="question-card display-question-card">
         <p class="question-kicker">Question ${questionNum} of ${totalQuestions}</p>
         <p class="question-text">${esc(state.question)}</p>
       </div>
+      <div class="display-meta">
+        <span class="meta-pill meta-team">Team ${esc(state.activeTeam ?? "A")} answering</span>
+        <span class="meta-pill meta-buzzers" aria-label="Buzzers used this round">Buzzers <span class="pip-row">${pips}</span></span>
+      </div>
       <div class="board-wrap">
-        <aside class="panel-side left" aria-label="Points scored">
-          <span class="panel-label">Points</span>
-          <span class="panel-number">${state.totalPoints}</span>
+        <aside class="panel-side left panel-team" aria-label="Team A total score">
+          <span class="panel-label">Team A</span>
+          <span class="panel-number">${state.teamScores?.A ?? 0}</span>
         </aside>
         <div class="board-cabinet display-cabinet" aria-label="Answers">
           <div class="display-answers" role="list" style="grid-template-columns: repeat(${totalAnswers}, 1fr);">${cards.join("")}</div>
         </div>
-        <aside class="panel-side right" aria-label="Questions played">
-          <span class="panel-label">Questions</span>
-          <span class="panel-number">${state.current}<em>/${totalQuestions}</em></span>
+        <aside class="panel-side right panel-team" aria-label="Team B total score">
+          <span class="panel-label">Team B</span>
+          <span class="panel-number">${state.teamScores?.B ?? 0}</span>
         </aside>
       </div>
     </section>`;
@@ -301,11 +348,18 @@ function renderPlaying(state) {
 function renderOver(state) {
   seenReveals = new Set();
   flipKeys = new Set();
+  const ta = state.teamScores?.A ?? 0;
+  const tb = state.teamScores?.B ?? 0;
+  const winner = ta === tb ? null : ta > tb ? "A" : "B";
   app.innerHTML = `
     <section class="screen shell-display screen-over" aria-label="Game over">
       <p class="kicker">All ${state.totalQuestions} questions</p>
       <h2 class="end-title">The End</h2>
-      <p class="end-sub">${esc(state.totalPoints)} points revealed — thank you for playing!</p>
+      <div class="final-scores" aria-label="Final team scores">
+        <div class="final-team"><span class="panel-label">Team A</span><span class="final-number">${ta}</span></div>
+        <div class="final-team"><span class="panel-label">Team B</span><span class="final-number">${tb}</span></div>
+      </div>
+      <p class="end-sub">${winner ? `Team ${winner} wins ${Math.max(ta, tb)} – ${Math.min(ta, tb)}` : `Tied at ${ta} apiece`} — thank you for playing!</p>
       ${boardMarkup(state, state.cells ?? [])}
       <p class="end-hint">The host will start a new game from the master screen.</p>
     </section>`;

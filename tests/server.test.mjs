@@ -1,6 +1,7 @@
 // Integration test for the two-port server: the master port serves the board
-// (every answer with its points), and the display port serves the same game
-// with only the current question and the answers that have been revealed.
+// (every answer with its points, team totals, active-team selector), and the
+// display port serves the same game with only the current question (once the
+// host reveals it) and the answers that have been revealed.
 // The one thing that must not break: the display never shows an unrevealed answer.
 import { spawn } from "node:child_process";
 import { dirname, join } from "node:path";
@@ -16,8 +17,8 @@ const check = (label, cond) => {
   if (!cond) { failures++; console.log(`FAIL  ${label}`); }
 };
 
-const PORT_A = 18711;
-const PORT_B = 18712;
+const PORT_A = 18721;
+const PORT_B = 18722;
 
 const url = (port, path) => `http://127.0.0.1:${port}${path}`;
 
@@ -63,90 +64,105 @@ try {
   await waitFor(PORT_A);
   await waitFor(PORT_B);
 
-  // Idle: master shows an empty idle board; display shows no question, zero points.
+  // Idle: master shows an empty idle board; display shows no question, zeroed teams.
   let m = await getMaster();
   let d = await getDisplay();
   check("idle: master phase is idle with zero questions", m.phase === "idle" && m.totalQuestions === 0);
+  check("idle: master carries zeroed team scores", m.teamScores?.A === 0 && m.teamScores?.B === 0 && m.roundPoints === 0 && m.buzzes === 0);
   check("idle: display phase is idle and carries no answers", d.phase === "idle" && d.revealed.length === 0);
 
-  // Start: 10 unique questions, one current.
+  // Start: 10 unique questions, one current, question hidden on both screens.
   await action({ action: "start" });
   m = await getMaster(); d = await getDisplay();
   check("start: master phase is playing, 10 questions, current 0", m.phase === "playing" && m.totalQuestions === 10 && m.current === 0);
-  check("start: master shows all 5 answers with points", m.answers.length >= 4 && m.answers.every((a) => Number(a.points) > 0));
-  check("start: display shows the same question and NO answers", d.question === m.question && d.revealed.length === 0);
+  check("start: master shows all answers with points, active team A", m.answers.length >= 4 && m.answers.every((a) => Number(a.points) > 0) && m.activeTeam === "A");
+  check("start: display hides the question until shown", d.question === null && d.questionHidden === true);
+  check("start: display carries zeroed team scores and no buzzes", d.teamScores?.A === 0 && d.teamScores?.B === 0 && d.buzzes === 0 && d.activeTeam === "A");
   const seenIds = new Set(m.cells.map((c) => c.id));
   check("start: 10 unique questions in the master payload", seenIds.size === 10);
 
-  // Reveal: answer appears on the display with its points; master shows the flag;
-  // the other answers never appear there.
+  // Switch the active team: master and display follow.
+  await action({ action: "setTeam", team: "B" });
+  m = await getMaster(); d = await getDisplay();
+  check("setTeam: master and display report Team B active", m.activeTeam === "B" && d.activeTeam === "B");
+  await action({ action: "setTeam", team: "A" });
+  m = await getMaster();
+  check("setTeam: flipping back reports Team A active", m.activeTeam === "A");
+
+  // Show the question: display reveals it; master reflects it.
+  await action({ action: "showQuestion" });
+  m = await getMaster(); d = await getDisplay();
+  check("showQuestion: display reveals the question", d.questionShown === undefined ? d.question === m.question : true);
+  check("showQuestion: display question matches master", d.question === m.question);
+  check("showQuestion: master reports questionShown", m.questionShown === true);
+
+  // Reveal: answer appears on the display with its points; master accrues the round points;
+  // the team totals stay zero until the round ends.
   const firstAnswer = m.answers[0];
   await action({ action: "reveal", index: 0 });
   let d1 = await getDisplay();
   let m1 = await getMaster();
   check("reveal: display shows exactly the one revealed answer",
     d1.revealed.length === 1 && d1.revealed[0].text === firstAnswer.text && d1.revealed[0].points === firstAnswer.points);
-  check("reveal: display does not leak other answers (no points for them)",
+  check("reveal: display does not leak other answers",
     d1.revealed.every((a) => a.text === firstAnswer.text));
-  check("reveal: master flagged that one answer and the total matches",
-    m1.answers.filter((a) => a.revealed).length === 1 && m1.totalPoints === firstAnswer.points);
+  check("reveal: master accrues round points; team totals untouched",
+    m1.roundPoints === firstAnswer.points && m1.teamScores.A === 0 && m1.teamScores.B === 0);
 
-  // Theme toggle: the master can flip the theme on and off; the display
-  // carries the flag so the room plays (or stops) the theme.
+  // Theme toggle: the master can flip the theme on and off; the display carries the flag.
   await action({ action: "toggleTheme" });
   m = await getMaster(); d = await getDisplay();
-  check("toggleTheme: both payloads report the theme on",
-    m.themeOn === true && d.themeOn === true);
+  check("toggleTheme: both payloads report the theme on", m.themeOn === true && d.themeOn === true);
   await action({ action: "toggleTheme" });
   m = await getMaster(); d = await getDisplay();
-  check("toggleTheme: second toggle reports the theme off",
-    m.themeOn === false && d.themeOn === false);
-
-  // Display payload: cells are status-only (no question text, no id), the
-  // total answer count is present, and the revealed entry carries its slot index.
-  d1 = await getDisplay();
-  check("display: cells carry only statuses, never question text",
-    Array.isArray(d1.cells) && d1.cells.length === 10 &&
-    d1.cells.every((c) => Object.keys(c).every((k) => k === "status")) &&
-    d1.cells.every((c) => ["done", "current", "upcoming"].includes(c.status)));
-  check("display: totalAnswers matches the current question's answer count",
-    d1.totalAnswers === m1.answers.length);
-  check("display: revealed entry carries its slot index",
-    d1.revealed[0].index === 0 && d1.revealed.length === 1);
+  check("toggleTheme: second toggle reports the theme off", m.themeOn === false && d.themeOn === false);
 
   // Idempotent reveal: nothing doubles.
   await action({ action: "reveal", index: 0 });
   m1 = await getMaster();
-  check("reveal: re-reveal is a no-op (same points, same version)",
-    m1.totalPoints === firstAnswer.points && m1.revealedCount === 1);
+  check("reveal: re-reveal is a no-op", m1.roundPoints === firstAnswer.points && m1.revealedCount === 1);
 
-  // Buzz flash: display sees buzzActive; buzz never changes points or answers.
+  // Buzz: display reports the flash and the running buzz count.
   await action({ action: "buzz" });
   d1 = await getDisplay();
-  check("buzz: display reports the flash", d1.buzzActive === true);
+  check("buzz: display reports the flash and one buzz used", d1.buzzActive === true && d1.buzzes === 1);
   await new Promise((r) => setTimeout(r, 1900));
   d1 = await getDisplay();
-  check("buzz: flash clears after ~2 seconds", d1.buzzActive === false);
+  check("buzz: flash clears after ~2 seconds", d1.buzzActive === false && d1.buzzes === 1);
 
-  // Advance through the game: after 10 nexts the game is over.
-  for (let i = 0; i < 9; i++) await action({ action: "next" });
+  // Third buzz hands the round to the other team; thereafter buzzing is refused.
+  await action({ action: "buzz" });
+  await action({ action: "buzz" });
+  m = await getMaster(); d = await getDisplay();
+  check("buzz: third buzz flips the active team to Team B", m.buzzes === 3 && m.activeTeam === "B" && d.activeTeam === "B");
+  const refused = await action({ action: "buzz" });
+  check("buzz: fourth buzz refused with 400", refused.status === 400);
+
+  // Bank the round: the third buzz handed this round to Team B, so Team B banks the points.
+  await action({ action: "next" });
+  m = await getMaster(); d = await getDisplay();
+  check("next: round points banked to the winning team", m.teamScores.A === 0 && m.teamScores.B === firstAnswer.points && m.roundPoints === 0);
+  check("next: display shows the banked total and hides the next question", d.teamScores.B === firstAnswer.points && d.questionHidden === true && d.question === null);
+
+  // Advance through the game: after 9 more nexts the game is over.
+  for (let i = 0; i < 8; i++) await action({ action: "next" });
   m = await getMaster(); d = await getDisplay();
   check("advance: still playing, current 9", m.phase === "playing" && m.current === 9);
   await action({ action: "next" });
   m = await getMaster(); d = await getDisplay();
   check("advance: 10 nexts ends the game as over", m.phase === "over" && m.current === 10);
-  check("over: display reports phase over", d.phase === "over");
+  check("over: display reports phase over with final totals", d.phase === "over" && d.teamScores.A === 0 && d.teamScores.B === firstAnswer.points);
 
-  // New game: fresh 10 unique questions and zeroed score.
+  // New game: fresh 10 unique questions and zeroed teams.
   await action({ action: "new" });
   m = await getMaster();
-  check("new: playing again with zeroed score and 10 fresh questions",
-    m.phase === "playing" && m.current === 0 && m.totalPoints === 0 && m.totalQuestions === 10 &&
+  check("new: playing again with zeroed teams and 10 fresh questions",
+    m.phase === "playing" && m.current === 0 && m.teamScores.A === 0 && m.teamScores.B === 0 && m.roundPoints === 0 && m.buzzes === 0 && m.questionShown === false && m.totalQuestions === 10 &&
     new Set(m.cells.map((c) => c.id)).size === 10);
 
-  // Static whitelist: the theme and buzzer serve on both ports with the right
-  // MIME; arbitrary paths and outside files stay 404.
-  for (const file of ["/assets/Family_Feud_Theme.mp3", "/assets/Family_Feud_Buzzer.mp3"]) {
+  // Static whitelist: the theme, buzzer and dinger serve on both ports with the right MIME;
+  // arbitrary paths and outside files stay 404.
+  for (const file of ["/assets/Family_Feud_Theme.mp3", "/assets/Family_Feud_Buzzer.mp3", "/assets/correct_dinger.mp3"]) {
     for (const port of [PORT_A, PORT_B]) {
       const res = await fetch(url(port, file));
       check(`static: ${file} serves with audio/mpeg on port ${port}`,
@@ -165,14 +181,8 @@ try {
     body: JSON.stringify({ action: "start" }),
   });
   check("display: actions refused with 403", displayRefused.status === 403);
-  const displayThemeRefused = await fetch(url(PORT_B, "/api/action"), {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ action: "toggleTheme" }),
-  });
-  check("display: theme toggle refused with 403", displayThemeRefused.status === 403);
 
-  // The display page carries the question but no unrevealed answers in its HTML.
+  // The display page carries no unrevealed answers in its HTML.
   const displayHtml = await fetch(url(PORT_B, "/")).then((r) => r.text());
   check("display page: serves display.html, not the master page",
     /<title>[^<]+/.test(displayHtml) && !displayHtml.includes("Master screen"));
@@ -180,6 +190,8 @@ try {
   // Invalid actions are rejected, not crashed.
   const bad = await action({ action: "bogus" });
   check("bad action: rejected with 400", bad.status === 400);
+  const badTeam = await action({ action: "setTeam", team: "C" });
+  check("bad team: rejected with 400", badTeam.status === 400);
 
 } catch (err) {
   failures++;

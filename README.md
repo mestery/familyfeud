@@ -45,18 +45,30 @@ buzzer work. Then press **Start the game** on the master.
 
 ## How to play
 
+Two teams compete across ten rounds. The master screen shows the two team
+totals and a **Team A / Team B** selector; the display screen shows both
+totals live and the question only once the host reveals it.
+
 1. Press **Start the game** — ten questions are picked at random from the
    built-in 200-question Christmas set.
-2. The host reads the question aloud. For each answer the room gets right, the
-   host clicks that answer — it appears on the display with its points and the
-   points total rises. Answers reveal in ranked order; an already-revealed
-   answer cannot be revealed twice.
-3. For an answer the room misses, the host hits the **buzzer** — the room's
+2. Select the **active team** with the Team A / Team B buttons. Until the host
+   pushes **Show question**, the display shows a hidden board so the two
+   teams can ring in (external ringers) and try to answer first.
+3. Once the room is ready, push **Show question** — the question appears on
+   the display. The host reads it aloud.
+4. For each answer the active team gets right, the host clicks that answer —
+   it appears on the display with its points and the round total rises.
+   Answers reveal in ranked order; an already-revealed answer cannot be
+   revealed twice.
+5. For an answer the team misses, the host hits the **buzzer** — the room's
    display flashes an X and the buzzer sounds on it (about 1.75 seconds) and
-   the answer stays hidden.
-4. Press **Next question** when the round is done (or let it auto-advance if
-   every answer is revealed). After ten questions the game is over.
-5. At any point, press **♪ Play the theme** on the master — or **■ Stop the
+   counts one buzzer for the round. Only **three buzzers per round** — the
+   third buzz hands the round to the other team, which then gets the chance to
+   get the points. The buzzer button shows how many are left.
+6. Press **Next question** when the round is done. If the active team earned
+   points, they are banked into that team's total; if not, nothing is added.
+   After ten rounds the game is over and the display shows both final totals.
+7. At any point, press **♪ Play the theme** on the master — or **■ Stop the
    theme** — to start or stop the Family Feud theme on the display screen.
    The master keeps the control ticks; the room hears the theme, the
    answer-reveal chime, and the buzzer. The display needs one tap on

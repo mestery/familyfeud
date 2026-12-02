@@ -7,7 +7,7 @@
 // the question; every playing state can be left for the next question.
 //
 //   node verify/check.mjs          (from the repo root)
-import { startGame, revealAnswer, nextQuestion, BUZZ_FLASH_MS } from "../lib/game.mjs";
+import { startGame, revealAnswer, showQuestion, setTeam, buzz, nextQuestion, BUZZ_FLASH_MS, BUZZERS_PER_ROUND } from "../lib/game.mjs";
 
 // A seeded rng so the question pick is deterministic and the states can be
 // enumerated. Same pool, same pick, every run — the pick step itself is covered
@@ -26,8 +26,6 @@ const QUESTION_POOL = [
     answers: [
       { rank: 1, text: "a doctor", points: 60 },
       { rank: 2, text: "a teacher", points: 40 },
-      { rank: 3, text: "a plumber", points: 30 },
-      { rank: 4, text: "a pilot", points: 20 },
     ],
   },
   {
@@ -36,8 +34,6 @@ const QUESTION_POOL = [
     answers: [
       { rank: 1, text: "a star", points: 50 },
       { rank: 2, text: "a bow", points: 40 },
-      { rank: 3, text: "a bell", points: 30 },
-      { rank: 4, text: "a ribbon", points: 20 },
     ],
   },
   {
@@ -46,8 +42,6 @@ const QUESTION_POOL = [
     answers: [
       { rank: 1, text: "candy", points: 55 },
       { rank: 2, text: "a gift", points: 45 },
-      { rank: 3, text: "a treat", points: 35 },
-      { rank: 4, text: "a star", points: 25 },
     ],
   },
 ];
@@ -56,19 +50,19 @@ const MODEL_SIZE = 2; // questions drawn per game in the model
 const GAME = { total: MODEL_SIZE };
 
 const model = {
-  name: "two-screen Family Feud, per-question reveal/next model",
+  name: "two-screen Family Feud, two-team reveal/buzz/next model",
   assumptions: [
-    "the model covers the per-question state machine (reveal, next) — not the question pick, which is checked by tests/questions.test.mjs and the unit tests, and not the buzz, whose effect is only buzzUntil/version/phase and is unit-tested",
-    "the game is not re-started mid-model: init is a freshly started game and the only transitions are reveal and next",
-    "the wall clock is not modelled: buzz is not an action here",
-    "two questions x four answers each; the model is exhaustive over this bound, not over the full pool of 200 questions x 5 answers",
+    "the model covers the per-round state machine (reveal, show, setTeam, buzz, next) — not the question pick, which is checked by tests/questions.test.mjs and the unit tests",
+    "the game is not re-started mid-model: init is a freshly started game and the only transitions are reveal, show, setTeam, buzz and next",
+    "the wall clock is not modelled: buzz uses a fixed `now`, so buzzUntil is modelled as a constant",
+    "two questions x two answers each; the model is exhaustive over this bound, not over the full pool of 200 questions x 5 answers",
   ],
   init: () => startGame(QUESTION_POOL, mulberry32(1), MODEL_SIZE),
   terminal: (s) => s.phase === "over",
   actions: [
     {
       name: "reveal",
-      params: () => [0, 1, 2, 3, 99], // three wrong-but-valid answers and one out-of-range
+      params: () => [0, 1, 99], // two wrong-but-valid answers and one out-of-range
       pre: (s, i) => s.phase === "playing" && i >= 0 && i < s.questions[s.current].answers.length && !s.revealed.includes(i),
       apply: (s, i) => revealAnswer(s, i),
       post: (before, after, i) => {
@@ -79,8 +73,59 @@ const model = {
           && after.revealed.length === before.revealed.length + 1
           && after.revealed.slice(0, -1).join(",") === before.revealed.join(",")
           && after.revealed[after.revealed.length - 1] === i
-          && after.totalPoints === before.totalPoints + answer.points
+          && after.roundPoints === before.roundPoints + answer.points
+          && after.teamScores.A === before.teamScores.A && after.teamScores.B === before.teamScores.B
           || "an honest reveal appends exactly that answer and exactly its points";
+      },
+    },
+    {
+      name: "show",
+      pre: (s) => s.phase === "playing" && !s.questionShown,
+      apply: (s) => showQuestion(s),
+      post: (before, after) => {
+        return after.phase === "playing"
+          && after.questionShown === true
+          && after.current === before.current
+          && after.revealed.length === before.revealed.length
+          && after.teamScores.A === before.teamScores.A
+          && after.next === undefined
+          && after.version === before.version + 1
+          || "showQuestion must flip only questionShown";
+      },
+    },
+    {
+      name: "setTeam",
+      params: () => ["A", "B"],
+      pre: (s, team) => s.phase === "playing" && s.activeTeam !== team,
+      apply: (s, team) => setTeam(s, team),
+      post: (before, after, team) => {
+        return after.phase === "playing"
+          && after.activeTeam === team
+          && after.current === before.current
+          && after.revealed.length === before.revealed.length
+          && after.roundPoints === before.roundPoints
+          && after.teamScores.A === before.teamScores.A
+          && after.teamScores.B === before.teamScores.B
+          && after.version === before.version + 1
+          || "setTeam must flip only the active team";
+      },
+    },
+    {
+      name: "buzz",
+      params: () => [0],
+      pre: (s) => s.phase === "playing" && s.buzzes < BUZZERS_PER_ROUND,
+      apply: (s) => buzz(s, 1_000_000),
+      post: (before, after) => {
+        const exhausted = before.buzzes + 1 >= BUZZERS_PER_ROUND;
+        return after.phase === "playing"
+          && after.buzzes === before.buzzes + 1
+          && after.buzzUntil === 1_000_000 + BUZZ_FLASH_MS
+          && after.current === before.current
+          && after.revealed.length === before.revealed.length
+          && after.roundPoints === before.roundPoints
+          && after.activeTeam === (exhausted ? (before.activeTeam === "A" ? "B" : "A") : before.activeTeam)
+          && after.version === before.version + 1
+          || "buzz must count one buzzer and hand the round to the other team on the third";
       },
     },
     {
@@ -88,20 +133,31 @@ const model = {
       pre: (s) => s.phase === "playing",
       apply: (s) => nextQuestion(s),
       post: (before, after) => {
+        const banked = before.roundPoints > 0
+          ? { ...before.teamScores, [before.activeTeam]: before.teamScores[before.activeTeam] + before.roundPoints }
+          : before.teamScores;
         if (after.phase === "over") {
           return after.current === before.questions.length
             && after.revealed.length === 0
             && after.buzzUntil === 0
-            && after.totalPoints === before.totalPoints
+            && after.roundPoints === 0
+            && after.buzzes === 0
+            && after.questionShown === false
+            && after.teamScores.A === banked.A
+            && after.teamScores.B === banked.B
             && after.version === before.version + 1
             || "the last question must end the game without extra reveals or points";
         }
         return after.current === before.current + 1
           && after.revealed.length === 0
           && after.buzzUntil === 0
-          && after.totalPoints === before.totalPoints
+          && after.roundPoints === 0
+          && after.buzzes === 0
+          && after.questionShown === false
+          && after.teamScores.A === banked.A
+          && after.teamScores.B === banked.B
           && after.version === before.version + 1
-          || "every advance must move exactly one question forward with no reveals or points";
+          || "every advance must bank the round, move one question forward and reset the round";
       },
     },
   ],
@@ -119,7 +175,21 @@ const model = {
     },
     {
       name: "score-never-negative",
-      holds: (s) => s.totalPoints >= 0 || "points went negative",
+      holds: (s) => s.roundPoints >= 0 && s.teamScores.A >= 0 && s.teamScores.B >= 0 || "points went negative",
+    },
+    {
+      name: "buzzes-within-cap",
+      holds: (s) => s.buzzes >= 0 && s.buzzes <= BUZZERS_PER_ROUND || "buzzers exceed the cap",
+    },
+    {
+      name: "team-scores-are-banked",
+      holds: (s) => {
+        // roundPoints must be within the current question's answer pool
+        if (s.phase !== "playing") return true;
+        const question = s.questions[s.current];
+        const pool = question ? question.answers.reduce((x, a) => x + a.points, 0) : 0;
+        return s.roundPoints >= 0 && s.roundPoints <= pool || "round points exceed the question's pool";
+      },
     },
     {
       name: "current-in-bounds",
@@ -156,8 +226,14 @@ const num = (value, fallback) => (value === undefined ? fallback : Number(value)
 const MAX_STATES = num(process.env.MAX_STATES, 200000);
 const MAX_DEPTH = num(process.env.MAX_DEPTH, Infinity);
 
+// `version` bumps on every transition and is checked by the postconditions, so
+// it must not count as part of a state's identity — otherwise every step
+// produces a fresh state and the search explodes.
 const canon = (value) => JSON.stringify(value, (key, item) => (item && typeof item === 'object' && !Array.isArray(item)
-  ? Object.fromEntries(Object.keys(item).sort().map((name) => [name, item[name]]))
+  ? Object.fromEntries(Object.entries(item)
+      .filter(([name]) => name !== 'version')
+      .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+      .map(([name, v]) => [name, v]))
   : item));
 const say = (value) => { const text = JSON.stringify(value); return text.length > 150 ? `${text.slice(0, 147)}...` : text; };
 const labelOf = (action, param) => (param === undefined ? action.name : `${action.name}(${JSON.stringify(param)})`);

@@ -20,8 +20,13 @@ export async function fetchState() {
 }
 
 // POST an action to the master (only the master port accepts them).
-export async function postAction(action, index) {
-  const body = index === undefined ? { action } : { action, index };
+// `arg` is a number (sent as `index`), an object (sent as extra fields) or undefined.
+export async function postAction(action, arg) {
+  const body = arg === undefined
+    ? { action }
+    : typeof arg === "number"
+      ? { action, index: arg }
+      : { action, ...arg };
   try {
     const res = await fetch("/api/action", {
       method: "POST",
@@ -91,22 +96,22 @@ export function cellMarkup(cell, i) {
 }
 
 export function boardMarkup(state, cells) {
-  const total = state.totalQuestions || 10;
-  const questionsDone = state.phase === "over" ? total : state.current;
+  const ta = state.teamScores?.A ?? 0;
+  const tb = state.teamScores?.B ?? 0;
   return `
     <div class="board-wrap">
-      <aside class="panel-side left" aria-label="Points scored">
-        <span class="panel-label">Points</span>
-        <span class="panel-number">${state.totalPoints}</span>
+      <aside class="panel-side left panel-team" aria-label="Team A total score">
+        <span class="panel-label">Team A</span>
+        <span class="panel-number">${ta}</span>
       </aside>
       <div class="board-cabinet" aria-label="Game board">
         <div class="board-grid" role="grid">
           ${cells.map((cell, i) => cellMarkup(cell, i)).join("")}
         </div>
       </div>
-      <aside class="panel-side right" aria-label="Questions played">
-        <span class="panel-label">Questions</span>
-        <span class="panel-number">${questionsDone}<em>/${total}</em></span>
+      <aside class="panel-side right panel-team" aria-label="Team B total score">
+        <span class="panel-label">Team B</span>
+        <span class="panel-number">${tb}</span>
       </aside>
     </div>`;
 }

@@ -24,9 +24,12 @@ import {
   startGame,
   newGame,
   revealAnswer,
+  showQuestion,
+  setTeam,
   buzz,
   nextQuestion,
   toggleTheme,
+  BUZZERS_PER_ROUND,
 } from "./lib/game.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -60,7 +63,12 @@ const masterPayload = (now) => {
       revealed: game.revealed.includes(i),
     })),
     revealedCount: game.revealed.length,
-    totalPoints: game.totalPoints,
+    roundPoints: game.roundPoints,
+    teamScores: { ...game.teamScores },
+    activeTeam: game.activeTeam,
+    buzzes: game.buzzes,
+    maxBuzzers: BUZZERS_PER_ROUND,
+    questionShown: game.questionShown,
     maxPoints,
     buzzActive: game.buzzUntil > now,
     themeOn: game.themeOn,
@@ -78,6 +86,9 @@ const displayPayload = (now) => {
   const totalQuestions = game.questions.length;
   const question = game.current < totalQuestions ? game.questions[game.current] : null;
   const answers = question?.answers ?? [];
+  // The question stays hidden on the display until the host shows it — the two
+  // teams ring in (external ringers) and try to answer first.
+  const questionShown = game.questionShown === true;
   // The display must never see an unrevealed answer. This is the load-bearing
   // property of the two-port split: only revealed answers are sent here.
   // The revealed entries additionally carry their slot index (rank position)
@@ -90,8 +101,9 @@ const displayPayload = (now) => {
     phase: game.phase,
     current: game.current,
     totalQuestions,
-    question: question ? question.question : null,
-    questionId: question ? question.id : null,
+    question: questionShown && question ? question.question : null,
+    questionId: questionShown && question ? question.id : null,
+    questionHidden: !questionShown,
     // Cell statuses only — no question text. Same 10-cell board as the master,
     // but the display must never leak the questions.
     cells: game.questions.map((_, i) => ({
@@ -100,7 +112,11 @@ const displayPayload = (now) => {
     totalAnswers: answers.length,
     revealed: revealed.map((a) => ({ rank: a.rank, text: a.text, points: a.points, index: a.index })),
     revealedCount: revealed.length,
-    totalPoints: game.totalPoints,
+    roundPoints: game.roundPoints,
+    teamScores: { ...game.teamScores },
+    activeTeam: game.activeTeam,
+    buzzes: game.buzzes,
+    maxBuzzers: BUZZERS_PER_ROUND,
     maxPoints,
     buzzActive: game.buzzUntil > now,
     buzzUntil: game.buzzUntil,
@@ -162,7 +178,7 @@ function sendHtml(res, status, html, headers = {}) {
 }
 
 // ---- Action handling (master port only) ----
-const ACTIONS = new Set(["start", "new", "reveal", "buzz", "next", "reset", "toggleTheme"]);
+const ACTIONS = new Set(["start", "new", "reveal", "showQuestion", "setTeam", "buzz", "next", "reset", "toggleTheme"]);
 
 function handleAction(body, now) {
   const action = body?.action;
@@ -186,7 +202,20 @@ function handleAction(body, now) {
       return { status: 200 };
     }
     case "buzz": {
+      if (game.phase === "playing" && game.buzzes >= BUZZERS_PER_ROUND) {
+        return { status: 400, error: "no buzzers left this round" };
+      }
       game = buzz(game, now);
+      return { status: 200 };
+    }
+    case "showQuestion": {
+      game = showQuestion(game);
+      return { status: 200 };
+    }
+    case "setTeam": {
+      const team = body.team;
+      if (team !== "A" && team !== "B") return { status: 400, error: "team must be \"A\" or \"B\"" };
+      game = setTeam(game, team);
       return { status: 200 };
     }
     case "next": {
