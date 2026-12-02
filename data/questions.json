@@ -1,7 +1,7 @@
 {
   "version": 1,
   "source": "christmas_family_feud_200_questions.md",
-  "count": 214,
+  "count": 219,
   "questions": [
     {
       "id": 1,
@@ -133,28 +133,28 @@
       "answers": [
         {
           "rank": 1,
-          "text": "Fraser fir",
-          "points": 30
+          "text": "Frazer fir",
+          "points": 18
         },
         {
           "rank": 2,
-          "text": "Balsam fir",
-          "points": 24
+          "text": "Douglas fir",
+          "points": 17
         },
         {
           "rank": 3,
-          "text": "Spruce",
-          "points": 18
+          "text": "Blue spruce",
+          "points": 16
         },
         {
           "rank": 4,
           "text": "Pine",
-          "points": 16
+          "points": 15
         },
         {
           "rank": 5,
-          "text": "Artificial tree",
-          "points": 12
+          "text": "Balsam fir",
+          "points": 7
         }
       ]
     },
@@ -474,28 +474,28 @@
       "answers": [
         {
           "rank": 1,
-          "text": "Tape",
-          "points": 32
+          "text": "Wrapping paper",
+          "points": 26
         },
         {
           "rank": 2,
-          "text": "Scissors",
+          "text": "Tape",
           "points": 25
         },
         {
           "rank": 3,
-          "text": "Wrapping paper",
-          "points": 22
+          "text": "Scissors",
+          "points": 19
         },
         {
           "rank": 4,
           "text": "Ribbon",
-          "points": 13
+          "points": 8
         },
         {
           "rank": 5,
           "text": "Gift tag",
-          "points": 8
+          "points": 5
         }
       ]
     },
@@ -2924,27 +2924,27 @@
         {
           "rank": 1,
           "text": "Santa",
-          "points": 40
+          "points": 31
         },
         {
           "rank": 2,
           "text": "Elves",
-          "points": 25
+          "points": 21
         },
         {
           "rank": 3,
-          "text": "Reindeer",
+          "text": "Toys",
           "points": 18
         },
         {
           "rank": 4,
-          "text": "Snow",
-          "points": 12
+          "text": "Reindeer",
+          "points": 14
         },
         {
           "rank": 5,
-          "text": "Workshop",
-          "points": 5
+          "text": "Snow",
+          "points": 8
         }
       ]
     },
@@ -4722,22 +4722,22 @@
         {
           "rank": 2,
           "text": "Gas station",
-          "points": 25
+          "points": 22
         },
         {
           "rank": 3,
-          "text": "Hotel",
-          "points": 18
+          "text": "Airport",
+          "points": 15
         },
         {
           "rank": 4,
-          "text": "Convenience store",
-          "points": 12
+          "text": "Church",
+          "points": 13
         },
         {
           "rank": 5,
-          "text": "Movie theater",
-          "points": 10
+          "text": "Hotel",
+          "points": 8
         }
       ]
     },
@@ -6360,27 +6360,27 @@
         {
           "rank": 1,
           "text": "Partridge",
-          "points": 40
+          "points": 27
         },
         {
           "rank": 2,
-          "text": "Golden rings",
-          "points": 36
+          "text": "Turtle Dove",
+          "points": 25
         },
         {
           "rank": 3,
-          "text": "Turtle doves",
-          "points": 10
+          "text": "French Hen",
+          "points": 21
         },
         {
           "rank": 4,
-          "text": "Geese a laying",
-          "points": 5
+          "text": "Goose",
+          "points": 9
         },
         {
           "rank": 5,
-          "text": "Swans a swimming",
-          "points": 4
+          "text": "Swan",
+          "points": 5
         }
       ]
     },
@@ -6453,27 +6453,27 @@
         {
           "rank": 1,
           "text": "Snowflakes",
-          "points": 30
+          "points": 28
         },
         {
           "rank": 2,
           "text": "Snowman",
-          "points": 28
+          "points": 26
         },
         {
           "rank": 3,
           "text": "Snowball",
-          "points": 24
+          "points": 16
         },
         {
           "rank": 4,
-          "text": "Snow White",
-          "points": 8
+          "text": "Snow cone",
+          "points": 11
         },
         {
           "rank": 5,
-          "text": "Snow Angel",
-          "points": 5
+          "text": "Snow White",
+          "points": 7
         }
       ]
     },
@@ -6624,6 +6624,161 @@
           "rank": 4,
           "text": "Six weeks",
           "points": 9
+        }
+      ]
+    },
+    {
+      "id": 215,
+      "question": "Name something people buy on Black Friday",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Television",
+          "points": 21
+        },
+        {
+          "rank": 2,
+          "text": "Computer",
+          "points": 19
+        },
+        {
+          "rank": 3,
+          "text": "Toys",
+          "points": 17
+        },
+        {
+          "rank": 4,
+          "text": "Phone",
+          "points": 15
+        },
+        {
+          "rank": 5,
+          "text": "Clothing",
+          "points": 13
+        }
+      ]
+    },
+    {
+      "id": 216,
+      "question": "Name something people might start doing on December 1",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Decorating for Christmas",
+          "points": 21
+        },
+        {
+          "rank": 2,
+          "text": "Listening to Christmas music",
+          "points": 19
+        },
+        {
+          "rank": 3,
+          "text": "Christmas shopping",
+          "points": 17
+        },
+        {
+          "rank": 4,
+          "text": "Put up the Christmas tree",
+          "points": 15
+        },
+        {
+          "rank": 5,
+          "text": "Watching Christmas movies",
+          "points": 13
+        }
+      ]
+    },
+    {
+      "id": 217,
+      "question": "Name a Christmas plant",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Poinsettia",
+          "points": 27
+        },
+        {
+          "rank": 2,
+          "text": "Holly",
+          "points": 23
+        },
+        {
+          "rank": 3,
+          "text": "Mistletoe",
+          "points": 19
+        },
+        {
+          "rank": 4,
+          "text": "Christmas tree",
+          "points": 13
+        },
+        {
+          "rank": 5,
+          "text": "Christmas Cactus",
+          "points": 9
+        }
+      ]
+    },
+    {
+      "id": 218,
+      "question": "Name the hardest person to shop for",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Boss",
+          "points": 32
+        },
+        {
+          "rank": 2,
+          "text": "In-laws",
+          "points": 22
+        },
+        {
+          "rank": 3,
+          "text": "Dad",
+          "points": 16
+        },
+        {
+          "rank": 4,
+          "text": "Mom",
+          "points": 13
+        },
+        {
+          "rank": 5,
+          "text": "Grandparent",
+          "points": 8
+        }
+      ]
+    },
+    {
+      "id": 219,
+      "question": "Name an ingredient found in sugar cookies",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Flour",
+          "points": 29
+        },
+        {
+          "rank": 2,
+          "text": "Sugar",
+          "points": 26
+        },
+        {
+          "rank": 3,
+          "text": "Butter",
+          "points": 17
+        },
+        {
+          "rank": 4,
+          "text": "Eggs",
+          "points": 13
+        },
+        {
+          "rank": 5,
+          "text": "Vanilla",
+          "points": 8
         }
       ]
     }
