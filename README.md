@@ -29,8 +29,19 @@ docker run -p 8765:8765 -p 8766:8766 familyfeud
 ```
 
 The ports come from `MASTER_PORT` and `DISPLAY_PORT` (default 8765 and 8766).
-Open the master on a laptop or tablet and the display on a TV, second screen,
-or projector. Then press **Start the game**.
+
+**Opening the screens on a phone or tablet.** `localhost` only works on the
+machine the server runs on. A phone, tablet or laptop on the same network has
+to reach the server by its own address — find it with `ipconfig getifaddr en0`
+(macOS), then open the master at `http://<host-ip>:8765` and the display at
+`http://<host-ip>:8766` (the docker container publishes the same ports on all
+interfaces, so those addresses work there too — `localhost:8766` from a phone
+points at the phone, not the server).
+
+Before the host presses **Start the game**, tap **Enable sound** once on the
+display itself — the browser will not allow any audio until that tap, and on
+an iPhone it is the single thing that makes the theme, the chime and the
+buzzer work. Then press **Start the game** on the master.
 
 ## How to play
 
