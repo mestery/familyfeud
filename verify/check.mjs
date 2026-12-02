@@ -7,7 +7,7 @@
 // the question; every playing state can be left for the next question.
 //
 //   node verify/check.mjs          (from the repo root)
-import { startGame, revealAnswer, showQuestion, setTeam, buzz, nextQuestion, BUZZ_FLASH_MS, BUZZERS_PER_ROUND } from "../lib/game.mjs";
+import { startGame, revealAnswer, showQuestion, rotateQuestion, setTeam, buzz, nextQuestion, BUZZ_FLASH_MS, BUZZERS_PER_ROUND } from "../lib/game.mjs";
 
 // A seeded rng so the question pick is deterministic and the states can be
 // enumerated. Same pool, same pick, every run — the pick step itself is covered
@@ -55,7 +55,7 @@ const model = {
     "the model covers the per-round state machine (reveal, show, setTeam, buzz, next) — not the question pick, which is checked by tests/questions.test.mjs and the unit tests",
     "the game is not re-started mid-model: init is a freshly started game and the only transitions are reveal, show, setTeam, buzz and next",
     "the wall clock is not modelled: buzz uses a fixed `now`, so buzzUntil is modelled as a constant",
-    "two questions x two answers each; the model is exhaustive over this bound, not over the full pool of 200 questions x 5 answers",
+    "two questions x two answers each, three spare questions for rotation; the model is exhaustive over this bound, not over the full pool of 200 questions x 5 answers",
   ],
   init: () => startGame(QUESTION_POOL, mulberry32(1), MODEL_SIZE),
   terminal: (s) => s.phase === "over",
@@ -76,6 +76,25 @@ const model = {
           && after.roundPoints === before.roundPoints + answer.points
           && after.teamScores.A === before.teamScores.A && after.teamScores.B === before.teamScores.B
           || "an honest reveal appends exactly that answer and exactly its points";
+      },
+    },
+    {
+      name: "rotate",
+      pre: (s) => s.phase === "playing" && !s.questionShown && s.revealed.length === 0,
+      apply: (s) => rotateQuestion(s, QUESTION_POOL),
+      post: (before, after) => {
+        const spare = QUESTION_POOL.find((q) => !before.questions.some((gq) => gq.id === q.id));
+        return spare
+          && after.phase === "playing"
+          && after.current === before.current
+          && after.questions[after.current].id === spare.id
+          && after.questionShown === false
+          && after.revealed.length === 0
+          && after.roundPoints === before.roundPoints
+          && after.teamScores.A === before.teamScores.A
+          && after.teamScores.B === before.teamScores.B
+          && after.version === before.version + 1
+          || "rotate must replace only the current question with an unused one";
       },
     },
     {

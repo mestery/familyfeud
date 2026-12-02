@@ -25,6 +25,7 @@ import {
   newGame,
   revealAnswer,
   showQuestion,
+  rotateQuestion,
   setTeam,
   buzz,
   nextQuestion,
@@ -79,6 +80,11 @@ const masterPayload = (now) => {
       question: q.question,
       status: i < game.current ? "done" : i === game.current ? "current" : "upcoming",
     })),
+    canRotate: (() => {
+      if (game.phase !== "playing" || game.questionShown || game.revealed.length > 0) return false;
+      const used = new Set(game.questions.map((q) => q.id));
+      return questions.questions.some((q) => !used.has(q.id));
+    })(),
   };
 };
 
@@ -178,7 +184,7 @@ function sendHtml(res, status, html, headers = {}) {
 }
 
 // ---- Action handling (master port only) ----
-const ACTIONS = new Set(["start", "new", "reveal", "showQuestion", "setTeam", "buzz", "next", "reset", "toggleTheme"]);
+const ACTIONS = new Set(["start", "new", "reveal", "showQuestion", "rotateQuestion", "setTeam", "buzz", "next", "reset", "toggleTheme"]);
 
 function handleAction(body, now) {
   const action = body?.action;
@@ -210,6 +216,14 @@ function handleAction(body, now) {
     }
     case "showQuestion": {
       game = showQuestion(game);
+      return { status: 200 };
+    }
+    case "rotateQuestion": {
+      // Swap the current question for the next unused one from the pool — only
+      // while it is still hidden and unrevealed, so the room never sees a swap.
+      const before = game;
+      game = rotateQuestion(game, questions.questions);
+      if (game === before) return { status: 400, error: "cannot rotate: the question is already revealed, or no unused question remains" };
       return { status: 200 };
     }
     case "setTeam": {

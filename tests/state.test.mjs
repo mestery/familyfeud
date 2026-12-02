@@ -11,6 +11,7 @@ import {
   pickQuestions,
   revealAnswer,
   showQuestion,
+  rotateQuestion,
   setTeam,
   buzz,
   nextQuestion,
@@ -88,6 +89,38 @@ check("hand case: revealAnswer is idempotent",
     const again = revealAnswer(g, 1);
     return again === g && again.roundPoints === g.roundPoints &&
       again.version === versionAt;
+  })());
+
+check("hand case: rotateQuestion swaps the hidden question for an unused one",
+  (() => {
+    let g = startGame(pool, lcg(95));
+    const before = g.questions[g.current];
+    g = rotateQuestion(g, pool);
+    return g.current === 0 && g.questionShown === false && g.revealed.length === 0 &&
+      g.questions[0].id !== before.id &&
+      new Set(g.questions.map((q) => q.id)).size === 10 &&
+      pool.some((q) => q.id === g.questions[0].id);
+  })());
+
+check("hand case: rotateQuestion is refused once the question is shown or revealed",
+  (() => {
+    let g = startGame(pool, lcg(97));
+    const hidden = rotateQuestion(g, pool);
+    if (hidden === g) return false;
+    const shown = showQuestion(hidden);
+    if (rotateQuestion(shown, pool) !== shown) return false;
+    const revealed = revealAnswer(hidden, 0);
+    return rotateQuestion(revealed, pool) === revealed;
+  })());
+
+check("hand case: rotateQuestion refuses when no unused question remains",
+  (() => {
+    let g = startGame(pool, lcg(101));
+    // every question in the pool is already in the game
+    const fullPool = pool.slice(0, 10);
+    // craft a game whose questions are all from fullPool
+    const crafted = { ...g, questions: fullPool.map((q) => ({ id: q.id, question: q.question, answers: q.answers.map((a) => ({ ...a })) })) };
+    return rotateQuestion(crafted, fullPool) === crafted;
   })());
 
 check("hand case: showQuestion flips once, then no-ops",

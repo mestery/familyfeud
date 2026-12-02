@@ -27,6 +27,13 @@ function themeBtnMarkup(state) {
   return `<button class="btn btn-ghost btn-theme" data-action="toggleTheme" aria-pressed="${on}">${on ? "■ Stop the theme" : "♪ Play the theme"}</button>`;
 }
 
+// The rotate-question button: only valid while the question is still hidden
+// and unrevealed — rotating after reveal would confuse the room.
+function rotateBtnMarkup(state) {
+  const can = state.canRotate === true;
+  return `<button class="btn btn-ghost btn-rotate" data-action="rotateQuestion" aria-label="Rotate question" ${can ? "" : "disabled"}>↻ Rotate question</button>`;
+}
+
 // The two-team scoreboard and active-team selector.
 function teamPanelMarkup(state) {
   const ta = state.teamScores?.A ?? 0;
@@ -115,12 +122,13 @@ function renderPlaying(state) {
           ${shown
             ? `<button class="btn btn-gold is-hidden" disabled aria-pressed="true">✓ Question shown</button>`
             : `<button class="btn btn-gold" data-action="showQuestion" aria-pressed="false">Show question</button>`}
+          ${rotateBtnMarkup(state)}
           <button class="btn btn-gold" data-action="next">Next question</button>
           ${themeBtnMarkup(state)}
           <button class="btn btn-ghost ${confirmNew ? "is-armed" : ""}" data-action="new">${confirmNew ? "Click again to start a new game" : "New game"}</button>
         </div>
       </div>
-      <p class="hint-note">Show question only once both teams are ready — until then the room sees a hidden board.</p>
+      <p class="hint-note">Show question only once both teams are ready — until then the room sees a hidden board. Rotate the question before showing it if the pick is wrong.</p>
     </section>`;
 }
 
@@ -190,6 +198,16 @@ app.addEventListener("click", async (e) => {
     const next = await postAction("showQuestion");
     busy = false;
     if (next) render(next);
+    return;
+  }
+
+  if (action === "rotateQuestion") {
+    uiBlip();
+    busy = true;
+    const next = await postAction("rotateQuestion");
+    busy = false;
+    if (next) render(next);
+    else if (lastState) render({ ...lastState, version: lastState.version }); // refused: stay put
     return;
   }
 

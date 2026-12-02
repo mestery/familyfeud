@@ -1179,6 +1179,7 @@ body { overflow-x: clip; }
 }
 .buzzer.is-capped { opacity: 0.55; cursor: not-allowed; filter: grayscale(0.5); }
 .btn.is-hidden[disabled] { opacity: 0.85; cursor: default; }
+.btn-rotate:not(:disabled) { border-color: rgba(120, 180, 255, 0.55); color: #d8ecff; }
 
 @media (max-width: 720px) {
   .team-strip, .board-wrap { grid-template-columns: minmax(64px, 0.8fr) minmax(0, 2.2fr) minmax(64px, 0.8fr); }

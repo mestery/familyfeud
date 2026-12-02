@@ -76,6 +76,7 @@ try {
   m = await getMaster(); d = await getDisplay();
   check("start: master phase is playing, 10 questions, current 0", m.phase === "playing" && m.totalQuestions === 10 && m.current === 0);
   check("start: master shows all answers with points, active team A", m.answers.length >= 4 && m.answers.every((a) => Number(a.points) > 0) && m.activeTeam === "A");
+  check("start: rotation is advertised before show", m.canRotate === true);
   check("start: display hides the question until shown", d.question === null && d.questionHidden === true);
   check("start: display carries zeroed team scores and no buzzes", d.teamScores?.A === 0 && d.teamScores?.B === 0 && d.buzzes === 0 && d.activeTeam === "A");
   const seenIds = new Set(m.cells.map((c) => c.id));
@@ -89,12 +90,27 @@ try {
   m = await getMaster();
   check("setTeam: flipping back reports Team A active", m.activeTeam === "A");
 
+  // Rotate the hidden question: master reports a swapped question, display stays hidden.
+  const beforeQ = m.question;
+  const rot = await action({ action: "rotateQuestion" });
+  m = await getMaster(); d = await getDisplay();
+  check("rotateQuestion: 200 and question swapped", rot.status === 200 && m.question !== beforeQ && m.cells.length === 10);
+  check("rotateQuestion: display still hidden and unrevealed", d.questionHidden === true && d.question === null && d.revealed.length === 0);
+
+  // Re-rotate once more (the spare pool advances)
+  await action({ action: "rotateQuestion" });
+  m = await getMaster();
+  check("rotateQuestion: second rotation swaps again", m.current === 0 && m.question !== beforeQ && m.question !== d.question);
+
   // Show the question: display reveals it; master reflects it.
   await action({ action: "showQuestion" });
   m = await getMaster(); d = await getDisplay();
-  check("showQuestion: display reveals the question", d.questionShown === undefined ? d.question === m.question : true);
-  check("showQuestion: display question matches master", d.question === m.question);
   check("showQuestion: master reports questionShown", m.questionShown === true);
+  check("showQuestion: display reveals the question", d.question === m.question && d.questionHidden === false);
+
+  // Rotation is refused once the question is shown.
+  const refusedRot = await action({ action: "rotateQuestion" });
+  check("rotateQuestion: refused with 400 after reveal", refusedRot.status === 400);
 
   // Reveal: answer appears on the display with its points; master accrues the round points;
   // the team totals stay zero until the round ends.
