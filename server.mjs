@@ -38,8 +38,8 @@ const MASTER_PORT = Number(process.env.MASTER_PORT ?? 8765);
 const DISPLAY_PORT = Number(process.env.DISPLAY_PORT ?? 8766);
 
 const questions = JSON.parse(readFileSync(join(here, "data", "questions.json"), "utf8"));
-if (!Array.isArray(questions.questions) || questions.questions.length !== 200) {
-  throw new Error(`expected 200 questions in data/questions.json, got ${questions.questions?.length}`);
+if (!Array.isArray(questions.questions) || questions.questions.length < 200) {
+  throw new Error(`expected at least 200 questions in data/questions.json, got ${questions.questions?.length}`);
 }
 
 // The one shared game. Only the master port can mutate it.

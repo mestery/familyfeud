@@ -1,7 +1,7 @@
 {
   "version": 1,
   "source": "christmas_family_feud_200_questions.md",
-  "count": 200,
+  "count": 202,
   "questions": [
     {
       "id": 1,
@@ -6195,6 +6195,68 @@
           "rank": 5,
           "text": "List checker",
           "points": 8
+        }
+      ]
+    },
+    {
+      "id": 201,
+      "question": "Name something people drink at Christmas",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Eggnog",
+          "points": 60
+        },
+        {
+          "rank": 2,
+          "text": "Wine",
+          "points": 40
+        },
+        {
+          "rank": 3,
+          "text": "Champagne",
+          "points": 30
+        },
+        {
+          "rank": 4,
+          "text": "Beer",
+          "points": 20
+        },
+        {
+          "rank": 5,
+          "text": "Whiskey",
+          "points": 12
+        }
+      ]
+    },
+    {
+      "id": 202,
+      "question": "Name a Christmas excuse for being late",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Santa's took too long",
+          "points": 50
+        },
+        {
+          "rank": 2,
+          "text": "I'm still drunk",
+          "points": 45
+        },
+        {
+          "rank": 3,
+          "text": "Flights were canceled",
+          "points": 35
+        },
+        {
+          "rank": 4,
+          "text": "Traffic",
+          "points": 20
+        },
+        {
+          "rank": 5,
+          "text": "The elves are late",
+          "points": 12
         }
       ]
     }

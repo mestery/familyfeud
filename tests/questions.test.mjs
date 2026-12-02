@@ -1,5 +1,5 @@
 // Hand-worked and random checks against data/questions.json, the import of the
-// 200 Christmas Family Feud questions. Hand cases drive the hand-checked numbers;
+// 202 Christmas Family Feud questions (200 original + 2 added). Hand cases drive the hand-checked numbers;
 // the random loop checks the invariants hold for any game a real run could play.
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -14,10 +14,10 @@ const check = (label, cond) => {
 };
 
 // ---- Hand-worked cases ----
-check("hand case: 200 questions, all unique ids 1..200",
-  payload.count === 200 && payload.questions.length === 200 &&
-  payload.questions.every((q) => Number(q.id) === q.id && q.id >= 1 && q.id <= 200) &&
-  new Set(payload.questions.map((q) => q.id)).size === 200);
+check("hand case: 202 questions, all unique ids 1..202",
+  payload.count === 202 && payload.questions.length === 202 &&
+  payload.questions.every((q) => Number(q.id) === q.id && q.id >= 1 && q.id <= 202) &&
+  new Set(payload.questions.map((q) => q.id)).size === 202);
 
 check("hand case: question 1 is the tree-ornaments question with 5 answers and its top answer at 32 points",
   payload.questions.length > 0 && payload.questions[0].id === 1 &&
@@ -55,8 +55,8 @@ for (const q of payload.questions) {
 
 const answerCount = payload.questions.reduce((s, q) => s + q.answers.length, 0);
 const totalPoints = payload.questions.reduce((s, q) => s + q.answers.reduce((x, a) => x + a.points, 0), 0);
-check("hand case: 999 answers and 19970 total points (hand-worked from the source)",
-  answerCount === 999 && totalPoints === 19970);
+check("hand case: 1009 answers and 20294 total points (hand-worked from the source)",
+  answerCount === 1009 && totalPoints === 20294);
 
 // ---- Random sampling of the whole file (any game) ----
 const totalAnswers = payload.questions.reduce((s, q) => s + q.answers.length, 0);
