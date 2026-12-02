@@ -4,14 +4,14 @@
 // It is read-only: the host drives it from the master screen.
 //
 // Sound: audio on any browser needs a click on that page itself, so the host
-// clicks "Enable sound" on the idle screen once — then the display plays the
-// reveal chime as each card flips, and the Family Feud theme on demand: the
-// host toggles it with a button on the master screen and the display follows.
-// The theme is fetched and decoded in that same gesture, so it plays from
-// the poll exactly like the chime. The buzzer and the master's control ticks
-// stay on the host's screen.
+// taps "Enable sound" on the idle screen once — then the display plays the
+// reveal chime as each card flips, the buzzer when the room buzzes, and the
+// Family Feud theme on demand: the host toggles it with a button on the master
+// screen and the display follows. The theme and the buzzer are fetched and
+// decoded in that same gesture, so both play from the poll exactly like the
+// chime. The master keeps only the control ticks.
 import { esc, poll, renderArch, boardMarkup } from "./common.js";
-import { revealSound, playTheme, stopTheme, uiBlip, prepareTheme } from "./sounds.js";
+import { revealSound, playTheme, stopTheme, uiBlip, prepareTheme, playBuzzer, prepareBuzzer, resumeAudio } from "./sounds.js";
 
 const app = document.getElementById("app");
 const xFlash = document.getElementById("x-flash");
@@ -111,21 +111,27 @@ let flipKeys = new Set();
 let lastPhase = null;
 let audioReady = false;
 let themePlaying = false;
+let lastBuzzUntil = 0;
 
 renderArch();
 window.addEventListener("resize", () => renderArch());
 
 // The host's one-time gesture on the room's screen unlocks its audio.
-document.addEventListener("click", (e) => {
+// pointerdown as well as click: iOS Safari reports a tap through either, and
+// both land in the same gesture, so the context is created and resumed there.
+function onSoundButtonTap(e) {
   if (!e.target.closest("#enable-sound, #sound-toggle")) return;
   enableSound();
-});
+}
+document.addEventListener("pointerdown", onSoundButtonTap, { passive: true });
+document.addEventListener("click", onSoundButtonTap);
 
 function enableSound() {
   if (audioReady) return;
   audioReady = true;
   uiBlip(); // unlock confirmation — creates and resumes the context in the gesture
   prepareTheme(); // fetch + decode the theme here, in the same gesture
+  prepareBuzzer(); // same, for the buzzer
   syncSoundPill();
   const big = document.getElementById("enable-sound");
   if (big) {
@@ -133,7 +139,19 @@ function enableSound() {
     big.setAttribute("aria-pressed", "true");
     big.disabled = true;
   }
+  const pill = document.getElementById("sound-toggle");
+  if (pill) {
+    pill.textContent = "🔊 Sound on";
+    pill.setAttribute("aria-pressed", "true");
+    pill.disabled = true;
+  }
 }
+
+// When the tab wakes up again (screen lock on a phone), make sure the
+// context is running again — it may have been suspended in the background.
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && audioReady) resumeAudio();
+});
 
 function syncSoundPill(phase) {
   // the big idle-screen button covers the locked state there; the pill is the
@@ -154,6 +172,15 @@ poll((state) => {
   // The X-flash overlay is toggled directly — never re-rendered from a poll —
   // so it never wipes the board or replays the flips.
   if (xFlash) xFlash.dataset.on = state.buzzActive ? "true" : "false";
+
+  // A fresh buzz: the buzzer sounds on this screen, the same moment the X
+  // flash goes up (the buzzer file is decoded in the Enable sound gesture,
+  // so this play from the poll is synchronous).
+  const buzzNow = state.buzzActive === true;
+  if (audioReady && buzzNow && state.buzzUntil !== lastBuzzUntil) {
+    playBuzzer();
+  }
+  lastBuzzUntil = buzzNow ? state.buzzUntil ?? 0 : 0;
 
   syncSoundPill(state.phase);
 
@@ -209,6 +236,7 @@ function renderIdle() {
       <h2 class="start-title">Get ready</h2>
       <p class="start-sub">The host starts the game from the master screen.<br />The room will watch the question and the answers as they are got right.</p>
       <button id="enable-sound" class="btn btn-gold btn-start" type="button" ${audioReady ? "disabled aria-pressed=\"true\"" : "aria-pressed=\"false\""}>${audioReady ? "🔊 Sound on" : "🔊 Enable sound"}</button>
+      <p class="sound-hint">${audioReady ? "The room will now hear the chime, the theme and the buzzer." : "Tap “Enable sound” once on this screen — the browser only allows the room to hear audio after that tap."}</p>
     </section>`;
 }
 

@@ -40,14 +40,17 @@ or projector. Then press **Start the game**.
    host clicks that answer — it appears on the display with its points and the
    points total rises. Answers reveal in ranked order; an already-revealed
    answer cannot be revealed twice.
-3. For an answer the room misses, the host hits the **buzzer** — an X flash
-   goes up on the display (about 1.75 seconds) and the answer stays hidden.
+3. For an answer the room misses, the host hits the **buzzer** — the room's
+   display flashes an X and the buzzer sounds on it (about 1.75 seconds) and
+   the answer stays hidden.
 4. Press **Next question** when the round is done (or let it auto-advance if
    every answer is revealed). After ten questions the game is over.
 5. At any point, press **♪ Play the theme** on the master — or **■ Stop the
    theme** — to start or stop the Family Feud theme on the display screen.
-   The master keeps the buzzer and control ticks; the room hears the theme
-   and the answer-reveal chime.
+   The master keeps the control ticks; the room hears the theme, the
+   answer-reveal chime, and the buzzer. The display needs one tap on
+   **Enable sound** (on the display itself) before it will play audio —
+   tap it on the display, even on a phone, before the host starts the game.
 
 ## Gameplay
 

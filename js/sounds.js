@@ -4,12 +4,11 @@
 // on iOS it stays suspended), so the context is lazily created here and
 // resumed synchronously every call.
 //
-// The display's reveal chime plays through the Web Audio path. The theme is a
-// real file, fetched and decoded inside the Enable sound gesture and then
-// played through the same context — exactly like the chime — so it plays when
-// the room's display toggles it, no matter where the gesture happened.
-// The master's buzzer is a real file played from the click itself (the gesture
-// of the host's own button), so it lands instantly.
+// The display's reveal chime plays through the Web Audio path. The theme and
+// the buzzer are real files, fetched and decoded inside the Enable sound
+// gesture and then played through the same context — exactly like the chime —
+// so they play when the room's display toggles the theme or the host buzzes,
+// no matter where the gesture happened. The master keeps only the UI tick.
 //
 // Each sound degrades to a silent no-op if the browser blocks or lacks audio.
 
@@ -66,20 +65,40 @@ export function revealSound() {
   }
 }
 
-// The Family Feud buzzer, played on the master (the host's own click gesture).
-// A real file, fired synchronously inside the click — the pattern Safari
-// requires. Replays from the top on every buzz.
-let buzzerAudio = null;
+// The Family Feud buzzer, played on the display (the room's screen). A real
+// file fetched and decoded inside the Enable sound gesture, then played from
+// the poll the moment the host buzzes — the same pattern as the theme.
+let buzzerBuffer = null;
 
-export function buzzerSound() {
+export function prepareBuzzer() {
   try {
-    if (!buzzerAudio) {
-      buzzerAudio = new Audio("assets/Family_Feud_Buzzer.mp3");
-      buzzerAudio.preload = "auto";
-    }
-    buzzerAudio.pause();
-    buzzerAudio.currentTime = 0;
-    buzzerAudio.play().catch(() => {}); // Safari autoplay-block: silent
+    const c = audioCtx();
+    if (!c) return;
+    fetch("assets/Family_Feud_Buzzer.mp3")
+      .then((r) => {
+        if (!r.ok) throw new Error("buzzer unavailable");
+        return r.arrayBuffer();
+      })
+      .then((buf) => c.decodeAudioData(buf))
+      .then((decoded) => {
+        buzzerBuffer = decoded;
+      })
+      .catch(() => {
+        buzzerBuffer = null; // the buzzer stays silent; the game works regardless
+      });
+  } catch {
+    // Audio unavailable — silent.
+  }
+}
+
+export function playBuzzer() {
+  try {
+    const c = audioCtx();
+    if (!c || !buzzerBuffer) return; // decode may still be in flight
+    const source = c.createBufferSource();
+    source.buffer = buzzerBuffer;
+    source.connect(c.destination);
+    source.start(); // plays from the top on every buzz
   } catch {
     // Audio unavailable — silent.
   }
@@ -103,6 +122,15 @@ export function uiBlip() {
     osc.connect(gain).connect(c.destination);
     osc.start(t0);
     osc.stop(t0 + 0.15);
+  } catch {
+    // Audio unavailable — silent.
+  }
+}
+
+// Resume the shared context (e.g. after the tab wakes from the background).
+export function resumeAudio() {
+  try {
+    audioCtx();
   } catch {
     // Audio unavailable — silent.
   }

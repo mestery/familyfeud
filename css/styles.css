@@ -36,7 +36,7 @@ html, body {
   text-size-adjust: 100%;
 }
 
-button { font: inherit; color: inherit; cursor: pointer; }
+button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
 
 body { overflow-x: clip; }
 
@@ -666,19 +666,43 @@ body { overflow-x: clip; }
 .sound-toggle {
   align-self: center;
   flex: none;
-  margin: 0.1rem auto 0;
-  min-height: 2.9rem;
-  padding: 0.5rem 1.1rem;
-  border: 2px solid var(--gold-deep);
+  margin: 0.35rem auto 0.1rem;
+  min-height: 3.3rem;
+  padding: 0.7rem 1.5rem;
+  border: 2.5px solid var(--gold);
   border-radius: 999px;
-  background: linear-gradient(180deg, #1a2a5e, #0d1734);
-  color: var(--gold);
-  font: 700 clamp(0.72rem, 0.95vw, 0.88rem)/1.1 var(--font-body);
-  letter-spacing: 0.06em;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  background: linear-gradient(180deg, #24377a, #101d45);
+  color: #ffe9a1;
+  font: 800 clamp(0.85rem, 1.1vw, 1.05rem)/1.15 var(--font-body);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.55), 0 0 22px rgba(242, 185, 60, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.28);
 }
-.sound-toggle:hover { filter: brightness(1.18); }
+.sound-toggle:hover { filter: brightness(1.2); }
+.sound-toggle:active { transform: translateY(2px); }
+.sound-toggle:disabled { opacity: 0.85; cursor: default; filter: none; }
 .sound-toggle[hidden] { display: none; }
+.sound-hint {
+  margin: 0;
+  max-width: 34rem;
+  color: #cfe0ff;
+  font-size: clamp(0.82rem, 1.05vw, 1rem);
+  line-height: 1.5;
+}
+
+/* touch screens: bigger, easier-to-hit controls */
+@media (pointer: coarse) {
+  .sound-toggle {
+    min-height: 4rem;
+    padding: 0.85rem 1.8rem;
+    font-size: 1.05rem;
+  }
+  .screen-idle .btn-start {
+    min-height: 3.6rem;
+    padding: 0.95rem 2.2rem;
+    font-size: 1.2rem;
+  }
+}
 #enable-sound[disabled] { opacity: 0.8; cursor: default; filter: none; }
 
 /* ---- X flash ---- */

@@ -1,9 +1,11 @@
 // The master screen: the board that shows the questions and every answer.
 // The host clicks an answer to reveal it (it appears on the display with its
-// points), and hits the buzzer to flash an X on the display for an incorrect
-// one. Reads the game state from its own port every few hundred milliseconds.
+// points), and hits the buzzer to flash an X and sound on the display for an
+// incorrect one. The room hears the buzzer and the theme on the display;
+// this screen keeps the control ticks. Reads the game state from its own
+// port every few hundred milliseconds.
 import { esc, poll, postAction, renderArch, boardMarkup } from "./common.js";
-import { buzzerSound, uiBlip } from "./sounds.js";
+import { uiBlip } from "./sounds.js";
 
 const app = document.getElementById("app");
 const stage = document.querySelector(".stage");
@@ -111,7 +113,8 @@ app.addEventListener("click", async (e) => {
   const action = el.dataset.action;
 
   if (action === "buzz") {
-    buzzerSound(); // fires immediately, inside the click gesture
+    // The buzzer sounds on the room's display (the host's click only flashes
+    // the X there); this screen shows the pop and posts the action.
     busy = true;
     el.classList.add("buzzing");
     clearTimeout(buzzFlashTimer);
