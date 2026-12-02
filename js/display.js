@@ -5,13 +5,13 @@
 //
 // Sound: audio on any browser needs a click on that page itself, so the host
 // taps "Enable sound" on the idle screen once — then the display plays the
-// reveal chime as each card flips, the buzzer when the room buzzes, and the
+// correct-answer dinger as each card flips, the buzzer when the room buzzes, and the
 // Family Feud theme on demand: the host toggles it with a button on the master
 // screen and the display follows. The theme and the buzzer are fetched and
 // decoded in that same gesture, so both play from the poll exactly like the
 // chime. The master keeps only the control ticks.
 import { esc, poll, renderArch, boardMarkup } from "./common.js";
-import { revealSound, playTheme, stopTheme, uiBlip, prepareTheme, playBuzzer, prepareBuzzer, resumeAudio } from "./sounds.js";
+import { revealSound, playTheme, stopTheme, uiBlip, prepareTheme, playBuzzer, prepareBuzzer, prepareDinger, playDinger, resumeAudio } from "./sounds.js";
 
 const app = document.getElementById("app");
 const xFlash = document.getElementById("x-flash");
@@ -132,6 +132,7 @@ function enableSound() {
   uiBlip(); // unlock confirmation — creates and resumes the context in the gesture
   prepareTheme(); // fetch + decode the theme here, in the same gesture
   prepareBuzzer(); // same, for the buzzer
+  prepareDinger(); // same, for the correct-answer dinger
   syncSoundPill();
   const big = document.getElementById("enable-sound");
   if (big) {
@@ -213,7 +214,7 @@ poll((state) => {
 
   if (audioReady) {
     // a reveal just arrived: chime + flip, landing together
-    if (state.phase === "playing" && flipKeys.size > 0) revealSound();
+    if (state.phase === "playing" && flipKeys.size > 0) playDinger();
     // the game is over: the reveal chime as the finale (the theme is manual)
     if (justEnded) revealSound();
   }

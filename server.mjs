@@ -131,6 +131,7 @@ const ALLOWED_STATIC = new Set([
   "/assets/emblem.svg",
   "/assets/Family_Feud_Theme.mp3",
   "/assets/Family_Feud_Buzzer.mp3",
+  "/assets/correct_dinger.mp3",
 ]);
 
 function safeStaticPath(urlPath) {

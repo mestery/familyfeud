@@ -4,8 +4,8 @@
 // on iOS it stays suspended), so the context is lazily created here and
 // resumed synchronously every call.
 //
-// The display's reveal chime plays through the Web Audio path. The theme and
-// the buzzer are real files, fetched and decoded inside the Enable sound
+// The display's reveal chime plays through the Web Audio path. The theme, the
+// buzzer and the correct-answer dinger are real files, fetched and decoded inside the Enable sound
 // gesture and then played through the same context — exactly like the chime —
 // so they play when the room's display toggles the theme or the host buzzes,
 // no matter where the gesture happened. The master keeps only the UI tick.
@@ -99,6 +99,46 @@ export function playBuzzer() {
     source.buffer = buzzerBuffer;
     source.connect(c.destination);
     source.start(); // plays from the top on every buzz
+  } catch {
+    // Audio unavailable — silent.
+  }
+}
+
+
+// The correct-answer dinger, played on the display (the room's screen) the
+// moment a card flips. A real file fetched and decoded inside the Enable
+// sound gesture, then played from the poll — the same pattern as the buzzer.
+let dingerBuffer = null;
+
+export function prepareDinger() {
+  try {
+    const c = audioCtx();
+    if (!c) return;
+    fetch("assets/correct_dinger.mp3")
+      .then((r) => {
+        if (!r.ok) throw new Error("dinger unavailable");
+        return r.arrayBuffer();
+      })
+      .then((buf) => c.decodeAudioData(buf))
+      .then((decoded) => {
+        dingerBuffer = decoded;
+      })
+      .catch(() => {
+        dingerBuffer = null; // the dinger stays silent; the game works regardless
+      });
+  } catch {
+    // Audio unavailable — silent.
+  }
+}
+
+export function playDinger() {
+  try {
+    const c = audioCtx();
+    if (!c || !dingerBuffer) return; // decode may still be in flight
+    const source = c.createBufferSource();
+    source.buffer = dingerBuffer;
+    source.connect(c.destination);
+    source.start(); // plays from the top on every reveal
   } catch {
     // Audio unavailable — silent.
   }
