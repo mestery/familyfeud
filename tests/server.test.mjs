@@ -4,6 +4,7 @@
 // host reveals it) and the answers that have been revealed.
 // The one thing that must not break: the display never shows an unrevealed answer.
 import { spawn } from "node:child_process";
+import { request as httpRequest } from "node:http";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { writeFileSync } from "node:fs";
@@ -208,6 +209,58 @@ try {
   check("bad action: rejected with 400", bad.status === 400);
   const badTeam = await action({ action: "setTeam", team: "C" });
   check("bad team: rejected with 400", badTeam.status === 400);
+
+  // Cross-origin guard: a browser POST from another origin is refused with 403
+  // even with a well-formed JSON body; same-origin and Origin-less (curl-style)
+  // requests still go through. Raw http.request, because fetch forbids setting
+  // Origin by hand.
+  const postRaw = (headers, body) => new Promise((resolve) => {
+    const req = httpRequest(url(PORT_A, "/api/action"), {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...headers },
+    }, (res) => {
+      let text = "";
+      res.on("data", (d) => { text += d; });
+      res.on("end", () => resolve({ status: res.statusCode, body: text }));
+    });
+    req.on("error", () => resolve({ status: 0, body: "" }));
+    req.end(body);
+  });
+  const mBefore = await getMaster();
+  const evil = await postRaw({ Origin: "http://evil.example" }, JSON.stringify({ action: "new" }));
+  check("origin: cross-origin action refused with 403", evil.status === 403);
+  m = await getMaster();
+  check("origin: refused cross-origin request changed nothing", m.phase === "playing" && m.version === mBefore.version);
+  const sameOrigin = await postRaw({ Origin: `http://127.0.0.1:${PORT_A}` }, JSON.stringify({ action: "setTeam", team: "B" }));
+  check("origin: same-origin action allowed with 200", sameOrigin.status === 200);
+  await action({ action: "setTeam", team: "A" });
+  const noOrigin = await postRaw({}, JSON.stringify({ action: "toggleTheme" }));
+  check("origin: Origin-less request allowed with 200", noOrigin.status === 200);
+  await action({ action: "toggleTheme" });
+
+  // Oversized body: refused with 400, and the server keeps answering afterwards.
+  const big = await fetch(url(PORT_A, "/api/action"), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ action: "reveal", index: 0, pad: "x".repeat(11 * 1024) }),
+  });
+  check("body: oversized body refused with 400", big.status === 400);
+  m = await getMaster();
+  check("body: oversized request changed nothing", m.phase === "playing");
+
+  // Oversized body then an abrupt disconnect: the server must survive and
+  // still serve state (the readBody callback races the destroyed socket).
+  await new Promise((resolve) => {
+    const req = httpRequest(url(PORT_A, "/api/action"), {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Content-Length": String(20 * 1024) },
+    }, (res) => { res.resume(); res.on("end", resolve); });
+    req.on("error", () => resolve());
+    req.write("x".repeat(11 * 1024));
+    req.destroy();
+  });
+  m = await getMaster();
+  check("body: server survives an aborted oversized upload", m.phase === "playing" && m.current === 0);
 
 } catch (err) {
   failures++;

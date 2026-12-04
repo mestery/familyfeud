@@ -263,13 +263,30 @@ function handleRequest(req, res, { isMaster }) {
     if (path === "/api/action") {
       if (req.method !== "POST") { sendJson(res, 405, { error: "method not allowed" }); return; }
       if (!isMaster) { sendJson(res, 403, { error: "the display port is read-only" }); return; }
+      // Same-origin only: browsers always send Origin on cross-origin POSTs
+      // (even mode:"no-cors" with text/plain), so this refuses the one remote
+      // way to drive the game — a malicious page in the host's browser.
+      // Non-browser clients send no Origin and are unaffected.
+      const origin = req.headers.origin;
+      const host = req.headers.host;
+      if (origin !== undefined && (!host || origin !== `http://${host}`)) {
+        sendJson(res, 403, { error: "cross-origin actions are refused" });
+        return;
+      }
       readBody(req, (err, body) => {
-        if (err) { sendJson(res, 400, { error: "could not read request body" }); return; }
-        let parsed;
-        try { parsed = body ? JSON.parse(body) : {}; } catch { sendJson(res, 400, { error: "body is not JSON" }); return; }
-        const result = handleAction(parsed, now);
-        if (result.error) { sendJson(res, result.status, { error: result.error }); return; }
-        sendJson(res, 200, masterPayload(now));
+        // The callback can land after the client hung up — never write to a
+        // finished or destroyed response, and never let a throw escape.
+        if (res.writableEnded || res.destroyed) return;
+        try {
+          if (err) { sendJson(res, 400, { error: "could not read request body" }); return; }
+          let parsed;
+          try { parsed = body ? JSON.parse(body) : {}; } catch { sendJson(res, 400, { error: "body is not JSON" }); return; }
+          const result = handleAction(parsed, now);
+          if (result.error) { sendJson(res, result.status, { error: result.error }); return; }
+          sendJson(res, 200, masterPayload(now));
+        } catch {
+          if (!res.writableEnded) sendJson(res, 500, { error: "internal error" });
+        }
       });
       return;
     }
@@ -299,12 +316,25 @@ function handleRequest(req, res, { isMaster }) {
 
 function readBody(req, cb) {
   let body = "";
-  req.on("data", (chunk) => {
+  let settled = false;
+  // Exactly one callback, ever: the size guard, "end", and "error" all race,
+  // and a second invocation used to write to an already-finished response.
+  const done = (err, data) => {
+    if (settled) return;
+    settled = true;
+    req.off("data", onData);
+    cb(err, data);
+  };
+  const onData = (chunk) => {
     body += chunk;
-    if (body.length > 10 * 1024) { req.destroy(); cb(new Error("body too large")); }
-  });
-  req.on("end", () => cb(null, body));
-  req.on("error", (err) => cb(err));
+    if (body.length > 10 * 1024) {
+      done(new Error("body too large"));
+      req.destroy();
+    }
+  };
+  req.on("data", onData);
+  req.on("end", () => done(null, body));
+  req.on("error", () => done(new Error("request failed")));
 }
 
 const masterServer = createServer((req, res) => handleRequest(req, res, { isMaster: true }));
@@ -315,6 +345,15 @@ masterServer.listen(MASTER_PORT, () => {
 });
 displayServer.listen(DISPLAY_PORT, () => {
   console.log(`Display  http://localhost:${DISPLAY_PORT}/  — the display board for the room`);
+});
+
+// The game lives only in memory — a crash loses the whole round. Log and
+// survive instead: an escaped throw must not take the board down mid-game.
+process.on("uncaughtException", (err) => {
+  console.error("uncaught exception:", err?.stack ?? err);
+});
+process.on("unhandledRejection", (err) => {
+  console.error("unhandled rejection:", err?.stack ?? err);
 });
 
 const shutdown = () => {
