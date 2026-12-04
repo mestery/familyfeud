@@ -14,6 +14,11 @@ const app = document.getElementById("app");
 const stage = document.querySelector(".stage");
 let confirmNew = false;
 let buzzFlashTimer = null;
+// The buzzer pop is state, not a class on a DOM node: the re-render after
+// postAction replaces the board, and a class added before it was wiped
+// before anyone could see it. renderPlaying marks the button while this
+// is in the future.
+let buzzPopUntil = 0;
 let lastState = null;
 let lastRenderedVersion = -1;
 
@@ -94,6 +99,7 @@ function renderPlaying(state) {
   const maxBuzzers = state.maxBuzzers ?? 3;
   const buzzersLeft = Math.max(0, maxBuzzers - buzzes);
   const shown = state.questionShown === true;
+  const popping = Date.now() < buzzPopUntil;
 
   const answerRows = answers.map((a, i) => `
     <button class="answer-row ${a.revealed ? "is-revealed" : ""}" data-action="reveal" data-index="${i}" ${a.revealed ? "disabled" : ""} aria-label="Reveal answer ${i + 1}: ${esc(a.text)}, ${a.points} points">
@@ -113,7 +119,7 @@ function renderPlaying(state) {
       </div>
       <div class="answers" aria-label="Answers">${answerRows}</div>
       <div class="controls">
-        <button class="buzzer ${buzzersLeft === 0 ? "is-capped" : ""}" data-action="buzz" aria-label="Buzzer: flash an X on the display" ${buzzersLeft === 0 ? "disabled" : ""}>
+        <button class="buzzer ${buzzersLeft === 0 ? "is-capped" : ""} ${popping ? "buzzing" : ""}" data-action="buzz" aria-label="Buzzer: flash an X on the display" ${buzzersLeft === 0 ? "disabled" : ""}>
           <span class="buzzer-ring" aria-hidden="true"></span>
           <span class="buzzer-face">BUZZ</span>
           <span class="buzzer-cap">${buzzersLeft > 0 ? `${buzzersLeft} buzzer${buzzersLeft === 1 ? "" : "s"} left` : "no buzzers left"}</span>
@@ -167,14 +173,18 @@ app.addEventListener("click", async (e) => {
 
   if (action === "buzz") {
     // The buzzer sounds on the room's display (the host's click only flashes
-    // the X there); this screen shows the pop and posts the action.
+    // the X there); this screen shows the pop and posts the action. The pop
+    // is kept in buzzPopUntil so the re-render below does not wipe it; the
+    // timer clears the state and the class on whatever node is live then.
     busy = true;
-    el.classList.add("buzzing");
+    buzzPopUntil = Date.now() + 900;
     clearTimeout(buzzFlashTimer);
     buzzFlashTimer = setTimeout(() => {
-      el.classList.remove("buzzing");
+      buzzPopUntil = 0;
+      const btn = app.querySelector(".buzzer");
+      if (btn) btn.classList.remove("buzzing");
       buzzFlashTimer = null;
-    }, 900);
+    }, 950);
     const next = await postAction("buzz");
     busy = false;
     if (next) render(next);
