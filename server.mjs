@@ -34,8 +34,19 @@ import {
 } from "./lib/game.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const MASTER_PORT = Number(process.env.MASTER_PORT ?? 8765);
-const DISPLAY_PORT = Number(process.env.DISPLAY_PORT ?? 8766);
+
+// Fail fast on a bad port: Number("abc") is NaN and listen(NaN) silently
+// binds a random ephemeral port, leaving the host unable to find the board.
+const parsePort = (name, fallback) => {
+  const raw = process.env[name] ?? String(fallback);
+  const port = Number(raw);
+  if (!Number.isInteger(port) || port < 1 || port > 65535) {
+    throw new Error(`${name} must be an integer port between 1 and 65535, got "${raw}"`);
+  }
+  return port;
+};
+const MASTER_PORT = parsePort("MASTER_PORT", 8765);
+const DISPLAY_PORT = parsePort("DISPLAY_PORT", 8766);
 
 const questions = JSON.parse(readFileSync(join(here, "data", "questions.json"), "utf8"));
 if (!Array.isArray(questions.questions) || questions.questions.length < 200) {

@@ -262,6 +262,19 @@ try {
   m = await getMaster();
   check("body: server survives an aborted oversized upload", m.phase === "playing" && m.current === 0);
 
+  // Bad port env fails fast with a clear error instead of binding a random port.
+  const badEnv = await new Promise((resolve) => {
+    const bad = spawn("node", ["server.mjs"], {
+      cwd: root,
+      env: { ...process.env, MASTER_PORT: "not-a-port", DISPLAY_PORT: String(PORT_B) },
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+    let log = "";
+    bad.stderr.on("data", (d) => { log += d; });
+    bad.on("exit", (code) => resolve({ code, log }));
+  });
+  check("ports: invalid MASTER_PORT fails fast", badEnv.code !== 0 && /MASTER_PORT/.test(badEnv.log));
+
 } catch (err) {
   failures++;
   console.log(`FAIL  server test threw: ${err.message}\nchild log:\n${childLog}`);
