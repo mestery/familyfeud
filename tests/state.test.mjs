@@ -123,6 +123,26 @@ check("hand case: rotateQuestion refuses when no unused question remains",
     return rotateQuestion(crafted, fullPool) === crafted;
   })());
 
+check("hand case: rotateQuestion keeps advancing through the pool, never swapping back",
+  (() => {
+    let g = startGame(pool, lcg(103));
+    const seen = new Set([g.questions[0].id]);
+    for (let i = 0; i < 8; i++) {
+      const before = g;
+      g = rotateQuestion(g, pool);
+      if (g === before) return false; // rotation must keep succeeding
+      const id = g.questions[0].id;
+      if (seen.has(id)) return false; // a question already seen = the swap-back bug
+      if (new Set(g.questions.map((q) => q.id)).size !== 10) return false; // no duplicate in the game
+      seen.add(id);
+    }
+    // a rotated-out question stays retired across rounds, too
+    g = nextQuestion(g);
+    const before = g;
+    g = rotateQuestion(g, pool);
+    return g !== before && !seen.has(g.questions[g.current].id);
+  })());
+
 check("hand case: showQuestion flips once, then no-ops",
   (() => {
     let g = startGame(pool, lcg(9));

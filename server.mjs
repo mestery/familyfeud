@@ -93,8 +93,8 @@ const masterPayload = (now) => {
     })),
     canRotate: (() => {
       if (game.phase !== "playing" || game.questionShown || game.revealed.length > 0) return false;
-      const used = new Set(game.questions.map((q) => q.id));
-      return questions.questions.some((q) => !used.has(q.id));
+      const unavailable = new Set([...game.questions.map((q) => q.id), ...game.rotatedOut]);
+      return questions.questions.some((q) => !unavailable.has(q.id));
     })(),
   };
 };

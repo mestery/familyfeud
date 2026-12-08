@@ -80,21 +80,29 @@ const model = {
     },
     {
       name: "rotate",
-      pre: (s) => s.phase === "playing" && !s.questionShown && s.revealed.length === 0,
+      pre: (s) => {
+        if (s.phase !== "playing" || s.questionShown || s.revealed.length > 0) return false;
+        const unavailable = new Set([...s.questions.map((q) => q.id), ...s.rotatedOut]);
+        return QUESTION_POOL.some((q) => !unavailable.has(q.id));
+      },
       apply: (s) => rotateQuestion(s, QUESTION_POOL),
       post: (before, after) => {
-        const spare = QUESTION_POOL.find((q) => !before.questions.some((gq) => gq.id === q.id));
+        const unavailable = new Set([...before.questions.map((q) => q.id), ...before.rotatedOut]);
+        const spare = QUESTION_POOL.find((q) => !unavailable.has(q.id));
+        const current = before.questions[before.current];
         return spare
           && after.phase === "playing"
           && after.current === before.current
           && after.questions[after.current].id === spare.id
+          && after.rotatedOut.length === before.rotatedOut.length + 1
+          && after.rotatedOut.includes(current.id)
           && after.questionShown === false
           && after.revealed.length === 0
           && after.roundPoints === before.roundPoints
           && after.teamScores.A === before.teamScores.A
           && after.teamScores.B === before.teamScores.B
           && after.version === before.version + 1
-          || "rotate must replace only the current question with an unused one";
+          || "rotate must replace only the current question with an unused one, retiring the displaced question";
       },
     },
     {
