@@ -132,6 +132,13 @@ function onSoundButtonTap(e) {
 document.addEventListener("pointerdown", onSoundButtonTap, { passive: true });
 document.addEventListener("click", onSoundButtonTap);
 
+// Any tap anywhere on the display retries the unlock: if iOS refused a
+// gesture-less resume after an interruption (an AirPlay route change, a screen
+// lock), this is the way the room gets the sound back without a reload.
+document.addEventListener("pointerdown", () => {
+  if (audioReady) resumeAudio();
+}, { passive: true });
+
 function enableSound() {
   if (audioReady) return;
   audioReady = true;

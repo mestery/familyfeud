@@ -14,14 +14,37 @@
 
 let ctx = null;
 
+function resumeCtx() {
+  try {
+    // resume() rejects on a closed context — swallow it so a dead context
+    // never turns into an unhandled rejection.
+    const p = ctx.resume();
+    if (p && typeof p.catch === "function") p.catch(() => {});
+  } catch {
+    // Still not running — the next call tries again.
+  }
+}
+
+// Resume from any non-running state, not just "suspended": on iOS Safari an
+// audio route change — starting AirPlay to an Apple TV, a Bluetooth speaker —
+// or a screen lock can leave the context in the iOS-specific "interrupted"
+// state, which the old `=== "suspended"` check never resumed, so every sound
+// after the route change was silently dead. The statechange listener retries
+// the resume the moment iOS takes the context down, so it is running again
+// before the next sound asks for it.
 function audioCtx() {
   try {
     if (!ctx) {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return null;
       ctx = new AC();
+      if (typeof ctx.addEventListener === "function") {
+        ctx.addEventListener("statechange", () => {
+          if (ctx && ctx.state !== "running") resumeCtx();
+        });
+      }
     }
-    if (ctx.state === "suspended") ctx.resume();
+    if (ctx.state !== "running") resumeCtx();
     return ctx;
   } catch {
     return null; // audio unavailable — the action works silently

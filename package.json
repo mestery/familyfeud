@@ -6,6 +6,6 @@
   "description": "A two-screen Family Feud game. One server, two ports: the host's master board and the room's display.",
   "scripts": {
     "start": "node server.mjs",
-    "test": "node tests/questions.test.mjs && node tests/state.test.mjs && node tests/server.test.mjs"
+    "test": "node tests/questions.test.mjs && node tests/state.test.mjs && node tests/sounds.test.mjs && node tests/server.test.mjs"
   }
 }
