@@ -315,7 +315,33 @@ function handleRequest(req, res, { isMaster }) {
       if (full) {
         const ext = full.slice(full.lastIndexOf("."));
         const mime = STATIC_MIME.get(ext) ?? "application/octet-stream";
-        send(res, 200, readFileSync(full), { "Content-Type": mime, "Cache-Control": "no-cache" });
+        const data = readFileSync(full);
+        const total = data.length;
+        const headers = {
+          "Content-Type": mime,
+          "Cache-Control": "no-cache",
+          "Accept-Ranges": "bytes",
+        };
+        // Byte-range support: an iOS <audio> element probes with a Range header
+        // to stream and start the theme without waiting for the whole file.
+        // Only the simple "bytes=start-[end]" form is handled; anything else
+        // (suffix ranges, multiple ranges) falls through to the full 200.
+        const m = typeof req.headers.range === "string" ? /^bytes=(\d+)-(\d*)$/.exec(req.headers.range) : null;
+        if (m) {
+          const start = parseInt(m[1], 10);
+          let end = m[2] ? parseInt(m[2], 10) : total - 1;
+          if (Number.isNaN(start) || Number.isNaN(end) || start >= total || start > end) {
+            send(res, 416, "", { "Content-Range": `bytes */${total}` });
+            return;
+          }
+          if (end >= total) end = total - 1;
+          headers["Content-Range"] = `bytes ${start}-${end}/${total}`;
+          headers["Content-Length"] = String(end - start + 1);
+          send(res, 206, data.subarray(start, end + 1), headers);
+          return;
+        }
+        headers["Content-Length"] = String(total);
+        send(res, 200, data, headers);
         return;
       }
     }

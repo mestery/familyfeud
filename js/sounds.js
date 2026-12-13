@@ -1,16 +1,20 @@
-// Sound effects, created inside the click gesture that triggers them — this is
-// the pattern Safari requires. An AudioContext created in page setup, or
-// without a resume() from a gesture, silently produces nothing on Safari (and
-// on iOS it stays suspended), so the context is lazily created here and
-// resumed synchronously every call.
+// Sound effects. Two engines, each where it is strongest — especially on the
+// iPhone-as-display setup AirPlay-mirrored to an Apple TV:
 //
-// The display's reveal chime plays through the Web Audio path. The theme, the
-// buzzer and the correct-answer dinger are real files, fetched and decoded inside the Enable sound
-// gesture and then played through the same context — exactly like the chime —
-// so they play when the room's display toggles the theme or the host buzzes,
-// no matter where the gesture happened. The master keeps only the UI tick.
+//   - The synthesized chime and UI tick play through Web Audio, created and
+//     resumed inside the tap that triggers them (the pattern Safari requires),
+//     and resumed from any non-running state so an iOS audio interruption does
+//     not leave them permanently silent.
+//   - The three recorded files — the theme, the buzzer, the correct-answer
+//     dinger — play through HTML5 <audio> elements. An audio-route change
+//     (starting AirPlay to the TV) or a screen lock interrupts the Web Audio
+//     context, and reviving it can need a fresh tap the read-only display never
+//     gets; a media element follows the system audio route on its own and keeps
+//     working across the interruption. Each element is unlocked once, inside the
+//     Enable sound gesture, and the poll can then play it any time without a
+//     gesture.
 //
-// Each sound degrades to a silent no-op if the browser blocks or lacks audio.
+// Every sound degrades to a silent no-op if the browser blocks or lacks audio.
 
 let ctx = null;
 
@@ -51,6 +55,63 @@ function audioCtx() {
   }
 }
 
+// ---- Recorded sounds: HTML5 <audio> elements ----
+//
+// iOS only lets media start from a user gesture. The Enable sound tap is that
+// gesture: each element gets a muted play() there, which carries the activation
+// and unlocks it, so the first real play (from the poll) is allowed without a
+// gesture. A media element rides the system audio route, so it survives the
+// AirPlay route change that stops the Web Audio context dead.
+
+function makeSoundEl(src) {
+  try {
+    if (typeof Audio !== "function") return null;
+    const el = new Audio();
+    el.preload = "auto"; // buffer the file now, in the gesture, not at play time
+    el.src = src;
+    el.load();
+    return el;
+  } catch {
+    return null; // no HTML5 audio — the sound stays silent
+  }
+}
+
+function unlockEl(el) {
+  if (!el) return;
+  try {
+    el.muted = true; // the unlock play is silent
+    const p = el.play();
+    if (p && typeof p.then === "function") {
+      p.then(() => {
+        // The gesture has unlocked this element. If nothing has played for real
+        // yet, stop the silent start and rewind so the first real sound plays
+        // clean from the top; a real play that already started is left alone.
+        if (!el.__realPlayed) {
+          try { el.pause(); el.currentTime = 0; } catch { /* not loadable yet */ }
+        }
+        el.muted = false;
+      }, () => { el.muted = false; });
+    } else {
+      el.muted = false;
+    }
+  } catch {
+    el.muted = false; // unlock blocked — the element may stay silent
+  }
+}
+
+function playEl(el) {
+  if (!el) return;
+  try {
+    el.__realPlayed = true;
+    el.muted = false;
+    try { el.currentTime = 0; } catch { /* not loadable yet — play from wherever */ }
+    const p = el.play();
+    if (p && typeof p.catch === "function") p.catch(() => {}); // interrupted — skip this sound
+  } catch {
+    // Audio unavailable — silent.
+  }
+}
+
 // A short chime for an answer being revealed: a warm pad plus a rising
 // arpeggio, ending on a sparkle. Roughly 0.9s.
 export function revealSound() {
@@ -88,83 +149,31 @@ export function revealSound() {
   }
 }
 
-// The Family Feud buzzer, played on the display (the room's screen). A real
-// file fetched and decoded inside the Enable sound gesture, then played from
-// the poll the moment the host buzzes — the same pattern as the theme.
-let buzzerBuffer = null;
+// The Family Feud buzzer, played on the display (the room's screen). An HTML5
+// audio element unlocked in the Enable sound gesture, so it plays from the poll
+// the moment the host buzzes and rides the AirPlay route to the TV.
+let buzzerEl = null;
 
 export function prepareBuzzer() {
-  try {
-    const c = audioCtx();
-    if (!c) return;
-    fetch("assets/Family_Feud_Buzzer.mp3")
-      .then((r) => {
-        if (!r.ok) throw new Error("buzzer unavailable");
-        return r.arrayBuffer();
-      })
-      .then((buf) => c.decodeAudioData(buf))
-      .then((decoded) => {
-        buzzerBuffer = decoded;
-      })
-      .catch(() => {
-        buzzerBuffer = null; // the buzzer stays silent; the game works regardless
-      });
-  } catch {
-    // Audio unavailable — silent.
-  }
+  buzzerEl = buzzerEl || makeSoundEl("assets/Family_Feud_Buzzer.mp3");
+  unlockEl(buzzerEl);
 }
 
 export function playBuzzer() {
-  try {
-    const c = audioCtx();
-    if (!c || !buzzerBuffer) return; // decode may still be in flight
-    const source = c.createBufferSource();
-    source.buffer = buzzerBuffer;
-    source.connect(c.destination);
-    source.start(); // plays from the top on every buzz
-  } catch {
-    // Audio unavailable — silent.
-  }
+  playEl(buzzerEl);
 }
 
-
 // The correct-answer dinger, played on the display (the room's screen) the
-// moment a card flips. A real file fetched and decoded inside the Enable
-// sound gesture, then played from the poll — the same pattern as the buzzer.
-let dingerBuffer = null;
+// moment a card flips — an HTML5 audio element, same as the buzzer.
+let dingerEl = null;
 
 export function prepareDinger() {
-  try {
-    const c = audioCtx();
-    if (!c) return;
-    fetch("assets/correct_dinger.mp3")
-      .then((r) => {
-        if (!r.ok) throw new Error("dinger unavailable");
-        return r.arrayBuffer();
-      })
-      .then((buf) => c.decodeAudioData(buf))
-      .then((decoded) => {
-        dingerBuffer = decoded;
-      })
-      .catch(() => {
-        dingerBuffer = null; // the dinger stays silent; the game works regardless
-      });
-  } catch {
-    // Audio unavailable — silent.
-  }
+  dingerEl = dingerEl || makeSoundEl("assets/correct_dinger.mp3");
+  unlockEl(dingerEl);
 }
 
 export function playDinger() {
-  try {
-    const c = audioCtx();
-    if (!c || !dingerBuffer) return; // decode may still be in flight
-    const source = c.createBufferSource();
-    source.buffer = dingerBuffer;
-    source.connect(c.destination);
-    source.start(); // plays from the top on every reveal
-  } catch {
-    // Audio unavailable — silent.
-  }
+  playEl(dingerEl);
 }
 
 // A light tick for ordinary controls (start, next, new, play again).
@@ -190,7 +199,9 @@ export function uiBlip() {
   }
 }
 
-// Resume the shared context (e.g. after the tab wakes from the background).
+// Resume the shared Web Audio context (e.g. after the tab wakes from the
+// background). The HTML5 audio elements need no resume — they ride the system
+// route and keep working across interruptions on their own.
 export function resumeAudio() {
   try {
     audioCtx();
@@ -199,66 +210,26 @@ export function resumeAudio() {
   }
 }
 
-// The Family Feud theme, played on the display by the room. It is a real file
-// served same-origin from this port. The file is fetched and decoded inside the
-// Enable sound gesture (which also creates the context), so by the time the
-// host flips the theme on from the master screen the buffer is ready and the
-// play call — made from the poll — is synchronous, exactly like the chime.
-let themeBuffer = null;
-let themeSource = null;
-let themePending = false;
+// The Family Feud theme, played on the display by the room. An HTML5 audio
+// element, buffered in the Enable sound gesture so it is ready the moment the
+// host flips the theme on from the master screen.
+let themeEl = null;
 
 export function prepareTheme() {
-  try {
-    const c = audioCtx();
-    if (!c) return;
-    fetch("assets/Family_Feud_Theme.mp3")
-      .then((r) => {
-        if (!r.ok) throw new Error("theme unavailable");
-        return r.arrayBuffer();
-      })
-      .then((buf) => c.decodeAudioData(buf))
-      .then((decoded) => {
-        themeBuffer = decoded;
-        if (themePending) {
-          themePending = false;
-          playTheme();
-        }
-      })
-      .catch(() => {
-        themeBuffer = null; // the theme stays silent; the game works regardless
-      });
-  } catch {
-    // Audio unavailable — silent.
-  }
+  themeEl = themeEl || makeSoundEl("assets/Family_Feud_Theme.mp3");
+  unlockEl(themeEl);
 }
 
 export function playTheme() {
-  try {
-    stopTheme(); // restart from the top on every play
-    if (!themeBuffer) {
-      themePending = true; // not decoded yet — play as soon as it is
-      return;
-    }
-    themePending = false;
-    const c = audioCtx();
-    if (!c) return;
-    themeSource = c.createBufferSource();
-    themeSource.buffer = themeBuffer;
-    themeSource.connect(c.destination);
-    themeSource.start();
-  } catch {
-    // Audio unavailable — silent.
-  }
+  playEl(themeEl);
 }
 
 export function stopTheme() {
   try {
-    if (themeSource) {
-      themeSource.stop();
-      themeSource = null;
+    if (themeEl) {
+      themeEl.pause();
+      themeEl.currentTime = 0;
     }
-    themePending = false; // a stop cancels any deferred play
   } catch {
     // Audio unavailable — silent.
   }

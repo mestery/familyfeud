@@ -191,6 +191,27 @@ try {
     check(`static: non-whitelisted file is 404 on port ${port}`, hidden.status === 404);
   }
 
+  // Byte ranges: an iOS <audio> element streams the mp3 with a Range header, so
+  // the server must honor it. A simple "bytes=start-end" gets a 206 with exactly
+  // that slice; an open-ended range gets the tail; an unsatisfiable range gets a
+  // 416; a plain GET still gets the whole file and advertises Accept-Ranges.
+  const plain = await fetch(url(PORT_B, "/assets/correct_dinger.mp3"));
+  const plainBytes = Buffer.from(await plain.arrayBuffer());
+  check("static: plain GET serves the whole mp3 and advertises Accept-Ranges",
+    plain.status === 200 && plain.headers.get("accept-ranges") === "bytes" && plainBytes.length > 0);
+  const ranged = await fetch(url(PORT_B, "/assets/correct_dinger.mp3"), { headers: { Range: "bytes=10-19" } });
+  const rangedBytes = Buffer.from(await ranged.arrayBuffer());
+  check("static: a byte range returns 206 with exactly that slice and Content-Range",
+    ranged.status === 206 && rangedBytes.length === 10 &&
+    rangedBytes.equals(plainBytes.subarray(10, 20)) &&
+    ranged.headers.get("content-range") === `bytes 10-19/${plainBytes.length}`);
+  const tail = await fetch(url(PORT_B, "/assets/correct_dinger.mp3"), { headers: { Range: "bytes=20-" } });
+  const tailBytes = Buffer.from(await tail.arrayBuffer());
+  check("static: an open-ended range returns the tail of the file",
+    tail.status === 206 && tailBytes.length === plainBytes.length - 20);
+  const badRange = await fetch(url(PORT_B, "/assets/correct_dinger.mp3"), { headers: { Range: `bytes=${plainBytes.length + 100}-` } });
+  check("static: an unsatisfiable range returns 416", badRange.status === 416);
+
   // Display port refuses actions, and rejects the well-formed one too.
   const displayRefused = await fetch(url(PORT_B, "/api/action"), {
     method: "POST",

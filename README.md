@@ -43,10 +43,10 @@ display itself — the browser will not allow any audio until that tap, and on
 an iPhone it is the single thing that makes the theme, the chime and the
 buzzer work. Then press **Start the game** on the master.
 
-If the sound goes quiet on an iPhone after it starts AirPlaying to an Apple TV
-(or after its screen locks), tap the display screen once — iOS can suspend the
-page's audio session on an audio-route change, and the display resumes it on
-the next tap or on its own.
+The recorded sounds (theme, buzzer, dinger) play through the phone's system
+audio route, so they follow an AirPlay route change to an Apple TV on their
+own — if they ever go quiet, check the iPhone's silent/mute switch, which
+mutes the mirrored audio and cannot be worked around in the page.
 
 ## How to play
 
