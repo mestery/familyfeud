@@ -3,6 +3,7 @@ AGENTS.md
 .claude/
 .aider*
 opencode.jsonc
+headshots/
 
 node_modules/
 dist/
