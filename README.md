@@ -134,7 +134,7 @@ polling picks the game back up mid-question.
 - `js/display.js` — the display board (question, revealed answers, X flash)
 - `js/common.js` — shared helpers (state polling, action posting, the bulb ring)
 - `css/styles.css` — the cartoon board look
-- `data/questions.json` — the question pool (219 questions, 1093 answers), maintained directly in git
+- `data/questions.json` — the question pool (219 questions, 1094 answers), maintained directly in git
 - `assets/emblem.svg` — the small TV-and-tree mark
 - `assets/Family_Feud_Theme.mp3` — the Family Feud theme, played on the display
 - `tests/` — question-data, state-machine, and two-port server tests
@@ -146,7 +146,7 @@ polling picks the game back up mid-question.
 npm test
 ```
 
-Three suites: the data file (is it 219 questions, 1093 answers, sorted points?),
+Three suites: the data file (is it 219 questions, 1094 answers, sorted points?),
 the state machine (transitions, invariants at every step, and the honest
 "never reveals an unrevealed answer" property), and the two-port server (the
 display never carries an unrevealed answer, actions only go through the master

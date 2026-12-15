@@ -36,31 +36,31 @@
     },
     {
       "id": 2,
-      "question": "Name a popular Christmas tree color",
+      "question": "Name something you might see in a Christmas village display",
       "answers": [
         {
           "rank": 1,
-          "text": "Green",
-          "points": 38
+          "text": "Miniature houses",
+          "points": 40
         },
         {
           "rank": 2,
-          "text": "Red",
+          "text": "Toy train",
           "points": 25
         },
         {
           "rank": 3,
-          "text": "Gold",
-          "points": 17
+          "text": "Snow",
+          "points": 15
         },
         {
           "rank": 4,
-          "text": "Silver",
+          "text": "Santa figure",
           "points": 12
         },
         {
           "rank": 5,
-          "text": "White",
+          "text": "Church",
           "points": 8
         }
       ]
@@ -133,7 +133,7 @@
       "answers": [
         {
           "rank": 1,
-          "text": "Frazer fir",
+          "text": "Fraser fir",
           "points": 18
         },
         {
@@ -811,32 +811,32 @@
     },
     {
       "id": 27,
-      "question": "Name a gift that might make someone say, 'You shouldn't have!'",
+      "question": "Name a classic Christmas TV special",
       "answers": [
         {
           "rank": 1,
-          "text": "Expensive jewelry",
-          "points": 28
+          "text": "Rudolph the Red-Nosed Reindeer",
+          "points": 35
         },
         {
           "rank": 2,
-          "text": "Big vacation",
-          "points": 24
+          "text": "Frosty the Snowman",
+          "points": 25
         },
         {
           "rank": 3,
-          "text": "Designer bag",
+          "text": "The Grinch",
           "points": 20
         },
         {
           "rank": 4,
-          "text": "New car",
-          "points": 16
+          "text": "Charlie Brown Christmas",
+          "points": 12
         },
         {
           "rank": 5,
-          "text": "Surprise party",
-          "points": 12
+          "text": "Santa Claus Is Comin' to Town",
+          "points": 8
         }
       ]
     },
@@ -4867,62 +4867,62 @@
     },
     {
       "id": 158,
-      "question": "Name a Christmas word that starts with S",
+      "question": "Name something people wear as a Christmas costume",
       "answers": [
         {
           "rank": 1,
-          "text": "Santa",
-          "points": 35
+          "text": "Santa suit",
+          "points": 40
         },
         {
           "rank": 2,
-          "text": "Snow",
+          "text": "Elf costume",
           "points": 25
         },
         {
           "rank": 3,
-          "text": "Stocking",
+          "text": "Reindeer antlers",
           "points": 18
         },
         {
           "rank": 4,
-          "text": "Sleigh",
+          "text": "Santa hat",
           "points": 12
         },
         {
           "rank": 5,
-          "text": "Star",
-          "points": 10
+          "text": "Snowman costume",
+          "points": 5
         }
       ]
     },
     {
       "id": 159,
-      "question": "Name a Christmas word that starts with R",
+      "question": "Name a practical Christmas gift",
       "answers": [
         {
           "rank": 1,
-          "text": "Reindeer",
-          "points": 35
-        },
-        {
-          "rank": 2,
-          "text": "Rudolph",
+          "text": "Socks",
           "points": 30
         },
         {
+          "rank": 2,
+          "text": "Pajamas",
+          "points": 25
+        },
+        {
           "rank": 3,
-          "text": "Ribbon",
-          "points": 15
+          "text": "Cookware",
+          "points": 20
         },
         {
           "rank": 4,
-          "text": "Roast",
-          "points": 10
+          "text": "Tools",
+          "points": 15
         },
         {
           "rank": 5,
-          "text": "Red",
+          "text": "Gift card",
           "points": 10
         }
       ]
@@ -6200,156 +6200,156 @@
     },
     {
       "id": 201,
-      "question": "Name something people drink at Christmas",
+      "question": "Name a Christmas decoration made of metal",
       "answers": [
         {
           "rank": 1,
-          "text": "Eggnog",
-          "points": 60
+          "text": "Bell",
+          "points": 35
         },
         {
           "rank": 2,
-          "text": "Wine",
-          "points": 40
+          "text": "Ornament hook",
+          "points": 25
         },
         {
           "rank": 3,
-          "text": "Champagne",
-          "points": 30
+          "text": "Candle holder",
+          "points": 18
         },
         {
           "rank": 4,
-          "text": "Beer",
-          "points": 20
+          "text": "Tree topper",
+          "points": 12
         },
         {
           "rank": 5,
-          "text": "Whiskey",
-          "points": 12
+          "text": "Sign",
+          "points": 10
         }
       ]
     },
     {
       "id": 202,
-      "question": "Name a Christmas excuse for being late",
+      "question": "Name a Christmas food that is served cold",
       "answers": [
         {
           "rank": 1,
-          "text": "Santa's took too long",
-          "points": 50
+          "text": "Salad",
+          "points": 30
         },
         {
           "rank": 2,
-          "text": "I'm still drunk",
-          "points": 45
+          "text": "Cheese platter",
+          "points": 25
         },
         {
           "rank": 3,
-          "text": "Flights were canceled",
-          "points": 35
+          "text": "Shrimp cocktail",
+          "points": 18
         },
         {
           "rank": 4,
-          "text": "Traffic",
-          "points": 20
+          "text": "Ice cream",
+          "points": 15
         },
         {
           "rank": 5,
-          "text": "The elves are late",
+          "text": "Fruit",
           "points": 12
         }
       ]
     },
     {
       "id": 203,
-      "question": "Name an activity people do on Christmas Eve",
+      "question": "Name something people do after Christmas dinner",
       "answers": [
         {
           "rank": 1,
-          "text": "Sing carols",
-          "points": 29
+          "text": "Watch TV",
+          "points": 30
         },
         {
           "rank": 2,
-          "text": "Go to church",
-          "points": 21
+          "text": "Play games",
+          "points": 25
         },
         {
           "rank": 3,
-          "text": "Party",
-          "points": 15
+          "text": "Clean up",
+          "points": 18
         },
         {
           "rank": 4,
-          "text": "Eat",
-          "points": 9
+          "text": "Relax",
+          "points": 15
         },
         {
           "rank": 5,
-          "text": "Trim the tree",
-          "points": 7
+          "text": "Have dessert",
+          "points": 12
         }
       ]
     },
     {
       "id": 204,
-      "question": "Name a Christmas movie people are tired of",
+      "question": "Name a Christmas decoration that uses electricity",
       "answers": [
         {
           "rank": 1,
-          "text": "A Wonderful Life",
-          "points": 24
+          "text": "String lights",
+          "points": 40
         },
         {
           "rank": 2,
-          "text": "White Christmas",
-          "points": 22
+          "text": "Tree lights",
+          "points": 30
         },
         {
           "rank": 3,
-          "text": "Miracle on 34th St",
-          "points": 22
+          "text": "Inflatable Santa",
+          "points": 15
         },
         {
           "rank": 4,
-          "text": "Home Alone",
-          "points": 12
+          "text": "Electric candle",
+          "points": 10
         },
         {
           "rank": 5,
-          "text": "Nightmare Before",
-          "points": 6
+          "text": "Light-up star",
+          "points": 5
         }
       ]
     },
     {
       "id": 205,
-      "question": "What Christmas gift can you give someone without going shopping?",
+      "question": "Name a popular Christmas gift for a baby",
       "answers": [
         {
           "rank": 1,
-          "text": "Money",
-          "points": 37
+          "text": "Onesie",
+          "points": 30
         },
         {
           "rank": 2,
-          "text": "Love",
-          "points": 20
+          "text": "Stuffed animal",
+          "points": 25
         },
         {
           "rank": 3,
-          "text": "Baked goods",
-          "points": 13
+          "text": "Blanket",
+          "points": 20
         },
         {
           "rank": 4,
-          "text": "A card",
-          "points": 11
+          "text": "Toys",
+          "points": 15
         },
         {
           "rank": 5,
-          "text": "Hugs/kiss",
-          "points": 8
+          "text": "Book",
+          "points": 10
         }
       ]
     },
@@ -6448,32 +6448,32 @@
     },
     {
       "id": 209,
-      "question": "Name a word or phrase that begins with “snow”",
+      "question": "Name a Christmas gift for a pet",
       "answers": [
         {
           "rank": 1,
-          "text": "Snowflakes",
-          "points": 28
+          "text": "Toy",
+          "points": 35
         },
         {
           "rank": 2,
-          "text": "Snowman",
-          "points": 26
+          "text": "Treats",
+          "points": 25
         },
         {
           "rank": 3,
-          "text": "Snowball",
-          "points": 16
+          "text": "New collar",
+          "points": 18
         },
         {
           "rank": 4,
-          "text": "Snow cone",
-          "points": 11
+          "text": "Blanket",
+          "points": 12
         },
         {
           "rank": 5,
-          "text": "Snow White",
-          "points": 7
+          "text": "Food",
+          "points": 10
         }
       ]
     },
@@ -6510,63 +6510,63 @@
     },
     {
       "id": 211,
-      "question": "If Santa showed up at your work holiday party, what might your co-workers request for Christmas?",
+      "question": "Name an animated Christmas movie",
       "answers": [
         {
           "rank": 1,
-          "text": "Bonus",
-          "points": 38
+          "text": "The Grinch",
+          "points": 35
         },
         {
           "rank": 2,
-          "text": "Raise",
+          "text": "Frosty the Snowman",
           "points": 25
         },
         {
           "rank": 3,
-          "text": "Car",
-          "points": 11
+          "text": "The Polar Express",
+          "points": 20
         },
         {
           "rank": 4,
-          "text": "Time off",
-          "points": 10
+          "text": "Arthur Christmas",
+          "points": 12
         },
         {
           "rank": 5,
-          "text": "New boss",
-          "points": 5
+          "text": "Rudolph the Red-Nosed Reindeer",
+          "points": 8
         }
       ]
     },
     {
       "id": 212,
-      "question": "Name a smell typically associated with Christmas",
+      "question": "Name a Christmas food that is sweet",
       "answers": [
         {
           "rank": 1,
-          "text": "Evergreen",
-          "points": 45
+          "text": "Cookies",
+          "points": 35
         },
         {
           "rank": 2,
-          "text": "Cinnamon",
-          "points": 22
+          "text": "Candy cane",
+          "points": 25
         },
         {
           "rank": 3,
-          "text": "Cookies",
-          "points": 15
+          "text": "Fudge",
+          "points": 18
         },
         {
           "rank": 4,
-          "text": "Turkey",
-          "points": 6
+          "text": "Pie",
+          "points": 12
         },
         {
           "rank": 5,
-          "text": "Peppermint",
-          "points": 5
+          "text": "Hot chocolate",
+          "points": 10
         }
       ]
     },
@@ -6603,27 +6603,32 @@
     },
     {
       "id": 214,
-      "question": "How many weeks in advance do you decorate for Christmas?",
+      "question": "Name a Christmas gift that is a book",
       "answers": [
         {
           "rank": 1,
-          "text": "Four weeks",
-          "points": 43
+          "text": "Cookbook",
+          "points": 30
         },
         {
           "rank": 2,
-          "text": "Three weeks",
-          "points": 22
+          "text": "Children's book",
+          "points": 25
         },
         {
           "rank": 3,
-          "text": "Two weeks",
-          "points": 12
+          "text": "Novel",
+          "points": 18
         },
         {
           "rank": 4,
-          "text": "Six weeks",
-          "points": 9
+          "text": "Photo book",
+          "points": 12
+        },
+        {
+          "rank": 5,
+          "text": "Bible",
+          "points": 8
         }
       ]
     },
@@ -6722,31 +6727,31 @@
     },
     {
       "id": 218,
-      "question": "Name the hardest person to shop for",
+      "question": "Name a Christmas charity",
       "answers": [
         {
           "rank": 1,
-          "text": "Boss",
-          "points": 32
+          "text": "Toy drive",
+          "points": 30
         },
         {
           "rank": 2,
-          "text": "In-laws",
-          "points": 22
+          "text": "Food bank",
+          "points": 25
         },
         {
           "rank": 3,
-          "text": "Dad",
-          "points": 16
+          "text": "Coat drive",
+          "points": 20
         },
         {
           "rank": 4,
-          "text": "Mom",
-          "points": 13
+          "text": "Salvation Army",
+          "points": 12
         },
         {
           "rank": 5,
-          "text": "Grandparent",
+          "text": "Red Cross",
           "points": 8
         }
       ]

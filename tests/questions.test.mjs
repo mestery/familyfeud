@@ -55,8 +55,8 @@ for (const q of payload.questions) {
 
 const answerCount = payload.questions.reduce((s, q) => s + q.answers.length, 0);
 const totalPoints = payload.questions.reduce((s, q) => s + q.answers.reduce((x, a) => x + a.points, 0), 0);
-check("hand case: 1093 answers and 21739 total points (hand-worked from the source)",
-  answerCount === 1093 && totalPoints === 21739);
+check("hand case: 1094 answers and 21700 total points (hand-worked from the revised pool)",
+  answerCount === 1094 && totalPoints === 21700);
 
 // ---- Random sampling of the whole file (any game) ----
 const totalAnswers = payload.questions.reduce((s, q) => s + q.answers.length, 0);
