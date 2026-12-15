@@ -60,7 +60,12 @@ if (!Array.isArray(questions.questions) || questions.questions.length < 200) {
 const HEADSHOT_EXT = /\.(jpe?g|png)$/i;
 const headshotFiles = (() => {
   try {
-    return readdirSync(join(here, "headshots")).filter((f) => HEADSHOT_EXT.test(f)).sort();
+    // withFileTypes + isFile: a directory named like an image must never
+    // enter the roster, or serving it would 500 on every request.
+    return readdirSync(join(here, "headshots"), { withFileTypes: true })
+      .filter((e) => e.isFile() && HEADSHOT_EXT.test(e.name))
+      .map((e) => e.name)
+      .sort();
   } catch {
     return []; // no headshots directory: no roster, no headshot serving
   }

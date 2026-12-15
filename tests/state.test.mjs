@@ -310,10 +310,21 @@ check("hand case: startGame draws the teams from the roster; idle and rosterless
       noRoster.teams.A.length === 0 && noRoster.teams.B.length === 0;
   })());
 
+check("hand case: a roster of exactly two teams' worth fills both teams completely",
+  (() => {
+    const six = people.slice(0, TEAM_SIZE * 2);
+    const teams = pickTeams(six, lcg(73));
+    return teams.A.length === TEAM_SIZE && teams.B.length === TEAM_SIZE &&
+      new Set([...teams.A, ...teams.B].map((p) => p.file)).size === six.length;
+  })());
+
 check("hand case: newGame re-draws the teams from the roster",
   (() => {
     const fresh = newGame(pool, lcg(71), GAME_SIZE, people);
-    return fresh.teams.A.length === TEAM_SIZE && fresh.teams.B.length === TEAM_SIZE;
+    const all = [...fresh.teams.A, ...fresh.teams.B];
+    return fresh.teams.A.length === TEAM_SIZE && fresh.teams.B.length === TEAM_SIZE &&
+      new Set(all.map((p) => p.file)).size === 2 * TEAM_SIZE &&
+      all.every((p) => people.includes(p));
   })());
 
 // ---- Random property loop ----

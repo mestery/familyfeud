@@ -261,7 +261,7 @@ function rosterMarkup(team, teams) {
   const players = teams?.[team] ?? [];
   if (players.length === 0) return "";
   const figs = players.map((p) => `
-        <figure class="player">
+        <figure class="player" role="listitem">
           <img src="/headshots/${encodeURIComponent(p.file)}" alt="${esc(p.name)}" />
           <figcaption>${esc(p.name)}</figcaption>
         </figure>`).join("");

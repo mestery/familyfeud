@@ -56,8 +56,10 @@ totals live and the question only once the host reveals it.
 
 Each game also draws a random roster: three people per team are picked from
 the `headshots/` folder and their headshots appear on the display's team
-panels, so the teams are a surprise every game. The folder is optional —
-without it the game plays as before, just without headshots.
+panels, so the teams are a surprise every game. The folder is scanned when
+the server starts — add or remove headshots and restart to see the change.
+The folder is optional: without it the game plays as before, just without
+headshots.
 
 1. Press **Start the game** — ten questions are picked at random from the
    built-in 219-question Christmas set.
