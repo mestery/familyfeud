@@ -5,10 +5,12 @@ import {
   GAME_SIZE,
   BUZZ_FLASH_MS,
   BUZZERS_PER_ROUND,
+  TEAM_SIZE,
   idleGame,
   startGame,
   newGame,
   pickQuestions,
+  pickTeams,
   revealAnswer,
   showQuestion,
   rotateQuestion,
@@ -266,6 +268,52 @@ check("hand case: pickQuestions returns fresh objects, never the pool's",
     const fresh = pickQuestions(pool, 10, lcg(51));
     return fresh.every((q, i) => fresh[i].answers[0] !== pool.find((p) => p.id === q.id).answers[0]) &&
       JSON.parse(JSON.stringify(fresh))[0].answers[0].text === fresh[0].answers[0].text;
+  })());
+
+// A roster of people for the random teams: 18 distinct names, like headshots/.
+const people = Array.from({ length: 18 }, (_, i) => ({ file: `Person_${i + 1}.jpeg`, name: `Person ${i + 1}` }));
+
+check("hand case: pickTeams draws TEAM_SIZE unique players per team, disjoint, roster untouched",
+  (() => {
+    const before = JSON.stringify(people);
+    const teams = pickTeams(people, lcg(53));
+    const all = [...teams.A, ...teams.B];
+    return teams.A.length === TEAM_SIZE && teams.B.length === TEAM_SIZE &&
+      new Set(all.map((p) => p.file)).size === all.length &&
+      all.every((p) => people.includes(p)) &&
+      JSON.stringify(people) === before;
+  })());
+
+check("hand case: pickTeams is deterministic for a given seed",
+  (() => {
+    const a = pickTeams(people, lcg(59));
+    const b = pickTeams(people, lcg(59));
+    return JSON.stringify(a) === JSON.stringify(b);
+  })());
+
+check("hand case: a roster too small to fill both teams yields empty teams",
+  (() => {
+    const small = pickTeams(people.slice(0, 5), lcg(61));
+    const none = pickTeams([], lcg(61));
+    return small.A.length === 0 && small.B.length === 0 &&
+      none.A.length === 0 && none.B.length === 0;
+  })());
+
+check("hand case: startGame draws the teams from the roster; idle and rosterless games have none",
+  (() => {
+    const g = startGame(pool, lcg(67), GAME_SIZE, people);
+    const idle = idleGame();
+    const noRoster = startGame(pool, lcg(67));
+    return g.teams.A.length === TEAM_SIZE && g.teams.B.length === TEAM_SIZE &&
+      new Set([...g.teams.A, ...g.teams.B].map((p) => p.file)).size === 2 * TEAM_SIZE &&
+      idle.teams.A.length === 0 && idle.teams.B.length === 0 &&
+      noRoster.teams.A.length === 0 && noRoster.teams.B.length === 0;
+  })());
+
+check("hand case: newGame re-draws the teams from the roster",
+  (() => {
+    const fresh = newGame(pool, lcg(71), GAME_SIZE, people);
+    return fresh.teams.A.length === TEAM_SIZE && fresh.teams.B.length === TEAM_SIZE;
   })());
 
 // ---- Random property loop ----

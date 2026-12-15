@@ -54,6 +54,11 @@ Two teams compete across ten rounds. The master screen shows the two team
 totals and a **Team A / Team B** selector; the display screen shows both
 totals live and the question only once the host reveals it.
 
+Each game also draws a random roster: three people per team are picked from
+the `headshots/` folder and their headshots appear on the display's team
+panels, so the teams are a surprise every game. The folder is optional —
+without it the game plays as before, just without headshots.
+
 1. Press **Start the game** — ten questions are picked at random from the
    built-in 219-question Christmas set.
 2. Select the **active team** with the Team A / Team B buttons. Until the host

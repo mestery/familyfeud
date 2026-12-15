@@ -16,7 +16,7 @@
 // No dependencies; only node:* modules.
 
 import { createServer } from "node:http";
-import { readFileSync, statSync } from "node:fs";
+import { readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
@@ -52,6 +52,22 @@ const questions = JSON.parse(readFileSync(join(here, "data", "questions.json"), 
 if (!Array.isArray(questions.questions) || questions.questions.length < 200) {
   throw new Error(`expected at least 200 questions in data/questions.json, got ${questions.questions?.length}`);
 }
+
+// The headshot roster: every image in headshots/ becomes a playable person.
+// The directory is optional (and gitignored) — without it the game simply has
+// no teams to show. The file set doubles as the static-file whitelist for
+// /headshots/<name>, so nothing outside this directory can ever be served.
+const HEADSHOT_EXT = /\.(jpe?g|png)$/i;
+const headshotFiles = (() => {
+  try {
+    return readdirSync(join(here, "headshots")).filter((f) => HEADSHOT_EXT.test(f)).sort();
+  } catch {
+    return []; // no headshots directory: no roster, no headshot serving
+  }
+})();
+const HEADSHOT_SET = new Set(headshotFiles);
+const prettyName = (file) => file.replace(HEADSHOT_EXT, "").split("_").join(" ");
+const roster = headshotFiles.map((file) => ({ file, name: prettyName(file) }));
 
 // The one shared game. Only the master port can mutate it.
 let game = idleGame();
@@ -132,6 +148,7 @@ const displayPayload = (now) => {
     roundPoints: game.roundPoints,
     teamScores: { ...game.teamScores },
     activeTeam: game.activeTeam,
+    teams: game.teams, // the random roster, shown as headshots on the display
     buzzes: game.buzzes,
     maxBuzzers: BUZZERS_PER_ROUND,
     maxPoints,
@@ -151,6 +168,8 @@ const STATIC_MIME = new Map([
   [".svg", "image/svg+xml"],
   [".json", "application/json; charset=utf-8"],
   [".png", "image/png"],
+  [".jpg", "image/jpeg"],
+  [".jpeg", "image/jpeg"],
   [".ico", "image/x-icon"],
   [".mp3", "audio/mpeg"],
 ]);
@@ -170,6 +189,14 @@ const ALLOWED_STATIC = new Set([
 function safeStaticPath(urlPath) {
   const p = normalize(urlPath === "/" ? "/" : urlPath.replace(/^\/+/, ""));
   if (p.startsWith("..")) return null;
+  // Headshots live outside the static whitelist: only the exact file names
+  // scanned from headshots/ at boot are servable, and only from that directory.
+  const headshot = /^headshots\/([^/]+)$/.exec(p);
+  if (headshot) {
+    if (!HEADSHOT_SET.has(headshot[1])) return null;
+    const full = join(here, "headshots", headshot[1]);
+    return statSync(full, { throwIfNoEntry: false }) ? full : null;
+  }
   if (!ALLOWED_STATIC.has("/" + p)) return null;
   const full = join(here, p);
   if (!statSync(full, { throwIfNoEntry: false })) return null;
@@ -205,11 +232,11 @@ function handleAction(body, now) {
   switch (action) {
     case "start": {
       // Idempotent: starting an already-playing game changes nothing.
-      if (game.phase === "idle") game = startGame(questions.questions);
+      if (game.phase === "idle") game = startGame(questions.questions, Math.random, undefined, roster);
       return { status: 200 };
     }
     case "new": {
-      game = newGame(questions.questions);
+      game = newGame(questions.questions, Math.random, undefined, roster);
       return { status: 200 };
     }
     case "reveal": {
@@ -313,7 +340,7 @@ function handleRequest(req, res, { isMaster }) {
     if (req.method === "GET") {
       const full = safeStaticPath(path);
       if (full) {
-        const ext = full.slice(full.lastIndexOf("."));
+        const ext = full.slice(full.lastIndexOf(".")).toLowerCase();
         const mime = STATIC_MIME.get(ext) ?? "application/octet-stream";
         const data = readFileSync(full);
         const total = data.length;

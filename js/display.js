@@ -221,7 +221,7 @@ poll((state) => {
   const justEnded = lastPhase === "playing" && state.phase === "over";
   lastPhase = state.phase;
 
-  const signature = `${state.phase}|${state.questionId}|${state.questionHidden ? "hidden" : "shown"}|${revealed.map((a) => `${a.index}:${a.text}`).join(",")}|${state.roundPoints}|${state.teamScores?.A ?? 0}|${state.teamScores?.B ?? 0}|${state.activeTeam}|${state.buzzes}`;
+  const signature = `${state.phase}|${state.questionId}|${state.questionHidden ? "hidden" : "shown"}|${revealed.map((a) => `${a.index}:${a.text}`).join(",")}|${state.roundPoints}|${state.teamScores?.A ?? 0}|${state.teamScores?.B ?? 0}|${state.activeTeam}|${state.buzzes}|${JSON.stringify(state.teams ?? null)}`;
   if (signature === lastSignature && !justEnded) return;
   lastSignature = signature;
 
@@ -253,6 +253,20 @@ function renderIdle() {
       <button id="enable-sound" class="btn btn-gold btn-start" type="button" ${audioReady ? "disabled aria-pressed=\"true\"" : "aria-pressed=\"false\""}>${audioReady ? "🔊 Sound on" : "🔊 Enable sound"}</button>
       <p class="sound-hint">${audioReady ? "The room will now hear the chime, the theme and the buzzer." : "Tap “Enable sound” once on this screen — the browser only allows the room to hear audio after that tap."}</p>
     </section>`;
+}
+
+// The random team roster: three headshots per team, drawn when the game
+// starts. Empty roster (no headshots on the server) renders nothing.
+function rosterMarkup(team, teams) {
+  const players = teams?.[team] ?? [];
+  if (players.length === 0) return "";
+  const figs = players.map((p) => `
+        <figure class="player">
+          <img src="/headshots/${encodeURIComponent(p.file)}" alt="${esc(p.name)}" />
+          <figcaption>${esc(p.name)}</figcaption>
+        </figure>`).join("");
+  return `<div class="team-roster" role="list" aria-label="Team ${team} players">${figs}
+      </div>`;
 }
 
 function cardMarkup(entry, index, flip) {
@@ -298,6 +312,7 @@ function renderHidden(state) {
         <aside class="panel-side left panel-team" aria-label="Team A total score">
           <span class="panel-label">Team A</span>
           <span class="panel-number">${state.teamScores?.A ?? 0}</span>
+          ${rosterMarkup("A", state.teams)}
         </aside>
         <div class="board-cabinet display-cabinet hidden-cabinet" aria-label="Waiting">
           <span class="hidden-mark" aria-hidden="true">?</span>
@@ -305,6 +320,7 @@ function renderHidden(state) {
         <aside class="panel-side right panel-team" aria-label="Team B total score">
           <span class="panel-label">Team B</span>
           <span class="panel-number">${state.teamScores?.B ?? 0}</span>
+          ${rosterMarkup("B", state.teams)}
         </aside>
       </div>
     </section>`;
@@ -340,6 +356,7 @@ function renderPlaying(state) {
         <aside class="panel-side left panel-team" aria-label="Team A total score">
           <span class="panel-label">Team A</span>
           <span class="panel-number">${state.teamScores?.A ?? 0}</span>
+          ${rosterMarkup("A", state.teams)}
         </aside>
         <div class="board-cabinet display-cabinet" aria-label="Answers">
           <div class="display-answers" role="list" style="grid-template-columns: repeat(${totalAnswers}, 1fr);">${cards.join("")}</div>
@@ -347,6 +364,7 @@ function renderPlaying(state) {
         <aside class="panel-side right panel-team" aria-label="Team B total score">
           <span class="panel-label">Team B</span>
           <span class="panel-number">${state.teamScores?.B ?? 0}</span>
+          ${rosterMarkup("B", state.teams)}
         </aside>
       </div>
     </section>`;

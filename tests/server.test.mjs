@@ -8,6 +8,7 @@ import { request as httpRequest } from "node:http";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { writeFileSync } from "node:fs";
+import { readdirSync } from "node:fs";
 import { rm } from "node:fs/promises";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -82,6 +83,26 @@ try {
   check("start: display carries zeroed team scores and no buzzes", d.teamScores?.A === 0 && d.teamScores?.B === 0 && d.buzzes === 0 && d.activeTeam === "A");
   const seenIds = new Set(m.cells.map((c) => c.id));
   check("start: 10 unique questions in the master payload", seenIds.size === 10);
+
+  // Random teams: three headshots per team drawn from headshots/, disjoint and
+  // real. The roster is whatever the directory holds — with fewer than six
+  // images the game must still start with empty teams.
+  let rosterFiles = [];
+  try {
+    rosterFiles = readdirSync(join(root, "headshots")).filter((f) => /\.(jpe?g|png)$/i.test(f));
+  } catch { /* no headshots directory */ }
+  if (rosterFiles.length >= 6) {
+    const ta = d.teams?.A ?? [];
+    const tb = d.teams?.B ?? [];
+    check("start: display carries three players per team", ta.length === 3 && tb.length === 3);
+    check("start: the two teams are disjoint and drawn from headshots/",
+      ta.every((p) => rosterFiles.includes(p.file)) && tb.every((p) => rosterFiles.includes(p.file)) &&
+      new Set([...ta, ...tb].map((p) => p.file)).size === 6 &&
+      ta.every((p) => typeof p.name === "string" && p.name.length > 0));
+  } else {
+    check("start: without a roster the display carries empty teams",
+      (d.teams?.A ?? []).length === 0 && (d.teams?.B ?? []).length === 0);
+  }
 
   // Switch the active team: master and display follow.
   await action({ action: "setTeam", team: "B" });
@@ -176,6 +197,14 @@ try {
   check("new: playing again with zeroed teams and 10 fresh questions",
     m.phase === "playing" && m.current === 0 && m.teamScores.A === 0 && m.teamScores.B === 0 && m.roundPoints === 0 && m.buzzes === 0 && m.questionShown === false && m.totalQuestions === 10 &&
     new Set(m.cells.map((c) => c.id)).size === 10);
+  if (rosterFiles.length >= 6) {
+    const dNew = await getDisplay();
+    const taN = dNew.teams?.A ?? [];
+    const tbN = dNew.teams?.B ?? [];
+    check("new: teams are drawn again for the fresh game",
+      taN.length === 3 && tbN.length === 3 &&
+      new Set([...taN, ...tbN].map((p) => p.file)).size === 6);
+  }
 
   // Static whitelist: the theme, buzzer and dinger serve on both ports with the right MIME;
   // arbitrary paths and outside files stay 404.
@@ -189,6 +218,23 @@ try {
   for (const port of [PORT_A, PORT_B]) {
     const hidden = await fetch(url(port, "/Family_Feud_Buzzer.wav"));
     check(`static: non-whitelisted file is 404 on port ${port}`, hidden.status === 404);
+  }
+
+  // Headshots: roster images serve as images on both ports; anything outside
+  // the scanned headshots/ set stays 404, including traversal attempts.
+  if (rosterFiles.length > 0) {
+    const shot = rosterFiles[0];
+    for (const port of [PORT_A, PORT_B]) {
+      const res = await fetch(url(port, `/headshots/${encodeURIComponent(shot)}`));
+      check(`static: /headshots/${shot} serves as an image on port ${port}`,
+        res.status === 200 && /^image\/(jpeg|png)/.test(res.headers.get("content-type") ?? ""));
+    }
+    for (const port of [PORT_A, PORT_B]) {
+      const missing = await fetch(url(port, "/headshots/NoSuch_Person.jpeg"));
+      check(`static: an unknown headshot is 404 on port ${port}`, missing.status === 404);
+      const traversal = await fetch(url(port, "/headshots/..%2Fserver.mjs"));
+      check(`static: headshot path traversal is 404 on port ${port}`, traversal.status === 404);
+    }
   }
 
   // Byte ranges: an iOS <audio> element streams the mp3 with a Range header, so
