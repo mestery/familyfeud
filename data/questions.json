@@ -1,7 +1,7 @@
 {
   "version": 1,
   "source": "christmas_family_feud_200_questions.md",
-  "count": 203,
+  "count": 225,
   "questions": [
     {
       "id": 1,
@@ -6288,6 +6288,683 @@
           "rank": 5,
           "text": "Vanilla",
           "points": 8
+        }
+      ]
+    },
+    {
+      "id": 220,
+      "question": "Name a Christian tradition observed during Advent",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Advent wreath",
+          "points": 45
+        },
+        {
+          "rank": 2,
+          "text": "Daily prayer",
+          "points": 22
+        },
+        {
+          "rank": 3,
+          "text": "Fasting",
+          "points": 12
+        },
+        {
+          "rank": 4,
+          "text": "Almsgiving",
+          "points": 6
+        },
+        {
+          "rank": 5,
+          "text": "Confession",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": 221,
+      "question": "Name a Christian holiday besides Christmas",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Easter",
+          "points": 50
+        },
+        {
+          "rank": 2,
+          "text": "Good Friday",
+          "points": 25
+        },
+        {
+          "rank": 3,
+          "text": "Pentecost",
+          "points": 15
+        },
+        {
+          "rank": 4,
+          "text": "Lent",
+          "points": 8
+        },
+        {
+          "rank": 5,
+          "text": "Ash Wednesday",
+          "points": 4
+        }
+      ]
+    },
+    {
+      "id": 222,
+      "question": "Name a religious Christmas symbol",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Star of Bethlehem",
+          "points": 45
+        },
+        {
+          "rank": 2,
+          "text": "Cross",
+          "points": 25
+        },
+        {
+          "rank": 3,
+          "text": "Manger",
+          "points": 18
+        },
+        {
+          "rank": 4,
+          "text": "Angel",
+          "points": 10
+        },
+        {
+          "rank": 5,
+          "text": "Candle",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": 223,
+      "question": "Name something Christians do to celebrate Christmas",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Midnight Mass",
+          "points": 40
+        },
+        {
+          "rank": 2,
+          "text": "Prayer",
+          "points": 25
+        },
+        {
+          "rank": 3,
+          "text": "Reading the Bible",
+          "points": 15
+        },
+        {
+          "rank": 4,
+          "text": "Fasting",
+          "points": 10
+        },
+        {
+          "rank": 5,
+          "text": "Charity",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": 224,
+      "question": "Name a Christian denomination",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Catholic",
+          "points": 35
+        },
+        {
+          "rank": 2,
+          "text": "Protestant",
+          "points": 25
+        },
+        {
+          "rank": 3,
+          "text": "Orthodox",
+          "points": 18
+        },
+        {
+          "rank": 4,
+          "text": "Baptist",
+          "points": 12
+        },
+        {
+          "rank": 5,
+          "text": "Methodist",
+          "points": 8
+        }
+      ]
+    },
+    {
+      "id": 225,
+      "question": "Name a humorous excuse for not decorating for Christmas",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "No ladder",
+          "points": 35
+        },
+        {
+          "rank": 2,
+          "text": "Too lazy",
+          "points": 25
+        },
+        {
+          "rank": 3,
+          "text": "Cat will destroy it",
+          "points": 18
+        },
+        {
+          "rank": 4,
+          "text": "No budget",
+          "points": 12
+        },
+        {
+          "rank": 5,
+          "text": "No time",
+          "points": 8
+        }
+      ]
+    },
+    {
+      "id": 226,
+      "question": "Name something a reindeer might complain about",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Heavy sleigh",
+          "points": 40
+        },
+        {
+          "rank": 2,
+          "text": "Cold hooves",
+          "points": 25
+        },
+        {
+          "rank": 3,
+          "text": "Too many carrots",
+          "points": 18
+        },
+        {
+          "rank": 4,
+          "text": "Long flight",
+          "points": 12
+        },
+        {
+          "rank": 5,
+          "text": "Santa's weight",
+          "points": 8
+        }
+      ]
+    },
+    {
+      "id": 227,
+      "question": "Name a reason Santa might be late",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Traffic",
+          "points": 35
+        },
+        {
+          "rank": 2,
+          "text": "Lost GPS",
+          "points": 25
+        },
+        {
+          "rank": 3,
+          "text": "Coffee break",
+          "points": 18
+        },
+        {
+          "rank": 4,
+          "text": "Bathroom break",
+          "points": 12
+        },
+        {
+          "rank": 5,
+          "text": "Nap",
+          "points": 8
+        }
+      ]
+    },
+    {
+      "id": 228,
+      "question": "Name something Santa might be allergic to",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Milk",
+          "points": 40
+        },
+        {
+          "rank": 2,
+          "text": "Cookies",
+          "points": 25
+        },
+        {
+          "rank": 3,
+          "text": "Chimney soot",
+          "points": 15
+        },
+        {
+          "rank": 4,
+          "text": "Glitter",
+          "points": 10
+        },
+        {
+          "rank": 5,
+          "text": "Reindeer",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": 229,
+      "question": "Name a way to ruin a Christmas movie",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Spoiler",
+          "points": 35
+        },
+        {
+          "rank": 2,
+          "text": "Wrong ending",
+          "points": 25
+        },
+        {
+          "rank": 3,
+          "text": "Bad acting",
+          "points": 18
+        },
+        {
+          "rank": 4,
+          "text": "Too long",
+          "points": 12
+        },
+        {
+          "rank": 5,
+          "text": "No subtitles",
+          "points": 8
+        }
+      ]
+    },
+    {
+      "id": 230,
+      "question": "Name something people do to avoid Christmas shopping crowds",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Shop online",
+          "points": 40
+        },
+        {
+          "rank": 2,
+          "text": "Go early",
+          "points": 25
+        },
+        {
+          "rank": 3,
+          "text": "Use delivery",
+          "points": 18
+        },
+        {
+          "rank": 4,
+          "text": "Buy gift cards",
+          "points": 12
+        },
+        {
+          "rank": 5,
+          "text": "Skip gifts",
+          "points": 8
+        }
+      ]
+    },
+    {
+      "id": 231,
+      "question": "Name a Christmas movie with a famous quote",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Die Hard",
+          "points": 40
+        },
+        {
+          "rank": 2,
+          "text": "Home Alone",
+          "points": 25
+        },
+        {
+          "rank": 3,
+          "text": "Elf",
+          "points": 18
+        },
+        {
+          "rank": 4,
+          "text": "Christmas Vacation",
+          "points": 12
+        },
+        {
+          "rank": 5,
+          "text": "The Grinch",
+          "points": 8
+        }
+      ]
+    },
+    {
+      "id": 232,
+      "question": "Name a Christmas song with a number in the title",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Twelve Days of Christmas",
+          "points": 45
+        },
+        {
+          "rank": 2,
+          "text": "We Three Kings",
+          "points": 25
+        },
+        {
+          "rank": 3,
+          "text": "One More Sleep",
+          "points": 18
+        },
+        {
+          "rank": 4,
+          "text": "The First Noel",
+          "points": 12
+        },
+        {
+          "rank": 5,
+          "text": "Six White Boomers",
+          "points": 8
+        }
+      ]
+    },
+    {
+      "id": 233,
+      "question": "Name a Christmas song that mentions a color",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "White Christmas",
+          "points": 40
+        },
+        {
+          "rank": 2,
+          "text": "Silver Bells",
+          "points": 25
+        },
+        {
+          "rank": 3,
+          "text": "Blue Christmas",
+          "points": 18
+        },
+        {
+          "rank": 4,
+          "text": "Red-Nosed Reindeer",
+          "points": 12
+        },
+        {
+          "rank": 5,
+          "text": "Green Christmas",
+          "points": 8
+        }
+      ]
+    },
+    {
+      "id": 234,
+      "question": "Name a Christmas movie that has a song in its title",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Jingle All the Way",
+          "points": 40
+        },
+        {
+          "rank": 2,
+          "text": "Rudolph the Red-Nosed Reindeer",
+          "points": 25
+        },
+        {
+          "rank": 3,
+          "text": "Frosty the Snowman",
+          "points": 18
+        },
+        {
+          "rank": 4,
+          "text": "Santa Claus Is Comin' to Town",
+          "points": 12
+        },
+        {
+          "rank": 5,
+          "text": "The Grinch",
+          "points": 8
+        }
+      ]
+    },
+    {
+      "id": 235,
+      "question": "Name a Christmas movie character who is not human",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "The Grinch",
+          "points": 40
+        },
+        {
+          "rank": 2,
+          "text": "Buddy the Elf",
+          "points": 25
+        },
+        {
+          "rank": 3,
+          "text": "Frosty the Snowman",
+          "points": 18
+        },
+        {
+          "rank": 4,
+          "text": "Reindeer",
+          "points": 12
+        },
+        {
+          "rank": 5,
+          "text": "Polar bear",
+          "points": 8
+        }
+      ]
+    },
+    {
+      "id": 236,
+      "question": "Name a Christmas song people sing badly",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Jingle Bells",
+          "points": 35
+        },
+        {
+          "rank": 2,
+          "text": "Silent Night",
+          "points": 25
+        },
+        {
+          "rank": 3,
+          "text": "Feliz Navidad",
+          "points": 18
+        },
+        {
+          "rank": 4,
+          "text": "We Wish You a Merry Christmas",
+          "points": 12
+        },
+        {
+          "rank": 5,
+          "text": "Last Christmas",
+          "points": 8
+        }
+      ]
+    },
+    {
+      "id": 237,
+      "question": "Name a Christmas movie people quote",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Home Alone",
+          "points": 35
+        },
+        {
+          "rank": 2,
+          "text": "Elf",
+          "points": 25
+        },
+        {
+          "rank": 3,
+          "text": "Christmas Vacation",
+          "points": 18
+        },
+        {
+          "rank": 4,
+          "text": "The Grinch",
+          "points": 12
+        },
+        {
+          "rank": 5,
+          "text": "A Christmas Story",
+          "points": 8
+        }
+      ]
+    },
+    {
+      "id": 238,
+      "question": "Name a Christmas song that mentions Santa",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Santa Claus Is Comin' to Town",
+          "points": 40
+        },
+        {
+          "rank": 2,
+          "text": "Santa Baby",
+          "points": 25
+        },
+        {
+          "rank": 3,
+          "text": "Up on the Housetop",
+          "points": 18
+        },
+        {
+          "rank": 4,
+          "text": "Jera Santa",
+          "points": 12
+        },
+        {
+          "rank": 5,
+          "text": "Little Drummer Boy",
+          "points": 8
+        }
+      ]
+    },
+    {
+      "id": 239,
+      "question": "Name a Christmas movie that has a sequel",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Home Alone",
+          "points": 40
+        },
+        {
+          "rank": 2,
+          "text": "The Santa Clause",
+          "points": 25
+        },
+        {
+          "rank": 3,
+          "text": "Christmas Vacation",
+          "points": 18
+        },
+        {
+          "rank": 4,
+          "text": "A Christmas Story",
+          "points": 12
+        },
+        {
+          "rank": 5,
+          "text": "The Grinch",
+          "points": 8
+        }
+      ]
+    },
+    {
+      "id": 242,
+      "question": "Name a Christmas movie that features a department store",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Jingle All the Way",
+          "points": 40
+        },
+        {
+          "rank": 2,
+          "text": "Miracle on 34th Street",
+          "points": 25
+        },
+        {
+          "rank": 3,
+          "text": "The Santa Clause",
+          "points": 18
+        },
+        {
+          "rank": 4,
+          "text": "Elf",
+          "points": 12
+        },
+        {
+          "rank": 5,
+          "text": "Home Alone",
+          "points": 8
+        }
+      ]
+    },
+    {
+      "id": 243,
+      "question": "Name a Christmas song that mentions bells",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Jingle Bells",
+          "points": 40
+        },
+        {
+          "rank": 2,
+          "text": "Silver Bells",
+          "points": 25
+        },
+        {
+          "rank": 3,
+          "text": "Jingle Bell Rock",
+          "points": 18
+        },
+        {
+          "rank": 4,
+          "text": "Carol of the Bells",
+          "points": 12
         }
       ]
     }

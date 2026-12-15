@@ -14,10 +14,10 @@ const check = (label, cond) => {
 };
 
 // ---- Hand-worked cases ----
-check("hand case: 203 questions, all unique ids in 1..219",
-  payload.count === 203 && payload.questions.length === 203 &&
-  payload.questions.every((q) => Number(q.id) === q.id && q.id >= 1 && q.id <= 219) &&
-  new Set(payload.questions.map((q) => q.id)).size === 203);
+check("hand case: 225 questions, all unique ids in 1..243",
+  payload.count === 225 && payload.questions.length === 225 &&
+  payload.questions.every((q) => Number(q.id) === q.id && q.id >= 1 && q.id <= 243) &&
+  new Set(payload.questions.map((q) => q.id)).size === 225);
 
 check("hand case: question 1 is the tree-ornaments question with 5 answers and its top answer at 32 points",
   payload.questions.length > 0 && payload.questions[0].id === 1 &&
@@ -54,8 +54,8 @@ for (const q of payload.questions) {
 
 const answerCount = payload.questions.reduce((s, q) => s + q.answers.length, 0);
 const totalPoints = payload.questions.reduce((s, q) => s + q.answers.reduce((x, a) => x + a.points, 0), 0);
-check("hand case: 1014 answers and 20117 total points (hand-worked after removals)",
-  answerCount === 1014 && totalPoints === 20117);
+check("hand case: 1123 answers and 22318 total points (hand-worked after additions)",
+  answerCount === 1123 && totalPoints === 22318);
 
 // ---- Random sampling of the whole file (any game) ----
 const totalAnswers = payload.questions.reduce((s, q) => s + q.answers.length, 0);
