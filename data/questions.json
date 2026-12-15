@@ -1,7 +1,7 @@
 {
   "version": 1,
   "source": "christmas_family_feud_200_questions.md",
-  "count": 219,
+  "count": 203,
   "questions": [
     {
       "id": 1,
@@ -465,37 +465,6 @@
           "rank": 5,
           "text": "Fabric",
           "points": 6
-        }
-      ]
-    },
-    {
-      "id": 16,
-      "question": "Name something needed to wrap a present",
-      "answers": [
-        {
-          "rank": 1,
-          "text": "Wrapping paper",
-          "points": 26
-        },
-        {
-          "rank": 2,
-          "text": "Tape",
-          "points": 25
-        },
-        {
-          "rank": 3,
-          "text": "Scissors",
-          "points": 19
-        },
-        {
-          "rank": 4,
-          "text": "Ribbon",
-          "points": 8
-        },
-        {
-          "rank": 5,
-          "text": "Gift tag",
-          "points": 5
         }
       ]
     },
@@ -1213,37 +1182,6 @@
       ]
     },
     {
-      "id": 40,
-      "question": "Name a Christmas activity for the whole family",
-      "answers": [
-        {
-          "rank": 1,
-          "text": "Decorate tree",
-          "points": 28
-        },
-        {
-          "rank": 2,
-          "text": "Bake cookies",
-          "points": 22
-        },
-        {
-          "rank": 3,
-          "text": "Play games",
-          "points": 20
-        },
-        {
-          "rank": 4,
-          "text": "Watch a movie",
-          "points": 18
-        },
-        {
-          "rank": 5,
-          "text": "Drive to see lights",
-          "points": 12
-        }
-      ]
-    },
-    {
       "id": 41,
       "question": "Name something people do the day after Christmas",
       "answers": [
@@ -1860,68 +1798,6 @@
           "rank": 5,
           "text": "Vegetable tray",
           "points": 10
-        }
-      ]
-    },
-    {
-      "id": 61,
-      "question": "Name something red you might eat at Christmas",
-      "answers": [
-        {
-          "rank": 1,
-          "text": "Cranberry sauce",
-          "points": 35
-        },
-        {
-          "rank": 2,
-          "text": "Candy cane",
-          "points": 25
-        },
-        {
-          "rank": 3,
-          "text": "Strawberries",
-          "points": 16
-        },
-        {
-          "rank": 4,
-          "text": "Red velvet cake",
-          "points": 14
-        },
-        {
-          "rank": 5,
-          "text": "Pomegranate",
-          "points": 10
-        }
-      ]
-    },
-    {
-      "id": 62,
-      "question": "Name something green you might eat at Christmas",
-      "answers": [
-        {
-          "rank": 1,
-          "text": "Green beans",
-          "points": 30
-        },
-        {
-          "rank": 2,
-          "text": "Brussels sprouts",
-          "points": 25
-        },
-        {
-          "rank": 3,
-          "text": "Salad",
-          "points": 18
-        },
-        {
-          "rank": 4,
-          "text": "Broccoli",
-          "points": 15
-        },
-        {
-          "rank": 5,
-          "text": "Pistachio dessert",
-          "points": 12
         }
       ]
     },
@@ -2856,37 +2732,6 @@
       ]
     },
     {
-      "id": 93,
-      "question": "Name a place people go to see Santa",
-      "answers": [
-        {
-          "rank": 1,
-          "text": "Shopping mall",
-          "points": 55
-        },
-        {
-          "rank": 2,
-          "text": "Christmas festival",
-          "points": 20
-        },
-        {
-          "rank": 3,
-          "text": "Department store",
-          "points": 12
-        },
-        {
-          "rank": 4,
-          "text": "School event",
-          "points": 8
-        },
-        {
-          "rank": 5,
-          "text": "Santa's village",
-          "points": 5
-        }
-      ]
-    },
-    {
       "id": 94,
       "question": "Name something children might tell Santa",
       "answers": [
@@ -3011,37 +2856,6 @@
       ]
     },
     {
-      "id": 98,
-      "question": "Name something that jingles at Christmas",
-      "answers": [
-        {
-          "rank": 1,
-          "text": "Bells",
-          "points": 50
-        },
-        {
-          "rank": 2,
-          "text": "Sleigh harness",
-          "points": 18
-        },
-        {
-          "rank": 3,
-          "text": "Jingle bell ornament",
-          "points": 15
-        },
-        {
-          "rank": 4,
-          "text": "Bracelet",
-          "points": 10
-        },
-        {
-          "rank": 5,
-          "text": "Dog collar",
-          "points": 7
-        }
-      ]
-    },
-    {
       "id": 99,
       "question": "Name something associated with the Nativity",
       "answers": [
@@ -3068,37 +2882,6 @@
         {
           "rank": 5,
           "text": "Wise men",
-          "points": 10
-        }
-      ]
-    },
-    {
-      "id": 100,
-      "question": "Name a figure in a Nativity scene",
-      "answers": [
-        {
-          "rank": 1,
-          "text": "Baby Jesus",
-          "points": 35
-        },
-        {
-          "rank": 2,
-          "text": "Mary",
-          "points": 25
-        },
-        {
-          "rank": 3,
-          "text": "Joseph",
-          "points": 18
-        },
-        {
-          "rank": 4,
-          "text": "Shepherd",
-          "points": 12
-        },
-        {
-          "rank": 5,
-          "text": "Wise man",
           "points": 10
         }
       ]
@@ -3631,68 +3414,6 @@
       ]
     },
     {
-      "id": 118,
-      "question": "Name something that delays Christmas deliveries",
-      "answers": [
-        {
-          "rank": 1,
-          "text": "Bad weather",
-          "points": 35
-        },
-        {
-          "rank": 2,
-          "text": "High shipping volume",
-          "points": 30
-        },
-        {
-          "rank": 3,
-          "text": "Wrong address",
-          "points": 15
-        },
-        {
-          "rank": 4,
-          "text": "Carrier delays",
-          "points": 12
-        },
-        {
-          "rank": 5,
-          "text": "Missing package",
-          "points": 8
-        }
-      ]
-    },
-    {
-      "id": 119,
-      "question": "Name something people do when a package goes missing",
-      "answers": [
-        {
-          "rank": 1,
-          "text": "Check tracking",
-          "points": 35
-        },
-        {
-          "rank": 2,
-          "text": "Call carrier",
-          "points": 25
-        },
-        {
-          "rank": 3,
-          "text": "Contact seller",
-          "points": 20
-        },
-        {
-          "rank": 4,
-          "text": "Ask neighbors",
-          "points": 12
-        },
-        {
-          "rank": 5,
-          "text": "File a claim",
-          "points": 8
-        }
-      ]
-    },
-    {
       "id": 120,
       "question": "Name a Christmas shopping destination",
       "answers": [
@@ -3813,37 +3534,6 @@
           "rank": 5,
           "text": "Parties",
           "points": 8
-        }
-      ]
-    },
-    {
-      "id": 124,
-      "question": "Name a Christmas purchase people often forget",
-      "answers": [
-        {
-          "rank": 1,
-          "text": "Batteries",
-          "points": 35
-        },
-        {
-          "rank": 2,
-          "text": "Tape",
-          "points": 25
-        },
-        {
-          "rank": 3,
-          "text": "Gift tags",
-          "points": 18
-        },
-        {
-          "rank": 4,
-          "text": "Wrapping paper",
-          "points": 12
-        },
-        {
-          "rank": 5,
-          "text": "Dessert",
-          "points": 10
         }
       ]
     },
@@ -4344,37 +4034,6 @@
       ]
     },
     {
-      "id": 141,
-      "question": "Name something people do to remember a loved one at Christmas",
-      "answers": [
-        {
-          "rank": 1,
-          "text": "Light a candle",
-          "points": 30
-        },
-        {
-          "rank": 2,
-          "text": "Share stories",
-          "points": 25
-        },
-        {
-          "rank": 3,
-          "text": "Display a photo",
-          "points": 20
-        },
-        {
-          "rank": 4,
-          "text": "Visit a grave",
-          "points": 15
-        },
-        {
-          "rank": 5,
-          "text": "Make their favorite food",
-          "points": 10
-        }
-      ]
-    },
-    {
       "id": 142,
       "question": "Name something that makes Christmas feel nostalgic",
       "answers": [
@@ -4645,37 +4304,6 @@
           "rank": 5,
           "text": "Visit seniors",
           "points": 10
-        }
-      ]
-    },
-    {
-      "id": 151,
-      "question": "Name something people donate during the holidays",
-      "answers": [
-        {
-          "rank": 1,
-          "text": "Toys",
-          "points": 30
-        },
-        {
-          "rank": 2,
-          "text": "Food",
-          "points": 25
-        },
-        {
-          "rank": 3,
-          "text": "Coats",
-          "points": 18
-        },
-        {
-          "rank": 4,
-          "text": "Money",
-          "points": 15
-        },
-        {
-          "rank": 5,
-          "text": "Blankets",
-          "points": 12
         }
       ]
     },
@@ -5424,37 +5052,6 @@
       ]
     },
     {
-      "id": 176,
-      "question": "Name a Christmas-themed word people might act out in charades",
-      "answers": [
-        {
-          "rank": 1,
-          "text": "Santa",
-          "points": 25
-        },
-        {
-          "rank": 2,
-          "text": "Reindeer",
-          "points": 22
-        },
-        {
-          "rank": 3,
-          "text": "Snowman",
-          "points": 20
-        },
-        {
-          "rank": 4,
-          "text": "Decorating tree",
-          "points": 18
-        },
-        {
-          "rank": 5,
-          "text": "Opening gifts",
-          "points": 15
-        }
-      ]
-    },
-    {
       "id": 177,
       "question": "Name something people do while waiting for Christmas dinner",
       "answers": [
@@ -5482,37 +5079,6 @@
           "rank": 5,
           "text": "Help cook",
           "points": 10
-        }
-      ]
-    },
-    {
-      "id": 178,
-      "question": "Name something that makes Christmas morning special for children",
-      "answers": [
-        {
-          "rank": 1,
-          "text": "Presents",
-          "points": 35
-        },
-        {
-          "rank": 2,
-          "text": "Santa visit",
-          "points": 25
-        },
-        {
-          "rank": 3,
-          "text": "Family together",
-          "points": 20
-        },
-        {
-          "rank": 4,
-          "text": "Stockings",
-          "points": 12
-        },
-        {
-          "rank": 5,
-          "text": "Christmas breakfast",
-          "points": 8
         }
       ]
     },
@@ -5605,37 +5171,6 @@
         {
           "rank": 5,
           "text": "Under the bed",
-          "points": 12
-        }
-      ]
-    },
-    {
-      "id": 182,
-      "question": "Name something that gives away where presents are hidden",
-      "answers": [
-        {
-          "rank": 1,
-          "text": "Kids find them",
-          "points": 30
-        },
-        {
-          "rank": 2,
-          "text": "Wrapping paper",
-          "points": 25
-        },
-        {
-          "rank": 3,
-          "text": "Labels",
-          "points": 18
-        },
-        {
-          "rank": 4,
-          "text": "A suspicious closet",
-          "points": 15
-        },
-        {
-          "rank": 5,
-          "text": "Parent's behavior",
           "points": 12
         }
       ]
@@ -6567,37 +6102,6 @@
           "rank": 5,
           "text": "Hot chocolate",
           "points": 10
-        }
-      ]
-    },
-    {
-      "id": 213,
-      "question": "Name a gift that most women would be thrilled to get for Christmas",
-      "answers": [
-        {
-          "rank": 1,
-          "text": "Jewelry",
-          "points": 42
-        },
-        {
-          "rank": 2,
-          "text": "Car",
-          "points": 27
-        },
-        {
-          "rank": 3,
-          "text": "Cash",
-          "points": 19
-        },
-        {
-          "rank": 4,
-          "text": "Perfume",
-          "points": 7
-        },
-        {
-          "rank": 5,
-          "text": "Clothes",
-          "points": 5
         }
       ]
     },
