@@ -1,7 +1,7 @@
 {
   "version": 1,
   "source": "christmas_family_feud_200_questions.md",
-  "count": 225,
+  "count": 206,
   "questions": [
     {
       "id": 1,
@@ -624,37 +624,6 @@
       ]
     },
     {
-      "id": 22,
-      "question": "Name something adults often want for Christmas",
-      "answers": [
-        {
-          "rank": 1,
-          "text": "Gift card",
-          "points": 30
-        },
-        {
-          "rank": 2,
-          "text": "Clothes",
-          "points": 22
-        },
-        {
-          "rank": 3,
-          "text": "Electronics",
-          "points": 18
-        },
-        {
-          "rank": 4,
-          "text": "Vacation",
-          "points": 16
-        },
-        {
-          "rank": 5,
-          "text": "Time to relax",
-          "points": 14
-        }
-      ]
-    },
-    {
       "id": 23,
       "question": "Name a gift people buy at the last minute",
       "answers": [
@@ -744,37 +713,6 @@
           "rank": 5,
           "text": "Talking doll",
           "points": 12
-        }
-      ]
-    },
-    {
-      "id": 26,
-      "question": "Name something you should not give as a Christmas gift",
-      "answers": [
-        {
-          "rank": 1,
-          "text": "Used item",
-          "points": 28
-        },
-        {
-          "rank": 2,
-          "text": "Bad perfume",
-          "points": 20
-        },
-        {
-          "rank": 3,
-          "text": "Cleaning supplies",
-          "points": 18
-        },
-        {
-          "rank": 4,
-          "text": "Clothing that doesn't fit",
-          "points": 18
-        },
-        {
-          "rank": 5,
-          "text": "Re-gift",
-          "points": 16
         }
       ]
     },
@@ -1275,37 +1213,6 @@
       ]
     },
     {
-      "id": 44,
-      "question": "Name something people forget to do before Christmas",
-      "answers": [
-        {
-          "rank": 1,
-          "text": "Buy batteries",
-          "points": 28
-        },
-        {
-          "rank": 2,
-          "text": "Send cards",
-          "points": 22
-        },
-        {
-          "rank": 3,
-          "text": "Wrap gifts",
-          "points": 20
-        },
-        {
-          "rank": 4,
-          "text": "Buy food",
-          "points": 16
-        },
-        {
-          "rank": 5,
-          "text": "Charge camera",
-          "points": 14
-        }
-      ]
-    },
-    {
       "id": 45,
       "question": "Name something people do when guests arrive for Christmas",
       "answers": [
@@ -1425,37 +1332,6 @@
         {
           "rank": 5,
           "text": "Veggie tray",
-          "points": 12
-        }
-      ]
-    },
-    {
-      "id": 49,
-      "question": "Name a reason someone might skip a Christmas party",
-      "answers": [
-        {
-          "rank": 1,
-          "text": "Too busy",
-          "points": 30
-        },
-        {
-          "rank": 2,
-          "text": "Tired",
-          "points": 25
-        },
-        {
-          "rank": 3,
-          "text": "Bad weather",
-          "points": 18
-        },
-        {
-          "rank": 4,
-          "text": "Travel",
-          "points": 15
-        },
-        {
-          "rank": 5,
-          "text": "Feeling sick",
           "points": 12
         }
       ]
@@ -1895,37 +1771,6 @@
       ]
     },
     {
-      "id": 66,
-      "question": "Name something you might find on a Christmas dinner table",
-      "answers": [
-        {
-          "rank": 1,
-          "text": "Candles",
-          "points": 25
-        },
-        {
-          "rank": 2,
-          "text": "Turkey/ham",
-          "points": 25
-        },
-        {
-          "rank": 3,
-          "text": "Centerpiece",
-          "points": 20
-        },
-        {
-          "rank": 4,
-          "text": "Napkins",
-          "points": 16
-        },
-        {
-          "rank": 5,
-          "text": "Gravy boat",
-          "points": 14
-        }
-      ]
-    },
-    {
       "id": 67,
       "question": "Name a Christmas breakfast food",
       "answers": [
@@ -2015,37 +1860,6 @@
           "rank": 5,
           "text": "Peppermint bark",
           "points": 10
-        }
-      ]
-    },
-    {
-      "id": 70,
-      "question": "Name something people put in a holiday punch",
-      "answers": [
-        {
-          "rank": 1,
-          "text": "Cranberry juice",
-          "points": 30
-        },
-        {
-          "rank": 2,
-          "text": "Ginger ale",
-          "points": 25
-        },
-        {
-          "rank": 3,
-          "text": "Orange juice",
-          "points": 18
-        },
-        {
-          "rank": 4,
-          "text": "Fruit slices",
-          "points": 15
-        },
-        {
-          "rank": 5,
-          "text": "Sparkling water",
-          "points": 12
         }
       ]
     },
@@ -4215,37 +4029,6 @@
       ]
     },
     {
-      "id": 148,
-      "question": "Name something students do before Christmas break",
-      "answers": [
-        {
-          "rank": 1,
-          "text": "Take a test",
-          "points": 25
-        },
-        {
-          "rank": 2,
-          "text": "Attend a concert",
-          "points": 25
-        },
-        {
-          "rank": 3,
-          "text": "Exchange gifts",
-          "points": 20
-        },
-        {
-          "rank": 4,
-          "text": "Have a party",
-          "points": 18
-        },
-        {
-          "rank": 5,
-          "text": "Clean classroom",
-          "points": 12
-        }
-      ]
-    },
-    {
       "id": 149,
       "question": "Name a Christmas activity at church",
       "answers": [
@@ -4365,37 +4148,6 @@
         {
           "rank": 5,
           "text": "Hotel",
-          "points": 8
-        }
-      ]
-    },
-    {
-      "id": 154,
-      "question": "Name something people check before traveling at Christmas",
-      "answers": [
-        {
-          "rank": 1,
-          "text": "Weather",
-          "points": 35
-        },
-        {
-          "rank": 2,
-          "text": "Flight status",
-          "points": 25
-        },
-        {
-          "rank": 3,
-          "text": "Road conditions",
-          "points": 20
-        },
-        {
-          "rank": 4,
-          "text": "Packing list",
-          "points": 12
-        },
-        {
-          "rank": 5,
-          "text": "House locks",
           "points": 8
         }
       ]
@@ -4742,68 +4494,6 @@
       ]
     },
     {
-      "id": 166,
-      "question": "Name something that makes a Christmas tree look full",
-      "answers": [
-        {
-          "rank": 1,
-          "text": "Lots of branches",
-          "points": 30
-        },
-        {
-          "rank": 2,
-          "text": "Garland",
-          "points": 25
-        },
-        {
-          "rank": 3,
-          "text": "Ornaments",
-          "points": 20
-        },
-        {
-          "rank": 4,
-          "text": "Ribbon",
-          "points": 15
-        },
-        {
-          "rank": 5,
-          "text": "Extra greenery",
-          "points": 10
-        }
-      ]
-    },
-    {
-      "id": 167,
-      "question": "Name a type of ornament people collect",
-      "answers": [
-        {
-          "rank": 1,
-          "text": "Personalized",
-          "points": 30
-        },
-        {
-          "rank": 2,
-          "text": "Glass",
-          "points": 25
-        },
-        {
-          "rank": 3,
-          "text": "Travel souvenir",
-          "points": 18
-        },
-        {
-          "rank": 4,
-          "text": "Sports team",
-          "points": 15
-        },
-        {
-          "rank": 5,
-          "text": "Handmade",
-          "points": 12
-        }
-      ]
-    },
-    {
       "id": 168,
       "question": "Name something people personalize for Christmas",
       "answers": [
@@ -5021,37 +4711,6 @@
       ]
     },
     {
-      "id": 175,
-      "question": "Name something used in a Christmas gift exchange game",
-      "answers": [
-        {
-          "rank": 1,
-          "text": "Wrapped gift",
-          "points": 40
-        },
-        {
-          "rank": 2,
-          "text": "Dice",
-          "points": 20
-        },
-        {
-          "rank": 3,
-          "text": "Number slips",
-          "points": 18
-        },
-        {
-          "rank": 4,
-          "text": "Timer",
-          "points": 12
-        },
-        {
-          "rank": 5,
-          "text": "Cards",
-          "points": 10
-        }
-      ]
-    },
-    {
       "id": 177,
       "question": "Name something people do while waiting for Christmas dinner",
       "answers": [
@@ -5078,37 +4737,6 @@
         {
           "rank": 5,
           "text": "Help cook",
-          "points": 10
-        }
-      ]
-    },
-    {
-      "id": 179,
-      "question": "Name something parents do after children go to bed on Christmas Eve",
-      "answers": [
-        {
-          "rank": 1,
-          "text": "Wrap presents",
-          "points": 35
-        },
-        {
-          "rank": 2,
-          "text": "Set up toys",
-          "points": 25
-        },
-        {
-          "rank": 3,
-          "text": "Eat cookies",
-          "points": 15
-        },
-        {
-          "rank": 4,
-          "text": "Move gifts under tree",
-          "points": 15
-        },
-        {
-          "rank": 5,
-          "text": "Fill stockings",
           "points": 10
         }
       ]
@@ -5451,37 +5079,6 @@
           "rank": 5,
           "text": "Love",
           "points": 10
-        }
-      ]
-    },
-    {
-      "id": 192,
-      "question": "Name something that makes Christmas different from other holidays",
-      "answers": [
-        {
-          "rank": 1,
-          "text": "Santa",
-          "points": 25
-        },
-        {
-          "rank": 2,
-          "text": "Gift giving",
-          "points": 25
-        },
-        {
-          "rank": 3,
-          "text": "Christmas tree",
-          "points": 20
-        },
-        {
-          "rank": 4,
-          "text": "Religious meaning",
-          "points": 18
-        },
-        {
-          "rank": 5,
-          "text": "Music",
-          "points": 12
         }
       ]
     },
@@ -6137,68 +5734,6 @@
       ]
     },
     {
-      "id": 215,
-      "question": "Name something people buy on Black Friday",
-      "answers": [
-        {
-          "rank": 1,
-          "text": "Television",
-          "points": 21
-        },
-        {
-          "rank": 2,
-          "text": "Computer",
-          "points": 19
-        },
-        {
-          "rank": 3,
-          "text": "Toys",
-          "points": 17
-        },
-        {
-          "rank": 4,
-          "text": "Phone",
-          "points": 15
-        },
-        {
-          "rank": 5,
-          "text": "Clothing",
-          "points": 13
-        }
-      ]
-    },
-    {
-      "id": 216,
-      "question": "Name something people might start doing on December 1",
-      "answers": [
-        {
-          "rank": 1,
-          "text": "Decorating for Christmas",
-          "points": 21
-        },
-        {
-          "rank": 2,
-          "text": "Listening to Christmas music",
-          "points": 19
-        },
-        {
-          "rank": 3,
-          "text": "Christmas shopping",
-          "points": 17
-        },
-        {
-          "rank": 4,
-          "text": "Put up the Christmas tree",
-          "points": 15
-        },
-        {
-          "rank": 5,
-          "text": "Watching Christmas movies",
-          "points": 13
-        }
-      ]
-    },
-    {
       "id": 217,
       "question": "Name a Christmas plant",
       "answers": [
@@ -6412,37 +5947,6 @@
           "rank": 5,
           "text": "Charity",
           "points": 5
-        }
-      ]
-    },
-    {
-      "id": 224,
-      "question": "Name a Christian denomination",
-      "answers": [
-        {
-          "rank": 1,
-          "text": "Catholic",
-          "points": 35
-        },
-        {
-          "rank": 2,
-          "text": "Protestant",
-          "points": 25
-        },
-        {
-          "rank": 3,
-          "text": "Orthodox",
-          "points": 18
-        },
-        {
-          "rank": 4,
-          "text": "Baptist",
-          "points": 12
-        },
-        {
-          "rank": 5,
-          "text": "Methodist",
-          "points": 8
         }
       ]
     },
@@ -6814,99 +6318,6 @@
         {
           "rank": 5,
           "text": "Last Christmas",
-          "points": 8
-        }
-      ]
-    },
-    {
-      "id": 237,
-      "question": "Name a Christmas movie people quote",
-      "answers": [
-        {
-          "rank": 1,
-          "text": "Home Alone",
-          "points": 35
-        },
-        {
-          "rank": 2,
-          "text": "Elf",
-          "points": 25
-        },
-        {
-          "rank": 3,
-          "text": "Christmas Vacation",
-          "points": 18
-        },
-        {
-          "rank": 4,
-          "text": "The Grinch",
-          "points": 12
-        },
-        {
-          "rank": 5,
-          "text": "A Christmas Story",
-          "points": 8
-        }
-      ]
-    },
-    {
-      "id": 238,
-      "question": "Name a Christmas song that mentions Santa",
-      "answers": [
-        {
-          "rank": 1,
-          "text": "Santa Claus Is Comin' to Town",
-          "points": 40
-        },
-        {
-          "rank": 2,
-          "text": "Santa Baby",
-          "points": 25
-        },
-        {
-          "rank": 3,
-          "text": "Up on the Housetop",
-          "points": 18
-        },
-        {
-          "rank": 4,
-          "text": "Jera Santa",
-          "points": 12
-        },
-        {
-          "rank": 5,
-          "text": "Little Drummer Boy",
-          "points": 8
-        }
-      ]
-    },
-    {
-      "id": 239,
-      "question": "Name a Christmas movie that has a sequel",
-      "answers": [
-        {
-          "rank": 1,
-          "text": "Home Alone",
-          "points": 40
-        },
-        {
-          "rank": 2,
-          "text": "The Santa Clause",
-          "points": 25
-        },
-        {
-          "rank": 3,
-          "text": "Christmas Vacation",
-          "points": 18
-        },
-        {
-          "rank": 4,
-          "text": "A Christmas Story",
-          "points": 12
-        },
-        {
-          "rank": 5,
-          "text": "The Grinch",
           "points": 8
         }
       ]
