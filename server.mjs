@@ -31,6 +31,7 @@ import {
   nextQuestion,
   toggleTheme,
   BUZZERS_PER_ROUND,
+  GAME_SIZE,
 } from "./lib/game.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -49,8 +50,8 @@ const MASTER_PORT = parsePort("MASTER_PORT", 8765);
 const DISPLAY_PORT = parsePort("DISPLAY_PORT", 8766);
 
 const questions = JSON.parse(readFileSync(join(here, "data", "questions.json"), "utf8"));
-if (!Array.isArray(questions.questions) || questions.questions.length < 200) {
-  throw new Error(`expected at least 200 questions in data/questions.json, got ${questions.questions?.length}`);
+if (!Array.isArray(questions.questions) || questions.questions.length < GAME_SIZE) {
+  throw new Error(`expected at least ${GAME_SIZE} questions in data/questions.json, got ${questions.questions?.length}`);
 }
 
 // The headshot roster: every image in headshots/ becomes a playable person.
