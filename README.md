@@ -62,7 +62,7 @@ The folder is optional: without it the game plays as before, just without
 headshots.
 
 1. Press **Start the game** — ten questions are picked at random from the
-   built-in 206-question Christmas set.
+   built-in 229-question Christmas set.
 2. Select the **active team** with the Team A / Team B buttons. Until the host
    pushes **Show question**, the display shows a hidden board so the two
    teams can ring in (external ringers) and try to answer first.
@@ -134,7 +134,7 @@ polling picks the game back up mid-question.
 - `js/display.js` — the display board (question, revealed answers, X flash)
 - `js/common.js` — shared helpers (state polling, action posting, the bulb ring)
 - `css/styles.css` — the cartoon board look
-- `data/questions.json` — the question pool (206 questions, 1028 answers), maintained directly in git
+- `data/questions.json` — the question pool (229 questions, 1143 answers), maintained directly in git
 - `assets/emblem.svg` — the small TV-and-tree mark
 - `assets/Family_Feud_Theme.mp3` — the Family Feud theme, played on the display
 - `tests/` — question-data, state-machine, and two-port server tests
@@ -146,7 +146,7 @@ polling picks the game back up mid-question.
 npm test
 ```
 
-Three suites: the data file (is it 206 questions, 1028 answers, sorted points?),
+Three suites: the data file (is it 229 questions, 1143 answers, sorted points?),
 the state machine (transitions, invariants at every step, and the honest
 "never reveals an unrevealed answer" property), and the two-port server (the
 display never carries an unrevealed answer, actions only go through the master
