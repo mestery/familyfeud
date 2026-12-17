@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "source": "christmas_family_feud_200_questions.md",
-  "count": 206,
+  "source": "christmas_family_feud_200_questions.md + familyfeud-game01..23 Keynote exports",
+  "count": 229,
   "questions": [
     {
       "id": 1,
@@ -6376,6 +6376,719 @@
           "rank": 4,
           "text": "Carol of the Bells",
           "points": 12
+        }
+      ]
+    },
+    {
+      "id": 244,
+      "question": "Name something at the top of a woman’s Christmas List",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Jewelry",
+          "points": 49
+        },
+        {
+          "rank": 2,
+          "text": "Clothes",
+          "points": 16
+        },
+        {
+          "rank": 3,
+          "text": "Spa treatments",
+          "points": 6
+        },
+        {
+          "rank": 4,
+          "text": "Vacation/Day off",
+          "points": 6
+        },
+        {
+          "rank": 5,
+          "text": "Perfume",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": 245,
+      "question": "Name something associated with the classic Christmas movie “Chevy Chase’ Christmas Vacation”",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Christmas lights",
+          "points": 36
+        },
+        {
+          "rank": 2,
+          "text": "Cousin Eddy",
+          "points": 7
+        },
+        {
+          "rank": 3,
+          "text": "Electrocuted cat",
+          "points": 6
+        },
+        {
+          "rank": 4,
+          "text": "Squirrel",
+          "points": 6
+        },
+        {
+          "rank": 5,
+          "text": "RV",
+          "points": 6
+        }
+      ]
+    },
+    {
+      "id": 246,
+      "question": "Name something associated with the birth of Christ",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "New star",
+          "points": 35
+        },
+        {
+          "rank": 2,
+          "text": "Manger",
+          "points": 28
+        },
+        {
+          "rank": 3,
+          "text": "3 Wisemen",
+          "points": 10
+        },
+        {
+          "rank": 4,
+          "text": "Mary",
+          "points": 4
+        },
+        {
+          "rank": 5,
+          "text": "Stable",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": 247,
+      "question": "Name a popular Christmas Carol",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Silent Night",
+          "points": 22
+        },
+        {
+          "rank": 2,
+          "text": "Jingle Bells",
+          "points": 20
+        },
+        {
+          "rank": 3,
+          "text": "O Holy Night",
+          "points": 8
+        },
+        {
+          "rank": 4,
+          "text": "Deck the Halls",
+          "points": 5
+        },
+        {
+          "rank": 5,
+          "text": "The First Noel",
+          "points": 4
+        }
+      ]
+    },
+    {
+      "id": 248,
+      "question": "Name a tradition that makes it feel most like the Christmas Season",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Decorating/Putting up the Christmas Tree",
+          "points": 33
+        },
+        {
+          "rank": 2,
+          "text": "Baking",
+          "points": 13
+        },
+        {
+          "rank": 3,
+          "text": "Caroling",
+          "points": 12
+        },
+        {
+          "rank": 4,
+          "text": "Going to get the Christmas Tree",
+          "points": 5
+        },
+        {
+          "rank": 5,
+          "text": "Drinking eggnog",
+          "points": 4
+        }
+      ]
+    },
+    {
+      "id": 249,
+      "question": "Name a liquid in your kitchen you hope no one ever accidentally drinks",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Soap",
+          "points": 46
+        },
+        {
+          "rank": 2,
+          "text": "Vinegar",
+          "points": 30
+        },
+        {
+          "rank": 3,
+          "text": "Cooking oil",
+          "points": 16
+        },
+        {
+          "rank": 4,
+          "text": "Soy sauce",
+          "points": 4
+        },
+        {
+          "rank": 5,
+          "text": "Bacon grease",
+          "points": 2
+        }
+      ]
+    },
+    {
+      "id": 250,
+      "question": "Name a sport some mothers hope their child never plays",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Hockey",
+          "points": 36
+        },
+        {
+          "rank": 2,
+          "text": "Football",
+          "points": 34
+        },
+        {
+          "rank": 3,
+          "text": "Baseball",
+          "points": 13
+        },
+        {
+          "rank": 4,
+          "text": "Soccer",
+          "points": 7
+        },
+        {
+          "rank": 5,
+          "text": "Rubgy",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": 251,
+      "question": "Name something you fill with air",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Balloons",
+          "points": 53
+        },
+        {
+          "rank": 2,
+          "text": "Tires",
+          "points": 31
+        },
+        {
+          "rank": 3,
+          "text": "Diving Kit",
+          "points": 19
+        },
+        {
+          "rank": 4,
+          "text": "Beach Ball",
+          "points": 12
+        },
+        {
+          "rank": 5,
+          "text": "Raft/Inner Tubes",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": 252,
+      "question": "Name a fruit you might eat in the morning",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Banana",
+          "points": 25
+        },
+        {
+          "rank": 2,
+          "text": "Grapefruit",
+          "points": 22
+        },
+        {
+          "rank": 3,
+          "text": "Strawberry",
+          "points": 19
+        },
+        {
+          "rank": 4,
+          "text": "Apple",
+          "points": 15
+        },
+        {
+          "rank": 5,
+          "text": "Orange",
+          "points": 12
+        }
+      ]
+    },
+    {
+      "id": 253,
+      "question": "Name something you might put in your bed before you go to sleep to keep you warm at night",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Blanket/Electric blanket",
+          "points": 33
+        },
+        {
+          "rank": 2,
+          "text": "Another person",
+          "points": 26
+        },
+        {
+          "rank": 3,
+          "text": "Pajamas",
+          "points": 14
+        },
+        {
+          "rank": 4,
+          "text": "Heater",
+          "points": 10
+        },
+        {
+          "rank": 5,
+          "text": "Socks",
+          "points": 6
+        }
+      ]
+    },
+    {
+      "id": 254,
+      "question": "What do you do before going to bed?",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Brush your teeth",
+          "points": 23
+        },
+        {
+          "rank": 2,
+          "text": "Put on your PJs",
+          "points": 21
+        },
+        {
+          "rank": 3,
+          "text": "Read a story",
+          "points": 16
+        },
+        {
+          "rank": 4,
+          "text": "Take a bath",
+          "points": 15
+        },
+        {
+          "rank": 5,
+          "text": "Go to the bathroom",
+          "points": 10
+        }
+      ]
+    },
+    {
+      "id": 255,
+      "question": "Name something you’d do in front of a mirror",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Brush your teeth",
+          "points": 26
+        },
+        {
+          "rank": 2,
+          "text": "Brush your hair",
+          "points": 23
+        },
+        {
+          "rank": 3,
+          "text": "Pop a pimple/zit",
+          "points": 19
+        },
+        {
+          "rank": 4,
+          "text": "Check your outfit",
+          "points": 17
+        },
+        {
+          "rank": 5,
+          "text": "Practice your dance moves",
+          "points": 15
+        }
+      ]
+    },
+    {
+      "id": 256,
+      "question": "Name a body part that a pirate would be missing",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Leg",
+          "points": 28
+        },
+        {
+          "rank": 2,
+          "text": "Tooth",
+          "points": 24
+        },
+        {
+          "rank": 3,
+          "text": "Ear",
+          "points": 19
+        },
+        {
+          "rank": 4,
+          "text": "Finger",
+          "points": 16
+        },
+        {
+          "rank": 5,
+          "text": "Toe",
+          "points": 13
+        }
+      ]
+    },
+    {
+      "id": 257,
+      "question": "Name an occasion when people wear their lucky underwear",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Job interview",
+          "points": 28
+        },
+        {
+          "rank": 2,
+          "text": "Casino/Gambling",
+          "points": 19
+        },
+        {
+          "rank": 3,
+          "text": "Sporting Event",
+          "points": 13
+        },
+        {
+          "rank": 4,
+          "text": "Hot Date",
+          "points": 12
+        },
+        {
+          "rank": 5,
+          "text": "Wedding Day",
+          "points": 10
+        }
+      ]
+    },
+    {
+      "id": 258,
+      "question": "What item might a person who can’t cook be asked to bring to Christmas",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Drinks",
+          "points": 25
+        },
+        {
+          "rank": 2,
+          "text": "Salad",
+          "points": 20
+        },
+        {
+          "rank": 3,
+          "text": "Dessert",
+          "points": 20
+        },
+        {
+          "rank": 4,
+          "text": "Rolls/Buns",
+          "points": 17
+        },
+        {
+          "rank": 5,
+          "text": "Fruit/Cranberry Sauce",
+          "points": 15
+        }
+      ]
+    },
+    {
+      "id": 259,
+      "question": "Name a word or phrase that beings with “Snow”",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Snowman",
+          "points": 24
+        },
+        {
+          "rank": 2,
+          "text": "Snowball",
+          "points": 23
+        },
+        {
+          "rank": 3,
+          "text": "Snowflake",
+          "points": 22
+        },
+        {
+          "rank": 4,
+          "text": "Snow Angel",
+          "points": 4
+        },
+        {
+          "rank": 5,
+          "text": "Snow Globe",
+          "points": 4
+        }
+      ]
+    },
+    {
+      "id": 260,
+      "question": "Name the hardest person to shop for at Christmas",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Parents",
+          "points": 41
+        },
+        {
+          "rank": 2,
+          "text": "Spouse/Significant Other",
+          "points": 34
+        },
+        {
+          "rank": 3,
+          "text": "In-Laws",
+          "points": 8
+        },
+        {
+          "rank": 4,
+          "text": "Siblings",
+          "points": 3
+        },
+        {
+          "rank": 5,
+          "text": "Child/Grandkids/Teens",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": 261,
+      "question": "Name one piece of a nativity set",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Jesus",
+          "points": 71
+        },
+        {
+          "rank": 2,
+          "text": "Manger",
+          "points": 8
+        },
+        {
+          "rank": 3,
+          "text": "Wiseman",
+          "points": 6
+        },
+        {
+          "rank": 4,
+          "text": "Mary",
+          "points": 4
+        },
+        {
+          "rank": 5,
+          "text": "Lamb",
+          "points": 2
+        }
+      ]
+    },
+    {
+      "id": 262,
+      "question": "If you got stuck in the desert, what would you want with you?",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Water",
+          "points": 58
+        },
+        {
+          "rank": 2,
+          "text": "Food",
+          "points": 17
+        },
+        {
+          "rank": 3,
+          "text": "Cell Phone",
+          "points": 16
+        },
+        {
+          "rank": 4,
+          "text": "Camel",
+          "points": 3
+        },
+        {
+          "rank": 5,
+          "text": "Friend",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": 263,
+      "question": "At what age might a man have a midlife crisis",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "40",
+          "points": 35
+        },
+        {
+          "rank": 2,
+          "text": "45",
+          "points": 21
+        },
+        {
+          "rank": 3,
+          "text": "50",
+          "points": 20
+        },
+        {
+          "rank": 4,
+          "text": "30",
+          "points": 7
+        },
+        {
+          "rank": 5,
+          "text": "35",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": 264,
+      "question": "Name a place where you find yourself watching the clock",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Work",
+          "points": 57
+        },
+        {
+          "rank": 2,
+          "text": "School",
+          "points": 26
+        },
+        {
+          "rank": 3,
+          "text": "Church",
+          "points": 6
+        },
+        {
+          "rank": 4,
+          "text": "Doctor’s Office",
+          "points": 5
+        },
+        {
+          "rank": 5,
+          "text": "Airport",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": 265,
+      "question": "Name a reason the bride and groom might leave the reception early",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Honeymoon",
+          "points": 38
+        },
+        {
+          "rank": 2,
+          "text": "A little privacy",
+          "points": 26
+        },
+        {
+          "rank": 3,
+          "text": "Tired",
+          "points": 15
+        },
+        {
+          "rank": 4,
+          "text": "Too much to drink",
+          "points": 4
+        },
+        {
+          "rank": 5,
+          "text": "Change clothes",
+          "points": 4
+        }
+      ]
+    },
+    {
+      "id": 266,
+      "question": "Name something a woman might take home from her best friend’s wedding",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Bouquet",
+          "points": 60
+        },
+        {
+          "rank": 2,
+          "text": "Cake",
+          "points": 27
+        },
+        {
+          "rank": 3,
+          "text": "Man",
+          "points": 4
+        },
+        {
+          "rank": 4,
+          "text": "Photos",
+          "points": 3
+        },
+        {
+          "rank": 5,
+          "text": "Centerpiece",
+          "points": 3
         }
       ]
     }
