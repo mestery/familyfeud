@@ -1,5 +1,5 @@
-// Hand-worked and random checks against data/questions.json, the 23-question
-// set exported from the familyfeud-game*.pptx Keynote exports. Hand cases drive the hand-checked numbers;
+// Hand-worked and random checks against data/questions.json, the import of the
+// 219 Christmas Family Feud questions (200 original + 19 added). Hand cases drive the hand-checked numbers;
 // the random loop checks the invariants hold for any game a real run could play.
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -14,23 +14,26 @@ const check = (label, cond) => {
 };
 
 // ---- Hand-worked cases ----
-check("hand case: 23 questions, all unique ids in 1..23",
-  payload.count === 23 && payload.questions.length === 23 &&
-  payload.questions.every((q) => Number(q.id) === q.id && q.id >= 1 && q.id <= 23) &&
-  new Set(payload.questions.map((q) => q.id)).size === 23);
+check("hand case: 206 questions, all unique ids in 1..243",
+  payload.count === 206 && payload.questions.length === 206 &&
+  payload.questions.every((q) => Number(q.id) === q.id && q.id >= 1 && q.id <= 243) &&
+  new Set(payload.questions.map((q) => q.id)).size === 206);
 
-check("hand case: question 1 is the Christmas-list question with 5 answers and its top answer at 49 points",
+check("hand case: question 1 is the tree-ornaments question with 5 answers and its top answer at 32 points",
   payload.questions.length > 0 && payload.questions[0].id === 1 &&
-  /Christmas List/.test(payload.questions[0].question) &&
+  /Christmas tree/.test(payload.questions[0].question) &&
   payload.questions[0].answers.length === 5 &&
-  payload.questions[0].answers[0].text === "Jewelry" &&
-  payload.questions[0].answers[0].points === 49);
+  payload.questions[0].answers[0].text === "Ornaments" &&
+  payload.questions[0].answers[0].points === 32);
 
-check("hand case: question 18 is the nativity-set question with 5 answers, 71 points at the top",
-  payload.questions.find((q) => q.id === 18)?.question?.match(/nativity/) &&
-  payload.questions.find((q) => q.id === 18)?.answers.length === 5 &&
-  payload.questions.find((q) => q.id === 18)?.answers[0].text === "Jesus" &&
-  payload.questions.find((q) => q.id === 18)?.answers[0].points === 71);
+check("hand case: question 200 is the elf-job question with 5 answers, 45 points at the top",
+  payload.questions.find((q) => q.id === 200)?.question?.match(/elf/) &&
+  payload.questions.find((q) => q.id === 200)?.answers.length === 5 &&
+  payload.questions.find((q) => q.id === 200)?.answers[0].text === "Toy maker" &&
+  payload.questions.find((q) => q.id === 200)?.answers[0].points === 45);
+
+check("hand case: question 146 (has only 4 answers in the source) keeps them, unsorted",
+  payload.questions.find((q) => q.id === 146)?.answers.length === 4);
 
 // ---- Invariants over the whole file ----
 for (const q of payload.questions) {
@@ -51,8 +54,8 @@ for (const q of payload.questions) {
 
 const answerCount = payload.questions.reduce((s, q) => s + q.answers.length, 0);
 const totalPoints = payload.questions.reduce((s, q) => s + q.answers.reduce((x, a) => x + a.points, 0), 0);
-check("hand case: 115 answers and 2031 total points (hand-worked from the pptx exports)",
-  answerCount === 115 && totalPoints === 2031);
+check("hand case: 1028 answers and 20446 total points (hand-worked after second removals)",
+  answerCount === 1028 && totalPoints === 20446);
 
 // ---- Random sampling of the whole file (any game) ----
 const totalAnswers = payload.questions.reduce((s, q) => s + q.answers.length, 0);
