@@ -270,6 +270,21 @@ check("hand case: pickQuestions returns fresh objects, never the pool's",
       JSON.parse(JSON.stringify(fresh))[0].answers[0].text === fresh[0].answers[0].text;
   })());
 
+// The live server picks with the default Math.random; guard that the shuffle
+// really varies run to run and spreads across the pool instead of repeating
+// the same order (the "always the same questions" failure mode).
+check("hand case: 200 Math.random picks are all distinct orders and spread over the pool",
+  (() => {
+    const orders = new Set();
+    const seen = new Set();
+    for (let i = 0; i < 200; i++) {
+      const pick = pickQuestions(pool, 10);
+      orders.add(pick.map((q) => q.id).join(","));
+      for (const q of pick) seen.add(q.id);
+    }
+    return orders.size === 200 && seen.size > 150;
+  })());
+
 // A roster of people for the random teams: 18 distinct names, like headshots/.
 const people = Array.from({ length: 18 }, (_, i) => ({ file: `Person_${i + 1}.jpeg`, name: `Person ${i + 1}` }));
 
