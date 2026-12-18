@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "source": "christmas_family_feud_200_questions.md + familyfeud-game01..23 Keynote exports",
-  "count": 229,
+  "source": "christmas_family_feud_200_questions.md + familyfeud-game01..23 Keynote exports + 49-question batch from tmp/new_questions.txt",
+  "count": 278,
   "questions": [
     {
       "id": 1,
@@ -7089,6 +7089,1525 @@
           "rank": 5,
           "text": "Centerpiece",
           "points": 3
+        }
+      ]
+    },
+    {
+      "id": 267,
+      "question": "Name something people hang on a Christmas tree",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Ornaments",
+          "points": 35
+        },
+        {
+          "rank": 2,
+          "text": "lights",
+          "points": 25
+        },
+        {
+          "rank": 3,
+          "text": "tinsel",
+          "points": 18
+        },
+        {
+          "rank": 4,
+          "text": "candy canes",
+          "points": 12
+        },
+        {
+          "rank": 5,
+          "text": "star",
+          "points": 10
+        }
+      ]
+    },
+    {
+      "id": 268,
+      "question": "Name something left out for Santa",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Cookies",
+          "points": 35
+        },
+        {
+          "rank": 2,
+          "text": "milk",
+          "points": 25
+        },
+        {
+          "rank": 3,
+          "text": "carrots",
+          "points": 18
+        },
+        {
+          "rank": 4,
+          "text": "notes",
+          "points": 12
+        },
+        {
+          "rank": 5,
+          "text": "water",
+          "points": 10
+        }
+      ]
+    },
+    {
+      "id": 269,
+      "question": "Name a place a family goes during Christmas",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Church",
+          "points": 35
+        },
+        {
+          "rank": 2,
+          "text": "grandparents' house",
+          "points": 25
+        },
+        {
+          "rank": 3,
+          "text": "mall",
+          "points": 18
+        },
+        {
+          "rank": 4,
+          "text": "movie theater",
+          "points": 12
+        },
+        {
+          "rank": 5,
+          "text": "relatives",
+          "points": 10
+        }
+      ]
+    },
+    {
+      "id": 270,
+      "question": "Name something people do on Christmas morning",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Open gifts",
+          "points": 35
+        },
+        {
+          "rank": 2,
+          "text": "take photos",
+          "points": 25
+        },
+        {
+          "rank": 3,
+          "text": "eat breakfast",
+          "points": 18
+        },
+        {
+          "rank": 4,
+          "text": "play games",
+          "points": 12
+        },
+        {
+          "rank": 5,
+          "text": "call family",
+          "points": 10
+        }
+      ]
+    },
+    {
+      "id": 271,
+      "question": "Name a Christmas song most people know",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Jingle Bells",
+          "points": 35
+        },
+        {
+          "rank": 2,
+          "text": "Silent Night",
+          "points": 25
+        },
+        {
+          "rank": 3,
+          "text": "White Christmas",
+          "points": 18
+        },
+        {
+          "rank": 4,
+          "text": "Rudolph",
+          "points": 12
+        },
+        {
+          "rank": 5,
+          "text": "Deck the Halls",
+          "points": 10
+        }
+      ]
+    },
+    {
+      "id": 272,
+      "question": "Name a food people eat at Christmas dinner",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Turkey",
+          "points": 35
+        },
+        {
+          "rank": 2,
+          "text": "ham",
+          "points": 25
+        },
+        {
+          "rank": 3,
+          "text": "stuffing",
+          "points": 18
+        },
+        {
+          "rank": 4,
+          "text": "potatoes",
+          "points": 12
+        },
+        {
+          "rank": 5,
+          "text": "pie",
+          "points": 10
+        }
+      ]
+    },
+    {
+      "id": 273,
+      "question": "Name a holiday treat",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Cookies",
+          "points": 35
+        },
+        {
+          "rank": 2,
+          "text": "candy canes",
+          "points": 25
+        },
+        {
+          "rank": 3,
+          "text": "eggnog",
+          "points": 18
+        },
+        {
+          "rank": 4,
+          "text": "gingerbread",
+          "points": 12
+        },
+        {
+          "rank": 5,
+          "text": "fudge",
+          "points": 10
+        }
+      ]
+    },
+    {
+      "id": 274,
+      "question": "Name a drink people serve at a Christmas party",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Eggnog",
+          "points": 35
+        },
+        {
+          "rank": 2,
+          "text": "hot chocolate",
+          "points": 25
+        },
+        {
+          "rank": 3,
+          "text": "cider",
+          "points": 18
+        },
+        {
+          "rank": 4,
+          "text": "coffee",
+          "points": 12
+        },
+        {
+          "rank": 5,
+          "text": "punch",
+          "points": 10
+        }
+      ]
+    },
+    {
+      "id": 275,
+      "question": "Name something people bake in December",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Cookies",
+          "points": 35
+        },
+        {
+          "rank": 2,
+          "text": "cake",
+          "points": 25
+        },
+        {
+          "rank": 3,
+          "text": "bread",
+          "points": 18
+        },
+        {
+          "rank": 4,
+          "text": "pie",
+          "points": 12
+        },
+        {
+          "rank": 5,
+          "text": "brownies",
+          "points": 10
+        }
+      ]
+    },
+    {
+      "id": 276,
+      "question": "Name a flavor associated with Christmas",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Peppermint",
+          "points": 35
+        },
+        {
+          "rank": 2,
+          "text": "cinnamon",
+          "points": 25
+        },
+        {
+          "rank": 3,
+          "text": "gingerbread",
+          "points": 18
+        },
+        {
+          "rank": 4,
+          "text": "vanilla",
+          "points": 12
+        },
+        {
+          "rank": 5,
+          "text": "nutmeg",
+          "points": 10
+        }
+      ]
+    },
+    {
+      "id": 277,
+      "question": "Name a Christmas movie",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Home Alone",
+          "points": 35
+        },
+        {
+          "rank": 2,
+          "text": "Elf",
+          "points": 25
+        },
+        {
+          "rank": 3,
+          "text": "National Lampoon's Christmas Vacation",
+          "points": 18
+        },
+        {
+          "rank": 4,
+          "text": "The Grinch",
+          "points": 12
+        },
+        {
+          "rank": 5,
+          "text": "A Christmas Story",
+          "points": 10
+        }
+      ]
+    },
+    {
+      "id": 278,
+      "question": "Name a character from a Christmas movie",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Buddy the Elf",
+          "points": 35
+        },
+        {
+          "rank": 2,
+          "text": "Kevin McCallister",
+          "points": 25
+        },
+        {
+          "rank": 3,
+          "text": "The Grinch",
+          "points": 18
+        },
+        {
+          "rank": 4,
+          "text": "Scrooge",
+          "points": 12
+        },
+        {
+          "rank": 5,
+          "text": "Santa",
+          "points": 10
+        }
+      ]
+    },
+    {
+      "id": 279,
+      "question": "Name a Christmas movie villain",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "The Grinch",
+          "points": 35
+        },
+        {
+          "rank": 2,
+          "text": "Scrooge",
+          "points": 25
+        },
+        {
+          "rank": 3,
+          "text": "Hans",
+          "points": 18
+        },
+        {
+          "rank": 4,
+          "text": "Jack Frost",
+          "points": 12
+        },
+        {
+          "rank": 5,
+          "text": "Mr. Potter",
+          "points": 10
+        }
+      ]
+    },
+    {
+      "id": 280,
+      "question": "Name an animal in a Christmas movie",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Rudolph",
+          "points": 35
+        },
+        {
+          "rank": 2,
+          "text": "reindeer",
+          "points": 25
+        },
+        {
+          "rank": 3,
+          "text": "dog",
+          "points": 18
+        },
+        {
+          "rank": 4,
+          "text": "penguin",
+          "points": 12
+        },
+        {
+          "rank": 5,
+          "text": "mouse",
+          "points": 10
+        }
+      ]
+    },
+    {
+      "id": 281,
+      "question": "Name something Santa carries",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Bag",
+          "points": 35
+        },
+        {
+          "rank": 2,
+          "text": "sleigh",
+          "points": 25
+        },
+        {
+          "rank": 3,
+          "text": "list",
+          "points": 18
+        },
+        {
+          "rank": 4,
+          "text": "cookies",
+          "points": 12
+        },
+        {
+          "rank": 5,
+          "text": "presents",
+          "points": 10
+        }
+      ]
+    },
+    {
+      "id": 282,
+      "question": "Name a thing people ask Santa for",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Toys",
+          "points": 35
+        },
+        {
+          "rank": 2,
+          "text": "phone",
+          "points": 25
+        },
+        {
+          "rank": 3,
+          "text": "clothes",
+          "points": 18
+        },
+        {
+          "rank": 4,
+          "text": "gift card",
+          "points": 12
+        },
+        {
+          "rank": 5,
+          "text": "bike",
+          "points": 10
+        }
+      ]
+    },
+    {
+      "id": 283,
+      "question": "Name a reindeer",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Rudolph",
+          "points": 35
+        },
+        {
+          "rank": 2,
+          "text": "Dasher",
+          "points": 25
+        },
+        {
+          "rank": 3,
+          "text": "Dancer",
+          "points": 18
+        },
+        {
+          "rank": 4,
+          "text": "Prancer",
+          "points": 12
+        },
+        {
+          "rank": 5,
+          "text": "Comet",
+          "points": 10
+        }
+      ]
+    },
+    {
+      "id": 284,
+      "question": "Name where Santa lives",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "North Pole",
+          "points": 35
+        },
+        {
+          "rank": 2,
+          "text": "workshop",
+          "points": 25
+        },
+        {
+          "rank": 3,
+          "text": "chimney",
+          "points": 18
+        },
+        {
+          "rank": 4,
+          "text": "Arctic",
+          "points": 12
+        },
+        {
+          "rank": 5,
+          "text": "lap",
+          "points": 10
+        }
+      ]
+    },
+    {
+      "id": 285,
+      "question": "Name something people write in a Christmas card",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Merry Christmas",
+          "points": 35
+        },
+        {
+          "rank": 2,
+          "text": "Love",
+          "points": 25
+        },
+        {
+          "rank": 3,
+          "text": "Happy Holidays",
+          "points": 18
+        },
+        {
+          "rank": 4,
+          "text": "Peace",
+          "points": 12
+        },
+        {
+          "rank": 5,
+          "text": "Blessings",
+          "points": 10
+        }
+      ]
+    },
+    {
+      "id": 286,
+      "question": "Name a Christmas color",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Red",
+          "points": 35
+        },
+        {
+          "rank": 2,
+          "text": "green",
+          "points": 25
+        },
+        {
+          "rank": 3,
+          "text": "gold",
+          "points": 18
+        },
+        {
+          "rank": 4,
+          "text": "white",
+          "points": 12
+        },
+        {
+          "rank": 5,
+          "text": "silver",
+          "points": 10
+        }
+      ]
+    },
+    {
+      "id": 287,
+      "question": "Name something that snows on",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Roof",
+          "points": 35
+        },
+        {
+          "rank": 2,
+          "text": "tree",
+          "points": 25
+        },
+        {
+          "rank": 3,
+          "text": "ground",
+          "points": 18
+        },
+        {
+          "rank": 4,
+          "text": "car",
+          "points": 12
+        },
+        {
+          "rank": 5,
+          "text": "hill",
+          "points": 10
+        }
+      ]
+    },
+    {
+      "id": 288,
+      "question": "Name a holiday decoration",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Wreath",
+          "points": 35
+        },
+        {
+          "rank": 2,
+          "text": "lights",
+          "points": 25
+        },
+        {
+          "rank": 3,
+          "text": "tree",
+          "points": 18
+        },
+        {
+          "rank": 4,
+          "text": "stocking",
+          "points": 12
+        },
+        {
+          "rank": 5,
+          "text": "candle",
+          "points": 10
+        }
+      ]
+    },
+    {
+      "id": 289,
+      "question": "Name a word people say in December",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Merry",
+          "points": 35
+        },
+        {
+          "rank": 2,
+          "text": "holiday",
+          "points": 25
+        },
+        {
+          "rank": 3,
+          "text": "winter",
+          "points": 18
+        },
+        {
+          "rank": 4,
+          "text": "joy",
+          "points": 12
+        },
+        {
+          "rank": 5,
+          "text": "peace",
+          "points": 10
+        }
+      ]
+    },
+    {
+      "id": 290,
+      "question": "Name something that rings at Christmas",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Bells",
+          "points": 35
+        },
+        {
+          "rank": 2,
+          "text": "phone",
+          "points": 25
+        },
+        {
+          "rank": 3,
+          "text": "doorbell",
+          "points": 18
+        },
+        {
+          "rank": 4,
+          "text": "alarm",
+          "points": 12
+        },
+        {
+          "rank": 5,
+          "text": "sleigh bells",
+          "points": 10
+        }
+      ]
+    },
+    {
+      "id": 291,
+      "question": "Name something people do in the snow",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Build a snowman",
+          "points": 35
+        },
+        {
+          "rank": 2,
+          "text": "sled",
+          "points": 25
+        },
+        {
+          "rank": 3,
+          "text": "shovel",
+          "points": 18
+        },
+        {
+          "rank": 4,
+          "text": "ski",
+          "points": 12
+        },
+        {
+          "rank": 5,
+          "text": "throw snowballs",
+          "points": 10
+        }
+      ]
+    },
+    {
+      "id": 292,
+      "question": "Name something people wear when it is cold",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Coat",
+          "points": 35
+        },
+        {
+          "rank": 2,
+          "text": "scarf",
+          "points": 25
+        },
+        {
+          "rank": 3,
+          "text": "gloves",
+          "points": 18
+        },
+        {
+          "rank": 4,
+          "text": "hat",
+          "points": 12
+        },
+        {
+          "rank": 5,
+          "text": "boots",
+          "points": 10
+        }
+      ]
+    },
+    {
+      "id": 293,
+      "question": "Name a warm drink people enjoy in winter",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Hot chocolate",
+          "points": 35
+        },
+        {
+          "rank": 2,
+          "text": "coffee",
+          "points": 25
+        },
+        {
+          "rank": 3,
+          "text": "cider",
+          "points": 18
+        },
+        {
+          "rank": 4,
+          "text": "tea",
+          "points": 12
+        },
+        {
+          "rank": 5,
+          "text": "eggnog",
+          "points": 10
+        }
+      ]
+    },
+    {
+      "id": 294,
+      "question": "Name something that disappears when it gets warm",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Snow",
+          "points": 35
+        },
+        {
+          "rank": 2,
+          "text": "ice",
+          "points": 25
+        },
+        {
+          "rank": 3,
+          "text": "frost",
+          "points": 18
+        },
+        {
+          "rank": 4,
+          "text": "icicles",
+          "points": 12
+        },
+        {
+          "rank": 5,
+          "text": "snowmen",
+          "points": 10
+        }
+      ]
+    },
+    {
+      "id": 295,
+      "question": "Name a winter sport",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Skiing",
+          "points": 35
+        },
+        {
+          "rank": 2,
+          "text": "snowboarding",
+          "points": 25
+        },
+        {
+          "rank": 3,
+          "text": "skating",
+          "points": 18
+        },
+        {
+          "rank": 4,
+          "text": "sledding",
+          "points": 12
+        },
+        {
+          "rank": 5,
+          "text": "hockey",
+          "points": 10
+        }
+      ]
+    },
+    {
+      "id": 296,
+      "question": "Name a country with a famous Christmas market",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Germany",
+          "points": 35
+        },
+        {
+          "rank": 2,
+          "text": "Austria",
+          "points": 25
+        },
+        {
+          "rank": 3,
+          "text": "France",
+          "points": 18
+        },
+        {
+          "rank": 4,
+          "text": "England",
+          "points": 12
+        },
+        {
+          "rank": 5,
+          "text": "Sweden",
+          "points": 10
+        }
+      ]
+    },
+    {
+      "id": 297,
+      "question": "Name a country where Santa is called something else",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "England (Father Christmas)",
+          "points": 35
+        },
+        {
+          "rank": 2,
+          "text": "Germany (Weihnachtsmann)",
+          "points": 25
+        },
+        {
+          "rank": 3,
+          "text": "France (Père Noël)",
+          "points": 18
+        },
+        {
+          "rank": 4,
+          "text": "Italy (Babbo Natale)",
+          "points": 12
+        },
+        {
+          "rank": 5,
+          "text": "Brazil (Papai Noel)",
+          "points": 10
+        }
+      ]
+    },
+    {
+      "id": 298,
+      "question": "Name a Christmas food from another country",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Panettone",
+          "points": 35
+        },
+        {
+          "rank": 2,
+          "text": "gingerbread",
+          "points": 25
+        },
+        {
+          "rank": 3,
+          "text": "tamales",
+          "points": 18
+        },
+        {
+          "rank": 4,
+          "text": "figgy pudding",
+          "points": 12
+        },
+        {
+          "rank": 5,
+          "text": "stollen",
+          "points": 10
+        }
+      ]
+    },
+    {
+      "id": 299,
+      "question": "Name a place people travel to at Christmas",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "North Pole",
+          "points": 35
+        },
+        {
+          "rank": 2,
+          "text": "Bethlehem",
+          "points": 25
+        },
+        {
+          "rank": 3,
+          "text": "New York City",
+          "points": 18
+        },
+        {
+          "rank": 4,
+          "text": "Europe",
+          "points": 12
+        },
+        {
+          "rank": 5,
+          "text": "grandparents' house",
+          "points": 10
+        }
+      ]
+    },
+    {
+      "id": 300,
+      "question": "Name a Christmas tradition from another culture",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Las Posadas",
+          "points": 35
+        },
+        {
+          "rank": 2,
+          "text": "Advent wreath",
+          "points": 25
+        },
+        {
+          "rank": 3,
+          "text": "Christmas markets",
+          "points": 18
+        },
+        {
+          "rank": 4,
+          "text": "caroling",
+          "points": 12
+        },
+        {
+          "rank": 5,
+          "text": "candlelight service",
+          "points": 10
+        }
+      ]
+    },
+    {
+      "id": 301,
+      "question": "Name a song sung at a Christmas service",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Silent Night",
+          "points": 35
+        },
+        {
+          "rank": 2,
+          "text": "O Holy Night",
+          "points": 25
+        },
+        {
+          "rank": 3,
+          "text": "Joy to the World",
+          "points": 18
+        },
+        {
+          "rank": 4,
+          "text": "O Come All Ye Faithful",
+          "points": 12
+        },
+        {
+          "rank": 5,
+          "text": "Hark the Herald",
+          "points": 10
+        }
+      ]
+    },
+    {
+      "id": 302,
+      "question": "Name a person in the Christmas story",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Mary",
+          "points": 35
+        },
+        {
+          "rank": 2,
+          "text": "Joseph",
+          "points": 25
+        },
+        {
+          "rank": 3,
+          "text": "Jesus",
+          "points": 18
+        },
+        {
+          "rank": 4,
+          "text": "shepherds",
+          "points": 12
+        },
+        {
+          "rank": 5,
+          "text": "wise men",
+          "points": 10
+        }
+      ]
+    },
+    {
+      "id": 303,
+      "question": "Name something used in a nativity scene",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Manger",
+          "points": 35
+        },
+        {
+          "rank": 2,
+          "text": "star",
+          "points": 25
+        },
+        {
+          "rank": 3,
+          "text": "donkey",
+          "points": 18
+        },
+        {
+          "rank": 4,
+          "text": "shepherds",
+          "points": 12
+        },
+        {
+          "rank": 5,
+          "text": "gifts",
+          "points": 10
+        }
+      ]
+    },
+    {
+      "id": 304,
+      "question": "Name a word from the Christmas story",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Immanuel",
+          "points": 35
+        },
+        {
+          "rank": 2,
+          "text": "Bethlehem",
+          "points": 25
+        },
+        {
+          "rank": 3,
+          "text": "manger",
+          "points": 18
+        },
+        {
+          "rank": 4,
+          "text": "angel",
+          "points": 12
+        },
+        {
+          "rank": 5,
+          "text": "peace",
+          "points": 10
+        }
+      ]
+    },
+    {
+      "id": 305,
+      "question": "Name something that happens in Advent",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Lighting candles",
+          "points": 35
+        },
+        {
+          "rank": 2,
+          "text": "waiting",
+          "points": 25
+        },
+        {
+          "rank": 3,
+          "text": "giving",
+          "points": 18
+        },
+        {
+          "rank": 4,
+          "text": "prayer",
+          "points": 12
+        },
+        {
+          "rank": 5,
+          "text": "caroling",
+          "points": 10
+        }
+      ]
+    },
+    {
+      "id": 306,
+      "question": "Name something people hang on a door",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Wreath",
+          "points": 35
+        },
+        {
+          "rank": 2,
+          "text": "garland",
+          "points": 25
+        },
+        {
+          "rank": 3,
+          "text": "stocking",
+          "points": 18
+        },
+        {
+          "rank": 4,
+          "text": "sign",
+          "points": 12
+        },
+        {
+          "rank": 5,
+          "text": "lights",
+          "points": 10
+        }
+      ]
+    },
+    {
+      "id": 307,
+      "question": "Name something that goes on a Christmas tree",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Ornaments",
+          "points": 35
+        },
+        {
+          "rank": 2,
+          "text": "lights",
+          "points": 25
+        },
+        {
+          "rank": 3,
+          "text": "tinsel",
+          "points": 18
+        },
+        {
+          "rank": 4,
+          "text": "star",
+          "points": 12
+        },
+        {
+          "rank": 5,
+          "text": "candy canes",
+          "points": 10
+        }
+      ]
+    },
+    {
+      "id": 308,
+      "question": "Name a color used in Christmas decor",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Red",
+          "points": 35
+        },
+        {
+          "rank": 2,
+          "text": "green",
+          "points": 25
+        },
+        {
+          "rank": 3,
+          "text": "gold",
+          "points": 18
+        },
+        {
+          "rank": 4,
+          "text": "silver",
+          "points": 12
+        },
+        {
+          "rank": 5,
+          "text": "white",
+          "points": 10
+        }
+      ]
+    },
+    {
+      "id": 309,
+      "question": "Name a room people decorate for Christmas",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Living room",
+          "points": 35
+        },
+        {
+          "rank": 2,
+          "text": "kitchen",
+          "points": 25
+        },
+        {
+          "rank": 3,
+          "text": "bedroom",
+          "points": 18
+        },
+        {
+          "rank": 4,
+          "text": "church sanctuary",
+          "points": 12
+        },
+        {
+          "rank": 5,
+          "text": "front yard",
+          "points": 10
+        }
+      ]
+    },
+    {
+      "id": 310,
+      "question": "Name something that lights up at Christmas",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Tree",
+          "points": 35
+        },
+        {
+          "rank": 2,
+          "text": "house",
+          "points": 25
+        },
+        {
+          "rank": 3,
+          "text": "candles",
+          "points": 18
+        },
+        {
+          "rank": 4,
+          "text": "string lights",
+          "points": 12
+        },
+        {
+          "rank": 5,
+          "text": "star",
+          "points": 10
+        }
+      ]
+    },
+    {
+      "id": 311,
+      "question": "Name a game people play at a Christmas party",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Gift exchange",
+          "points": 35
+        },
+        {
+          "rank": 2,
+          "text": "trivia",
+          "points": 25
+        },
+        {
+          "rank": 3,
+          "text": "charades",
+          "points": 18
+        },
+        {
+          "rank": 4,
+          "text": "bingo",
+          "points": 12
+        },
+        {
+          "rank": 5,
+          "text": "snowball fight",
+          "points": 10
+        }
+      ]
+    },
+    {
+      "id": 312,
+      "question": "Name something people do while caroling",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Sing",
+          "points": 35
+        },
+        {
+          "rank": 2,
+          "text": "walk",
+          "points": 25
+        },
+        {
+          "rank": 3,
+          "text": "knock on doors",
+          "points": 18
+        },
+        {
+          "rank": 4,
+          "text": "carry lanterns",
+          "points": 12
+        },
+        {
+          "rank": 5,
+          "text": "drink cocoa",
+          "points": 10
+        }
+      ]
+    },
+    {
+      "id": 313,
+      "question": "Name a silly Christmas outfit",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Ugly sweater",
+          "points": 35
+        },
+        {
+          "rank": 2,
+          "text": "Santa suit",
+          "points": 25
+        },
+        {
+          "rank": 3,
+          "text": "elf costume",
+          "points": 18
+        },
+        {
+          "rank": 4,
+          "text": "reindeer antlers",
+          "points": 12
+        },
+        {
+          "rank": 5,
+          "text": "snowman onesie",
+          "points": 10
+        }
+      ]
+    },
+    {
+      "id": 314,
+      "question": "Name a Christmas movie activity",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Watch a movie",
+          "points": 35
+        },
+        {
+          "rank": 2,
+          "text": "quote lines",
+          "points": 25
+        },
+        {
+          "rank": 3,
+          "text": "dress up",
+          "points": 18
+        },
+        {
+          "rank": 4,
+          "text": "eat popcorn",
+          "points": 12
+        },
+        {
+          "rank": 5,
+          "text": "rate favorites",
+          "points": 10
+        }
+      ]
+    },
+    {
+      "id": 315,
+      "question": "Name something people do on Christmas Eve",
+      "answers": [
+        {
+          "rank": 1,
+          "text": "Read the story",
+          "points": 35
+        },
+        {
+          "rank": 2,
+          "text": "attend service",
+          "points": 25
+        },
+        {
+          "rank": 3,
+          "text": "set out cookies",
+          "points": 18
+        },
+        {
+          "rank": 4,
+          "text": "open one gift",
+          "points": 12
+        },
+        {
+          "rank": 5,
+          "text": "call family",
+          "points": 10
         }
       ]
     }

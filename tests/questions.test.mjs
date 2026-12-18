@@ -1,5 +1,5 @@
 // Hand-worked and random checks against data/questions.json, the import of the
-// 229 Christmas Family Feud questions (200 original + 19 added + 23 from the pptx exports). Hand cases drive the hand-checked numbers;
+// 278 Christmas Family Feud questions (200 original + 19 added + 23 from the pptx exports + 49 from the tmp/new_questions.txt batch). Hand cases drive the hand-checked numbers;
 // the random loop checks the invariants hold for any game a real run could play.
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -14,10 +14,10 @@ const check = (label, cond) => {
 };
 
 // ---- Hand-worked cases ----
-check("hand case: 229 questions, all unique ids in 1..266",
-  payload.count === 229 && payload.questions.length === 229 &&
-  payload.questions.every((q) => Number(q.id) === q.id && q.id >= 1 && q.id <= 266) &&
-  new Set(payload.questions.map((q) => q.id)).size === 229);
+check("hand case: 278 questions, all unique ids in 1..315",
+  payload.count === 278 && payload.questions.length === 278 &&
+  payload.questions.every((q) => Number(q.id) === q.id && q.id >= 1 && q.id <= 315) &&
+  new Set(payload.questions.map((q) => q.id)).size === 278);
 
 check("hand case: question 1 is the tree-ornaments question with 5 answers and its top answer at 32 points",
   payload.questions.length > 0 && payload.questions[0].id === 1 &&
@@ -60,8 +60,8 @@ for (const q of payload.questions) {
 
 const answerCount = payload.questions.reduce((s, q) => s + q.answers.length, 0);
 const totalPoints = payload.questions.reduce((s, q) => s + q.answers.reduce((x, a) => x + a.points, 0), 0);
-check("hand case: 1143 answers and 22477 total points (hand-worked after adding the pptx set)",
-  answerCount === 1143 && totalPoints === 22477);
+check("hand case: 1388 answers and 27377 total points (hand-worked after adding the 49-question batch)",
+  answerCount === 1388 && totalPoints === 27377);
 
 // ---- Random sampling of the whole file (any game) ----
 const totalAnswers = payload.questions.reduce((s, q) => s + q.answers.length, 0);
