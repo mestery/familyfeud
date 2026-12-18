@@ -1,5 +1,5 @@
 // Hand-worked and random checks against data/questions.json, the import of the
-// 278 Christmas Family Feud questions (200 original + 19 added + 23 from the pptx exports + 49 from the tmp/new_questions.txt batch). Hand cases drive the hand-checked numbers;
+// 271 Christmas Family Feud questions (200 original + 19 added + 23 from the pptx exports + 42 from the tmp/new_questions.txt batch). Hand cases drive the hand-checked numbers;
 // the random loop checks the invariants hold for any game a real run could play.
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -14,10 +14,10 @@ const check = (label, cond) => {
 };
 
 // ---- Hand-worked cases ----
-check("hand case: 278 questions, all unique ids in 1..315",
-  payload.count === 278 && payload.questions.length === 278 &&
-  payload.questions.every((q) => Number(q.id) === q.id && q.id >= 1 && q.id <= 315) &&
-  new Set(payload.questions.map((q) => q.id)).size === 278);
+check("hand case: 271 questions, all unique ids in 1..314",
+  payload.count === 271 && payload.questions.length === 271 &&
+  payload.questions.every((q) => Number(q.id) === q.id && q.id >= 1 && q.id <= 314) &&
+  new Set(payload.questions.map((q) => q.id)).size === 271);
 
 check("hand case: question 1 is the tree-ornaments question with 5 answers and its top answer at 32 points",
   payload.questions.length > 0 && payload.questions[0].id === 1 &&
@@ -60,8 +60,8 @@ for (const q of payload.questions) {
 
 const answerCount = payload.questions.reduce((s, q) => s + q.answers.length, 0);
 const totalPoints = payload.questions.reduce((s, q) => s + q.answers.reduce((x, a) => x + a.points, 0), 0);
-check("hand case: 1388 answers and 27377 total points (hand-worked after adding the 49-question batch)",
-  answerCount === 1388 && totalPoints === 27377);
+check("hand case: 1353 answers and 26677 total points (hand-worked after dropping the 7 duplicate questions)",
+  answerCount === 1353 && totalPoints === 26677);
 
 // ---- Random sampling of the whole file (any game) ----
 const totalAnswers = payload.questions.reduce((s, q) => s + q.answers.length, 0);

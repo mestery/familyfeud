@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "source": "christmas_family_feud_200_questions.md + familyfeud-game01..23 Keynote exports + 49-question batch from tmp/new_questions.txt",
-  "count": 278,
+  "source": "christmas_family_feud_200_questions.md + familyfeud-game01..23 Keynote exports + 42-question batch from tmp/new_questions.txt",
+  "count": 271,
   "questions": [
     {
       "id": 1,
@@ -7093,37 +7093,6 @@
       ]
     },
     {
-      "id": 267,
-      "question": "Name something people hang on a Christmas tree",
-      "answers": [
-        {
-          "rank": 1,
-          "text": "Ornaments",
-          "points": 35
-        },
-        {
-          "rank": 2,
-          "text": "lights",
-          "points": 25
-        },
-        {
-          "rank": 3,
-          "text": "tinsel",
-          "points": 18
-        },
-        {
-          "rank": 4,
-          "text": "candy canes",
-          "points": 12
-        },
-        {
-          "rank": 5,
-          "text": "star",
-          "points": 10
-        }
-      ]
-    },
-    {
       "id": 268,
       "question": "Name something left out for Santa",
       "answers": [
@@ -7181,37 +7150,6 @@
         {
           "rank": 5,
           "text": "relatives",
-          "points": 10
-        }
-      ]
-    },
-    {
-      "id": 270,
-      "question": "Name something people do on Christmas morning",
-      "answers": [
-        {
-          "rank": 1,
-          "text": "Open gifts",
-          "points": 35
-        },
-        {
-          "rank": 2,
-          "text": "take photos",
-          "points": 25
-        },
-        {
-          "rank": 3,
-          "text": "eat breakfast",
-          "points": 18
-        },
-        {
-          "rank": 4,
-          "text": "play games",
-          "points": 12
-        },
-        {
-          "rank": 5,
-          "text": "call family",
           "points": 10
         }
       ]
@@ -7372,37 +7310,6 @@
       ]
     },
     {
-      "id": 276,
-      "question": "Name a flavor associated with Christmas",
-      "answers": [
-        {
-          "rank": 1,
-          "text": "Peppermint",
-          "points": 35
-        },
-        {
-          "rank": 2,
-          "text": "cinnamon",
-          "points": 25
-        },
-        {
-          "rank": 3,
-          "text": "gingerbread",
-          "points": 18
-        },
-        {
-          "rank": 4,
-          "text": "vanilla",
-          "points": 12
-        },
-        {
-          "rank": 5,
-          "text": "nutmeg",
-          "points": 10
-        }
-      ]
-    },
-    {
       "id": 277,
       "question": "Name a Christmas movie",
       "answers": [
@@ -7429,37 +7336,6 @@
         {
           "rank": 5,
           "text": "A Christmas Story",
-          "points": 10
-        }
-      ]
-    },
-    {
-      "id": 278,
-      "question": "Name a character from a Christmas movie",
-      "answers": [
-        {
-          "rank": 1,
-          "text": "Buddy the Elf",
-          "points": 35
-        },
-        {
-          "rank": 2,
-          "text": "Kevin McCallister",
-          "points": 25
-        },
-        {
-          "rank": 3,
-          "text": "The Grinch",
-          "points": 18
-        },
-        {
-          "rank": 4,
-          "text": "Scrooge",
-          "points": 12
-        },
-        {
-          "rank": 5,
-          "text": "Santa",
           "points": 10
         }
       ]
@@ -7522,37 +7398,6 @@
         {
           "rank": 5,
           "text": "mouse",
-          "points": 10
-        }
-      ]
-    },
-    {
-      "id": 281,
-      "question": "Name something Santa carries",
-      "answers": [
-        {
-          "rank": 1,
-          "text": "Bag",
-          "points": 35
-        },
-        {
-          "rank": 2,
-          "text": "sleigh",
-          "points": 25
-        },
-        {
-          "rank": 3,
-          "text": "list",
-          "points": 18
-        },
-        {
-          "rank": 4,
-          "text": "cookies",
-          "points": 12
-        },
-        {
-          "rank": 5,
-          "text": "presents",
           "points": 10
         }
       ]
@@ -7646,37 +7491,6 @@
         {
           "rank": 5,
           "text": "lap",
-          "points": 10
-        }
-      ]
-    },
-    {
-      "id": 285,
-      "question": "Name something people write in a Christmas card",
-      "answers": [
-        {
-          "rank": 1,
-          "text": "Merry Christmas",
-          "points": 35
-        },
-        {
-          "rank": 2,
-          "text": "Love",
-          "points": 25
-        },
-        {
-          "rank": 3,
-          "text": "Happy Holidays",
-          "points": 18
-        },
-        {
-          "rank": 4,
-          "text": "Peace",
-          "points": 12
-        },
-        {
-          "rank": 5,
-          "text": "Blessings",
           "points": 10
         }
       ]
@@ -8576,37 +8390,6 @@
         {
           "rank": 5,
           "text": "rate favorites",
-          "points": 10
-        }
-      ]
-    },
-    {
-      "id": 315,
-      "question": "Name something people do on Christmas Eve",
-      "answers": [
-        {
-          "rank": 1,
-          "text": "Read the story",
-          "points": 35
-        },
-        {
-          "rank": 2,
-          "text": "attend service",
-          "points": 25
-        },
-        {
-          "rank": 3,
-          "text": "set out cookies",
-          "points": 18
-        },
-        {
-          "rank": 4,
-          "text": "open one gift",
-          "points": 12
-        },
-        {
-          "rank": 5,
-          "text": "call family",
           "points": 10
         }
       ]
